@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useWalletFlow } from "@/hooks/use-wallet-flow";
 import {
   ArrowLeft,
@@ -58,9 +58,9 @@ export function ConnectionPanel({
             <h2>Connection unavailable</h2>
             <p role="alert">{failure}</p>
             <Button
-              variant="plain"
-              size="auto"
-              className="primary"
+              variant="action"
+              size="lg"
+              className="w-full"
               onClick={retry}
             >
               <Refresh size={18} />
@@ -107,7 +107,11 @@ export function ConnectionPanel({
               sign in{name ? " to " + name : ""}, then return here.
             </p>
             <a
-              className="primary"
+              className={buttonVariants({
+                variant: "action",
+                size: "lg",
+                className: "w-full",
+              })}
               href={client?.installUrl || "https://tensorpass.app/"}
               target="_blank"
               rel="noreferrer"
@@ -150,9 +154,9 @@ export function ConnectionPanel({
               </div>
             )}
             <Button
-              variant="plain"
-              size="auto"
-              className="primary"
+              variant="action"
+              size="lg"
+              className="w-full"
               onClick={() => (unavailable ? setSetup(true) : request())}
             >
               {unavailable

@@ -40,7 +40,7 @@ export function UploadHero({
       <h1 className="animate-intro [animation-delay:50ms] text-[clamp(45px,5.25vw,91px)] tracking-[-0.064em] leading-[1.04] font-medium mt-6 mb-5 text-[#14131a] dark:text-(--ink) max-[761px]:text-[clamp(35px,9.5vw,58px)] max-[761px]:text-balance max-[761px]:mt-[25px] max-[761px]:mb-4.5 max-[761px]:leading-[1.08]">
         Your documents have answers.
         <br />
-        <em className="font-[Georgia,'Times_New_Roman',serif] text-[1.16em] tracking-[-0.065em] text-[#7045c9] dark:text-(--lavender) font-normal">
+        <em className="font-[Georgia,'Times_New_Roman',serif] text-[1.16em] tracking-[-0.065em] text-primary font-normal">
           Just ask.
         </em>
       </h1>
@@ -50,21 +50,21 @@ export function UploadHero({
         your PDF.
       </p>
       <div className="drop group animate-intro [animation-delay:160ms] transition-shadow duration-250 focus-within:shadow-[0_12px_36px_#38206729,0_0_0_7px_#ffffff99] flex items-center gap-[15px] w-[min(574px,100%)] text-left bg-white dark:bg-(--surface) dark:shadow-[0_0_0_5px_#ffffff26] rounded-[60px] m-[35px_0_19px] p-[14px_15px_14px_21px] shadow-[0_9px_32px_#3020511a,0_0_0_6px_#ffffff63] hover:shadow-[0_12px_36px_#38206729,0_0_0_7px_#ffffff99] max-[761px]:p-[11px] max-[761px]:gap-[9px] max-[761px]:max-w-102.5">
-        <div className="upload-icon transition-transform duration-300 group-hover:-rotate-9 grid place-items-center text-[#7149c5] bg-[#f0eafe] rounded-[100%] w-13.5 h-13.5 max-[761px]:hidden">
+        <div className="upload-icon transition-transform duration-300 group-hover:-rotate-9 grid place-items-center text-primary bg-accent rounded-[100%] w-13.5 h-13.5 max-[761px]:hidden">
           <ExportCurve size={29} variant="Bulk" />
         </div>
         <div className="max-[761px]:pl-[7px] max-[381px]:hidden">
           <strong className="block font-[550] text-[17px] tracking-[-0.03em] max-[761px]:text-[14px]">
             Drop your PDF here
           </strong>
-          <small className="block text-[#686570] dark:text-(--subtle) text-[13px] mt-0.5 max-[761px]:text-[12px]">
+          <small className="block text-muted-foreground text-[13px] mt-0.5 max-[761px]:text-[12px]">
             PDF up to {PDF_LIMIT_LABEL}
           </small>
         </div>
         <Button
-          variant="plain"
-          size="auto"
-          className="group flex items-center rounded-full gap-[9px] justify-center font-[550] whitespace-nowrap bg-[#ffcf49] text-[#211e2b] py-[17px] px-6.5 ml-auto tracking-[-0.02em] max-[761px]:text-[14px] max-[761px]:gap-[5px] max-[761px]:p-3.5 max-[381px]:w-full hover:bg-[#ffc227]"
+          variant="action"
+          size="lg"
+          className="group ml-auto max-[761px]:gap-1.5 max-[761px]:px-3.5 max-[761px]:text-sm max-[381px]:w-full"
           onClick={open}
         >
           Upload PDF{" "}
@@ -85,16 +85,15 @@ export function UploadHero({
       )}
       {error && (
         <p
-          className="bg-white text-[#972631] py-1.5 px-3.5 rounded-[20px] text-[15px] mb-3"
+          className="bg-card text-destructive py-1.5 px-3.5 rounded-[20px] text-[15px] mb-3"
           role="alert"
         >
           {error}
         </p>
       )}
       <Button
-        variant="plain"
-        size="auto"
-        className="sample group animate-intro [animation-delay:210ms] flex items-center rounded-full gap-[9px] justify-center bg-[#ffffffc9] dark:bg-(--surface) dark:hover:bg-(--raised) dark:border-(--stroke) text-[14px] font-medium py-[11px] px-[19px] backdrop-blur-[12px] [border:1px_solid_#fff9] max-[761px]:text-[13px] hover:bg-white hover:[transform:translateY(-2px)]"
+        variant="outline"
+        className="sample group animate-intro [animation-delay:210ms] max-[761px]:text-[13px]"
         onClick={showSample}
       >
         <Book1 size={18} />

@@ -92,7 +92,7 @@ export function Sidebar({
             )
             .reverse()}
         </div>
-        <div className="privacy rounded-[18px] flex items-center py-4 px-3 gap-2.5 my-3 mx-0 bg-[#f6f5f1] text-[13px]">
+        <div className="privacy rounded-[18px] flex items-center py-4 px-3 gap-2.5 my-3 mx-0 bg-muted text-[13px]">
           <ShieldTick variant="Bulk" size={23} />
           <div>
             <strong>{email ? "Cloud autosave" : "Session storage"}</strong>
@@ -120,7 +120,7 @@ export function Sidebar({
         {!email && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && !pending && (
           <Link
             href="/sign-in"
-            className={buttonVariants({ variant: "account", size: "auto" })}
+            className={buttonVariants({ variant: "account" })}
           >
             <Login size={20} aria-hidden />
             Sign in
@@ -130,7 +130,6 @@ export function Sidebar({
           <>
             <Button
               variant="account"
-              size="auto"
               disabled={!!pending}
               onClick={signOut}
             >

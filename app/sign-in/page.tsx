@@ -30,7 +30,7 @@ export default function SignIn() {
       <main className="relative isolate mx-3 mb-3 grid flex-1 place-items-center overflow-hidden rounded-[28px] bg-accent px-3 py-8 before:absolute before:inset-0 before:-z-10 before:bg-[url(/meadow.webp)] before:bg-cover before:bg-bottom dark:before:brightness-45 sm:mx-6 sm:mb-6 sm:rounded-[34px] sm:px-6 sm:py-12">
         <section
           aria-labelledby="sign-in-title"
-          className="grid w-full max-w-[448px] justify-items-center rounded-[28px] border border-white/60 bg-card/95 px-5 py-8 text-center text-card-foreground shadow-[0_18px_60px_#23153926] backdrop-blur-xl sm:p-10 dark:border-border motion-safe:animate-[arrive_0.35s_var(--settle)]"
+          className="grid w-full max-w-[448px] justify-items-center rounded-panel border border-white/60 bg-card/95 px-5 py-8 text-center text-card-foreground shadow-[0_18px_60px_#23153926] backdrop-blur-xl sm:p-10 dark:border-border motion-safe:animate-[arrive_0.35s_var(--settle)]"
         >
           <Image
             src="/icon.svg"
@@ -67,7 +67,7 @@ export default function SignIn() {
             </p>
           ) : (
             <Button
-              className="h-12 w-full"
+              className="w-full"
               size="lg"
               variant="outline"
               disabled={script !== "ready"}
@@ -104,8 +104,7 @@ export default function SignIn() {
                 className={buttonVariants({
                   variant: "action",
                   size: "lg",
-                  className:
-                    "inline-flex h-12 w-full items-center justify-center rounded-full font-semibold",
+                  className: "w-full",
                 })}
               >
                 Continue as guest <ArrowRight size={18} aria-hidden />

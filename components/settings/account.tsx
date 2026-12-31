@@ -22,12 +22,7 @@ export function AccountSettings() {
               : "Connect to use AI features"}
           </p>
         </div>
-        <Button
-          variant="plain"
-          size="auto"
-          className="action"
-          onClick={wallet.show}
-        >
+        <Button variant="action" onClick={wallet.show}>
           {account ? "Manage" : "Connect AI"}
         </Button>
       </div>
@@ -38,7 +33,7 @@ export function AccountSettings() {
         fit in full.
       </p>
       <p>Choose Local search in the workspace to keep searches in this tab.</p>
-      <div className="ws pref-dialog [--line:#e9e7ea] [--violet:#6743bd] h-dvh flex flex-col text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
+      <div className="ws pref-dialog [--line:var(--border)] [--violet:var(--primary)] h-dvh flex flex-col text-foreground [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
         <WalletDialog wallet={wallet} />
       </div>
     </>

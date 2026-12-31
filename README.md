@@ -125,6 +125,8 @@ Use **Export conversation** in the chat header to download the current documentâ
 
 ## Personalize the workspace
 
+The theme switch in the header applies across Home, Sign in, Dashboard, Profile and Settings. Gold buttons mark primary actions, including **Upload PDF** and **New document**. The sidebar keeps **Sign in** or **Log out** white in both themes.
+
 Open **Settings** in the workspace sidebar or visit [local settings](http://localhost:3000/settings).
 
 - **Appearance** follows your system theme by default. Light and Dark override it until you select System again. Your browser remembers this choice, the default PDF zoom and Enter-to-send on this device. When Enter-to-send is off, press Ctrl + Enter or Command + Enter to submit.

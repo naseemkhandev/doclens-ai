@@ -46,8 +46,7 @@
     @apply hidden;
   }
   .pref-row p,
-  .zoom-select select,
-  .pref-panel .danger {
+  .zoom-select select {
     @apply text-[12px];
   }
   .wallet-box button {

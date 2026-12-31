@@ -1,7 +1,0 @@
-@reference "tailwindcss";
-.pref-panel .danger {
-  @apply text-[#b62342] bg-[#fff3f4] border-[transparent];
-}
-.pref-panel .danger:hover {
-  @apply bg-[#ffe5e9];
-}

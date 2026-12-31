@@ -39,7 +39,7 @@ export function WorkspaceHeader({
       >
         <Wordmark size={33} />
       </Link>
-      <div className="ws-title max-[361px]:hidden flex items-center gap-2.5 [border-left:1px_solid_#dedce1] pl-[25px] ml-3.5 min-w-0 h-6.5 max-[761px]:ml-1 max-[761px]:pl-2.5 max-[761px]:text-[13px]">
+      <div className="ws-title max-[361px]:hidden flex items-center gap-2.5 border-l border-border pl-[25px] ml-3.5 min-w-0 h-6.5 max-[761px]:ml-1 max-[761px]:pl-2.5 max-[761px]:text-[13px]">
         <DocumentText size={20} />
         <strong>{title}</strong>
       </div>
@@ -48,7 +48,7 @@ export function WorkspaceHeader({
         <GitHubStar />
         <Button
           variant="contrast"
-          className="connect h-10.5 font-medium"
+          className="connect"
           onClick={showWallet}
         >
           {linked ? (

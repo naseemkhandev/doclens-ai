@@ -205,9 +205,8 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
   const label = email ? (compact ? "Profile" : "Dashboard") : "Sign in";
   const className = buttonVariants({
     variant: "header",
-    size: "auto",
     className:
-      "group inline-flex shrink-0 items-center justify-center rounded-full gap-2 whitespace-nowrap px-[21px] py-3 text-sm font-[550] max-[761px]:px-3.5 max-[761px]:py-2.5 max-[761px]:text-[13px] " +
+      "group max-[761px]:px-3.5 max-[761px]:h-10 max-[761px]:text-[13px] " +
       (compact ? "max-[960px]:size-9 max-[960px]:p-0" : "max-[381px]:px-3"),
   });
   if (pending)

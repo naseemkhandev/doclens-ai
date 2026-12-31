@@ -53,10 +53,7 @@
 .wallet-box p {
   @apply m-[4px_0_0];
 }
-.zoom-select select,
-.pref-panel .danger,
-.preferences .action,
-.confirm-row button {
+.zoom-select select {
   @apply [border:1px_solid_var(--edge)] rounded-[30px] text-[14px] font-[540] py-2.5 px-4 bg-[var(--card)];
 }
 .pref-panel button:disabled {
@@ -67,7 +64,4 @@
 }
 .ws.pref-dialog {
   @apply h-0;
-}
-.ws .confirm-row button:last-child {
-  @apply bg-[#b62342] text-white;
 }

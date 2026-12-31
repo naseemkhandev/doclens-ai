@@ -22,13 +22,12 @@ export default function Profile() {
   useEffect(() => {
     if (!pending && !email) router.replace("/sign-in");
   }, [email, pending, router]);
-  const card =
-    "min-w-0 rounded-[28px] border border-border bg-card p-5 text-card-foreground sm:p-7";
+  const card = "page-panel p-5 sm:p-7";
   return (
-    <div className="preferences min-h-dvh bg-[#fafaf8] text-[15px] tracking-[-0.015em] text-foreground dark:bg-background">
+    <div className="preferences page-shell">
       <title>Profile · DocLens AI</title>
       <WorkspacePageHeader profile />
-      <main className="mx-auto mt-5 mb-16 w-[min(1080px,91%)] min-[851px]:mt-[38px]">
+      <main className="page-content">
         <PageBanner title="Profile" subtitle="Your account and saved PDFs." />
         {!email ? (
           <LoadingStatus label={pending || "Opening sign-in…"} />

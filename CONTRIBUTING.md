@@ -37,6 +37,8 @@ For authentication and library changes, test guest access, direct access to the 
 
 ## Review checklist
 
+Use the shared [Button variants](components/ui/button.tsx) for buttons and links. Use `action` for gold actions, `outline` for alternatives, `account` for white sidebar actions and `destructive` for deletion. Keep page spacing, focus colors and panel radii in [global theme utilities](app/globals.css). Run the [theme checks](tests/e2e/theme.spec.ts) in Chrome and review hover, focus and disabled states in both themes.
+
 - Keep the change scoped. Explain user-visible behavior and important trade-offs.
 - Use TypeScript, Iconsax components, keyboard-accessible controls and reduced-motion support. Check desktop and narrow screens.
 - Keep PDF processing local by default. Avoid logging document text, wallet data and conversation content.

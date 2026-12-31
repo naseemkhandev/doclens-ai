@@ -80,3 +80,48 @@ test("reloading a private PDF offers themed recovery actions", async ({
   await card.getByRole("button", { name: "Open sample" }).click();
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
+
+for (const width of [375, 1440]) {
+  test(`shared header and primary actions at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
+    await page.route("https://accounts.google.com/gsi/client", (route) =>
+      route.fulfill({ contentType: "application/javascript", body: "void 0" }),
+    );
+    for (const theme of ["light", "dark"]) {
+      await page.goto("/");
+      if (theme === "dark") {
+        await page.getByRole("button", { name: "Switch to dark mode" }).click();
+      }
+      const header = page.locator(".site-header");
+      const bounds = await header.boundingBox();
+      const upload = page.getByRole("button", { name: "Upload PDF" });
+      await expect(upload).toHaveCSS("height", "48px");
+      await expect(upload).toHaveCSS("background-color", "rgb(255, 209, 82)");
+      await page.keyboard.press("Tab");
+      await upload.focus();
+      await expect(upload).toHaveCSS("outline-width", "2px");
+      await expect(upload).toHaveCSS(
+        "outline-color",
+        theme === "dark" ? "rgb(197, 171, 255)" : "rgb(118, 82, 207)",
+      );
+      await upload.hover();
+      await expect(upload).toHaveCSS("background-color", "rgb(255, 198, 54)");
+      await page.goto("/sign-in");
+      await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+      await expect(header).toBeVisible();
+      expect(await header.boundingBox()).toEqual(bounds);
+      const guest = page.getByRole("link", { name: "Continue as guest" });
+      await expect(guest).toHaveCSS("height", "48px");
+      await expect(guest).toHaveCSS("background-color", "rgb(255, 209, 82)");
+      if (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID === "doclens-test") {
+        await expect(
+          page.getByRole("button", { name: "Sign in with Google" }),
+        ).toHaveCSS("height", "48px");
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
+  });
+}

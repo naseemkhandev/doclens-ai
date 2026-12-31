@@ -12,7 +12,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       type="button"
-      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[#584b72] transition-colors hover:bg-[#f0ebfe] dark:text-(--lavender) dark:hover:bg-(--shade)"
+      className="text-accent-foreground"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <span className="dark:hidden">

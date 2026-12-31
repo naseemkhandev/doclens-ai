@@ -31,9 +31,9 @@ export function ConnectedAccount({
         </div>
       </div>
       <Button
-        variant="plain"
-        size="auto"
-        className="primary"
+        variant="action"
+        size="lg"
+        className="w-full"
         onClick={confirm ? () => request() : close}
       >
         {confirm ? "Disconnect" : "Back to document"}

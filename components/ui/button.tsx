@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         action: "bg-action text-action-foreground hover:bg-action-hover",
         account:
-          "mt-2 inline-flex h-11 w-full shrink-0 items-center justify-center! gap-2.5 rounded-full border border-input bg-white text-sm font-semibold text-[#21172e] shadow-sm hover:border-primary hover:text-[#603db5] disabled:opacity-60 dark:border-white/80 dark:hover:border-primary",
+          "mt-2 w-full border border-input bg-white text-[#21172e] shadow-sm hover:border-primary hover:text-[#603db5] dark:border-white/80 dark:hover:border-primary",
         header:
           "bg-[#19181c] text-white hover:bg-[#413548] dark:bg-[#efeafc] dark:text-[#21172e] dark:hover:bg-white",
         contrast: "bg-contrast text-white hover:bg-contrast-hover",
@@ -29,13 +29,29 @@ const buttonVariants = cva(
         default: "h-11 gap-2 px-5 text-sm",
         xs: "h-7 gap-1 px-2.5 text-xs",
         sm: "h-9 gap-1.5 px-4 text-sm",
-        lg: "h-11.5 gap-2.5 px-5 text-[15px]",
+        lg: "h-12 gap-2.5 px-5 text-[15px]",
         icon: "size-10",
         "icon-xs": "size-7",
         "icon-sm": "size-9",
         "icon-lg": "size-12",
       },
     },
+    compoundVariants: [
+      {
+        size: [
+          "default",
+          "xs",
+          "sm",
+          "lg",
+          "icon",
+          "icon-xs",
+          "icon-sm",
+          "icon-lg",
+        ],
+        className:
+          "inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap disabled:opacity-50",
+      },
+    ],
     defaultVariants: { variant: "default", size: "default" },
   },
 );
@@ -50,12 +66,7 @@ function Button({
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
-      className={cn(
-        size !== "auto" &&
-          "inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap disabled:opacity-50",
-        buttonVariants({ variant, size }),
-        className,
-      )}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   );

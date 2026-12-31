@@ -114,8 +114,9 @@ export function ChatComposer({
 
           {busy ? (
             <Button
-              variant="plain"
-              size="auto"
+              variant="action"
+              size="icon"
+              className="ml-auto"
               key="stop"
               type="button"
               aria-label="Stop response"
@@ -128,8 +129,9 @@ export function ChatComposer({
             </Button>
           ) : (
             <Button
-              variant="plain"
-              size="auto"
+              variant="action"
+              size="icon"
+              className="ml-auto"
               key="send"
               type="submit"
               aria-label="Send question"

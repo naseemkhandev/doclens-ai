@@ -1,6 +1,6 @@
 @reference "tailwindcss";
 .ws :is(button, a) {
-  @apply cursor-pointer [transition:background_0.18s];
+  @apply cursor-pointer;
 }
 .ws button:where([data-variant="plain"]),
 .conversation form > div {
@@ -13,9 +13,9 @@
   @apply justify-center min-h-9 rounded-[14px] font-medium;
 }
 .ws button:where([data-variant="plain"]):hover:not(:disabled) {
-  @apply bg-[#f4f1fa];
+  @apply bg-[var(--accent)];
 }
-.ws button:disabled {
+.ws button:where([data-variant="plain"]):disabled {
   @apply cursor-default text-[#97949e];
 }
 .turn > p,

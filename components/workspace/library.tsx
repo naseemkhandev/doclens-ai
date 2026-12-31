@@ -224,7 +224,7 @@ export function SavedFiles({
                   className={
                     profile
                       ? undefined
-                      : "size-8! justify-center! p-0! bg-transparent text-muted-foreground hover:text-destructive"
+                      : "size-8 bg-transparent text-muted-foreground hover:text-destructive"
                   }
                   disabled={!!busy || !!account.pending}
                   aria-label={"Delete " + item.name}

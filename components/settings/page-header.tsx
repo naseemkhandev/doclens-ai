@@ -13,7 +13,7 @@ export function WorkspacePageHeader({
 }) {
   const active = useDocuments((state) => state.active);
   return (
-    <header className="pref-head flex h-19 items-center gap-4 border-b border-border bg-card px-[5%] max-sm:h-16 max-sm:gap-2 max-sm:px-3">
+    <header className="pref-head flex h-18 items-center gap-4 border-b border-border bg-card px-[5%] max-sm:h-16 max-sm:gap-2 max-sm:px-3">
       <Link
         href="/"
         aria-label="DocLens AI home"
@@ -24,8 +24,7 @@ export function WorkspacePageHeader({
       <Link
         className={buttonVariants({
           variant: "outline",
-          className:
-            "return inline-flex shrink-0 items-center justify-center rounded-full font-medium max-md:size-10 max-md:p-0",
+          className: "return max-md:size-10 max-md:p-0",
         })}
         href={active ? "/dashboard#upload" : "/dashboard"}
       >
@@ -39,8 +38,7 @@ export function WorkspacePageHeader({
             href="/settings"
             className={buttonVariants({
               variant: "header",
-              className:
-                "inline-flex items-center justify-center rounded-full font-medium max-sm:size-9 max-sm:p-0",
+              className: "max-sm:size-9 max-sm:p-0",
             })}
           >
             <Setting2 size={18} aria-hidden />

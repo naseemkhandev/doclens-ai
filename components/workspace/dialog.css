@@ -12,9 +12,9 @@
   @apply text-left text-[25px] tracking-[-0.04em] font-[560] mt-4;
 }
 .ws dialog p {
-  @apply m-[14px_0_22px] text-[#65626d];
+  @apply m-[14px_0_22px] text-[var(--muted-foreground)];
 }
-.ws dialog a {
+.ws dialog a:not(.group\/button) {
   @apply inline-flex items-center gap-[7px] text-[var(--violet)] font-semibold;
 }
 .ws dialog,

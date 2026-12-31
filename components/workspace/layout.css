@@ -9,17 +9,14 @@
 .ws-title svg {
   @apply text-[#80788a];
 }
-.conversation form button:hover:not(:disabled) {
-  @apply bg-[#ffc636];
-}
 .ws-side h2 {
   @apply [font:550_13px_var(--font-geist-sans)] text-[#736f79] tracking-[0] m-[34px_12px_12px] text-left;
 }
-.ws-side button:not(.new) {
+.ws-side button[data-variant="plain"] {
   @apply w-full justify-start p-3 gap-2.5;
 }
 .recents button[aria-current="true"] {
-  @apply bg-[#f0ebfe] text-[#603db5];
+  @apply bg-[var(--accent)] text-[var(--accent-foreground)];
 }
 .ws .shade,
 .ws .switch {
@@ -59,5 +56,5 @@
   @apply flex items-center gap-2.5 p-3 rounded-[14px] font-medium;
 }
 .ws .settings-link:hover {
-  @apply bg-[var(--tint,#f3effb)];
+  @apply bg-[var(--accent)];
 }

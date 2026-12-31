@@ -1,7 +1,0 @@
-@reference "tailwindcss";
-.dark .preferences .danger {
-  @apply bg-[#4c2633] text-[#ffb4c4];
-}
-.dark .preferences .danger:hover {
-  @apply bg-[#643245];
-}

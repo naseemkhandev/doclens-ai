@@ -14,10 +14,10 @@ const links = [
 function Brand() {
   return (
     <a
-      className="brand [&_img]:transition-transform hover:[&_img]:-rotate-9 max-[761px]:[&_img]:w-8 flex items-center text-[24px] gap-2 max-[761px]:text-[20px] max-[451px]:[&_strong]:hidden max-[761px]:gap-[5px]"
+      className="brand [&_img]:transition-transform hover:[&_img]:-rotate-9 max-[761px]:[&_img]:w-8 flex items-center text-[22px] gap-2 max-[761px]:text-[20px] max-[451px]:[&_strong]:hidden max-[761px]:gap-[5px]"
       href="#top"
     >
-      <Wordmark size={37} />
+      <Wordmark size={35} />
     </a>
   );
 }
@@ -27,7 +27,7 @@ export function LandingHeader() {
   return (
     <header
       id="top"
-      className="animate-intro relative z-3 flex items-center justify-between w-[min(90%,1400px)] m-auto h-21.5 max-[761px]:h-18"
+      className="animate-intro relative z-3 site-header"
     >
       <Brand />
       <nav
@@ -36,7 +36,7 @@ export function LandingHeader() {
       >
         {links.map(([id, text]) => (
           <a
-            className="relative hover:text-[#7041bf] dark:hover:text-(--lavender) after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:bg-[#805ddb] after:rounded-full after:scale-x-0 after:transition-transform hover:after:scale-x-100"
+            className="relative hover:text-primary after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:transition-transform hover:after:scale-x-100"
             key={id}
             href={"#" + id}
             onClick={() => setMenu(false)}
@@ -65,10 +65,10 @@ export function LandingHeader() {
 }
 export function LandingFooter() {
   return (
-    <footer className="relative z-3 flex items-center justify-between w-[min(90%,1400px)] m-auto h-[115px] border-t border-[#eee] dark:border-(--stroke) text-[14px] max-[761px]:flex-col max-[761px]:justify-center max-[761px]:gap-2.5">
+    <footer className="relative z-3 flex items-center justify-between w-[90%] max-w-7xl m-auto h-[115px] border-t border-border text-[14px] max-[761px]:flex-col max-[761px]:justify-center max-[761px]:gap-2.5">
       <Brand />
       <a
-        className="flex items-center gap-2.5 hover:text-[#7041bf] dark:hover:text-(--lavender)"
+        className="flex items-center gap-2.5 hover:text-primary"
         href="https://github.com/tensorpass/aiconnect"
       >
         TensorPass on GitHub <ExportSquare aria-hidden="true" size={16} />

@@ -57,7 +57,7 @@ export default function Workspace() {
   const { email, expire, error: accountError } = useAccount();
   const cloud = entry.cloud?.email === email ? entry.cloud : undefined;
   return (
-    <div className="ws [--line:#e9e7ea] [--violet:#6743bd] h-dvh grid grid-rows-[72px_auto_minmax(0,1fr)] max-[761px]:grid-rows-[62px_auto_minmax(0,1fr)] grid-cols-[minmax(0,1fr)] text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
+    <div className="ws [--line:var(--border)] [--violet:var(--primary)] h-dvh grid grid-rows-[72px_auto_minmax(0,1fr)] max-[761px]:grid-rows-[62px_auto_minmax(0,1fr)] grid-cols-[minmax(0,1fr)] text-foreground [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
       <WorkspaceHeader
         title={missing ? "Open a PDF" : entry.name}
         side={side}

@@ -20,12 +20,6 @@
 .conversation form > div {
   @apply text-[12px] gap-1.5 text-[#696470];
 }
-.conversation form button {
-  @apply ml-auto w-9.5 h-9.5 rounded-full bg-[#ffd052] text-black;
-}
-.conversation form button:disabled {
-  @apply text-[#584318];
-}
 .conversation small {
   @apply text-center text-[12px] m-[14px_0_20px] text-[#76727c];
 }

@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/wordmark";
 
 export function AccountHeader() {
   return (
-    <header className="mx-auto flex h-18 w-[90%] max-w-7xl items-center justify-between sm:h-21">
+    <header className="site-header">
       <Link
         href="/"
         className="flex items-center gap-2 text-[22px]"

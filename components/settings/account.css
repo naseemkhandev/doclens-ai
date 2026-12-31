@@ -1,7 +1,0 @@
-@reference "tailwindcss";
-.preferences .action {
-  @apply bg-[#ffd152] text-[#211929] [border:0] py-3 px-5.5;
-}
-.preferences .action:hover {
-  @apply bg-[#ffc539];
-}

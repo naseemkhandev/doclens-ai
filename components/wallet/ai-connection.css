@@ -38,12 +38,6 @@
 .ai-flow label svg {
   @apply animate-[unfold_0.22s_var(--settle)];
 }
-.ws .wallet-modal .primary {
-  @apply flex items-center justify-center w-full bg-[#ffd152] text-[#1e1910] text-[15px] font-semibold rounded-[30px] min-h-12.5 gap-2.5;
-}
-.ws .wallet-modal .primary:hover:not(:disabled) {
-  @apply bg-[#ffc432];
-}
 .ws .wallet-modal .secondary {
   @apply m-[10px_auto_0] text-[13px] py-0 px-3;
 }

@@ -31,9 +31,8 @@ export function PrivacySettings() {
           </p>
         </div>
         <Button
-          variant="plain"
-          size="auto"
-          className="danger"
+          variant="destructive"
+          className="max-[581px]:text-xs max-[581px]:px-3"
           disabled={!count}
           onClick={() => show("history")}
         >
@@ -50,9 +49,8 @@ export function PrivacySettings() {
           </p>
         </div>
         <Button
-          variant="plain"
-          size="auto"
-          className="danger"
+          variant="destructive"
+          className="max-[581px]:text-xs max-[581px]:px-3"
           onClick={() => show("session")}
         >
           Reset session
@@ -63,7 +61,7 @@ export function PrivacySettings() {
         held by your provider.
       </p>
       <div role="status">{notice}</div>
-      <div className="ws pref-dialog [--line:#e9e7ea] [--violet:#6743bd] h-dvh flex flex-col text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
+      <div className="ws pref-dialog [--line:var(--border)] [--violet:var(--primary)] h-dvh flex flex-col text-foreground [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
         <dialog
           ref={dialog}
           onClose={() => setAction(null)}
@@ -79,7 +77,7 @@ export function PrivacySettings() {
           </Button>
           {action && (
             <>
-              <Trash color="#b93948" size={30} />
+              <Trash className="text-destructive" size={30} />
               <h2>{reset ? "Reset this session?" : "Clear all chats?"}</h2>
               <p>
                 {reset
@@ -87,17 +85,15 @@ export function PrivacySettings() {
                   : "All questions and answers will be removed. Your PDFs will stay open."}{" "}
                 This can’t be undone.
               </p>
-              <div className="confirm-row flex items-center gap-2.5 justify-end">
+              <div className="flex flex-wrap items-center gap-2.5 justify-end">
                 <Button
-                  variant="plain"
-                  size="auto"
+                  variant="outline"
                   onClick={() => dialog.current?.close()}
                 >
                   Cancel
                 </Button>
                 <Button
-                  variant="plain"
-                  size="auto"
+                  variant="destructive"
                   onClick={() => {
                     clear(reset);
                     dialog.current?.close();

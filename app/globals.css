@@ -44,6 +44,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --radius-panel: 1.75rem;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -151,7 +152,7 @@
   }
 }
 @utility progress-line {
-  @apply fixed inset-x-0 top-0 z-20 h-[3px] overflow-hidden bg-[#ede7fc] before:block before:h-full before:w-2/5 before:bg-[#7856d5] before:animate-[sweep_1s_ease-in-out_infinite] before:content-[''];
+  @apply fixed inset-x-0 top-0 z-20 h-[3px] overflow-hidden bg-accent before:block before:h-full before:w-2/5 before:bg-primary before:animate-[sweep_1s_ease-in-out_infinite] before:content-[''];
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(button, a):not(:disabled):active {
@@ -174,7 +175,7 @@
 }
 
 :where(a, button, summary, input, select, textarea):focus-visible {
-  @apply outline-2 outline-[#7652cf] outline-offset-[3px];
+  @apply outline-2 outline-ring outline-offset-[3px];
 }
 @media (forced-colors: active) {
   .conversation form:has(textarea:focus) {
@@ -196,9 +197,7 @@
 .dark body {
   @apply bg-(--night) text-(--ink);
 }
-.dark :focus-visible {
-  @apply outline-(--lavender);
-}
+
 
 @theme {
   --animate-intro: arrive 0.55s var(--settle) backwards;
@@ -207,6 +206,18 @@
   from {
     transform: scale(1.035);
   }
+}
+@utility site-header {
+  @apply mx-auto flex h-18 w-[90%] max-w-7xl shrink-0 items-center justify-between min-[762px]:h-21;
+}
+@utility page-shell {
+  @apply min-h-dvh bg-muted text-[15px] tracking-[-0.015em] text-foreground dark:bg-background;
+}
+@utility page-content {
+  @apply mx-auto mt-5 mb-16 w-[min(1080px,91%)] min-[851px]:mt-[38px];
+}
+@utility page-panel {
+  @apply min-w-0 rounded-[20px] border border-border bg-card text-card-foreground shadow-[0_6px_26px_#39254f04] sm:rounded-panel;
 }
 @utility section-title {
   @apply text-[clamp(36px,3.8vw,60px)] font-medium tracking-[-0.055em] leading-[1.09];

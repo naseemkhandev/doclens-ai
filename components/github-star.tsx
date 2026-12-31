@@ -33,7 +33,7 @@ export function GitHubStar() {
       className={buttonVariants({
         variant: "outline",
         className:
-          "inline-flex shrink-0 items-center justify-center rounded-full font-semibold whitespace-nowrap group/star relative h-10 gap-2 px-3.5 transition-all motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 max-[1080px]:gap-1 max-[1080px]:px-2 max-[1080px]:data-[compact]:size-10 max-[1080px]:data-[compact]:p-0",
+          "group/star relative transition-all motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 max-[1080px]:h-10 max-[1080px]:gap-1 max-[1080px]:px-2 max-[1080px]:data-[compact]:size-10 max-[1080px]:data-[compact]:p-0",
       })}
     >
       <MarkGithubIcon size={20} aria-hidden />
