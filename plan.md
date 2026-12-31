@@ -45,3 +45,7 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - Multi-document comparison with distinct citations for each source
 
 Keep local reading and search usable without Google sign-in, a wallet or cloud credentials. Discuss any new persistence, network requests or changes to provider context before implementing them.
+
+## Search visibility (shipped)
+
+The homepage has a canonical URL, social cards and SoftwareApplication metadata. Robots directives and a homepage-only sitemap limit indexing of app pages.

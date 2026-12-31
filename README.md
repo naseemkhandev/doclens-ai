@@ -248,3 +248,7 @@ Please follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities 
 ## License and credits
 
 [MIT](LICENSE) © 2026 Naseem Khan and DocLens AI contributors. Dependencies retain their own licenses. See the [TensorPass notice](NOTICE). The sample field guide and generated meadow artwork were created for this project.
+
+## Search visibility
+
+Only the homepage appears in the sitemap. Other app pages request no indexing. Social previews and structured data use static product information and never read visitor documents.

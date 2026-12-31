@@ -1,60 +1,58 @@
-"use client";
-import { useTransition } from "react";
-import { useDocuments } from "@/lib/documents";
-import { useRouter } from "next/navigation";
-import { LandingHeader, LandingFooter } from "@/components/landing/navigation";
-import { UploadHero } from "@/components/landing/upload-hero";
-import { HowItWorks, Features } from "@/components/landing/overview";
-import {
-  SampleExplorer,
-  ReadingPreferences,
-  SessionDocuments,
-} from "@/components/landing/reader";
-import { Faq } from "@/components/landing/faq";
-import { usePdfPicker } from "@/hooks/use-pdf-picker";
+import type { Metadata } from "next";
+import Landing from "./landing";
 
-export default function Landing() {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  function show(source: File | "sample" | number) {
-    useDocuments.getState().select(source);
-    startTransition(() =>
-      router.push(
-        source === "sample" || source === 0
-          ? "/dashboard"
-          : "/dashboard#upload",
-      ),
-    );
-  }
-  const picker = usePdfPicker(show);
-  function openPage(page: number) {
-    const { entries, update } = useDocuments.getState();
-    update(entries[0], { page });
-    show("sample");
-  }
-  const showSample = () => openPage(1);
+const url = "https://doclens.naseemkhan.dev/";
+const title = "DocLens AI — Chat with your PDF";
+const description =
+  "Search PDFs in your browser, ask questions and follow citations to the original pages. Connect your own AI account for answers and summaries.";
+const image = {
+  url: url + "doclens-home.jpg",
+  width: 1440,
+  height: 900,
+  alt: "DocLens AI homepage with the PDF upload area",
+};
+
+export const metadata: Metadata = {
+  title,
+  description,
+  robots: { index: true, follow: true },
+  alternates: { canonical: url },
+  openGraph: {
+    type: "website",
+    siteName: "DocLens AI",
+    locale: "en_US",
+    url,
+    title,
+    description,
+    images: [image],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [image],
+  },
+};
+
+const application = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "DocLens AI",
+  url,
+  description,
+  image: image.url,
+  applicationCategory: "ProductivityApplication",
+  operatingSystem: "Any OS with a modern web browser",
+};
+
+export default function Home() {
   return (
     <>
-      {pending && (
-        <div
-          className="progress-line"
-          role="status"
-          aria-label="Opening document"
-        />
-      )}
-      <LandingHeader />
-      <main>
-        <UploadHero picker={picker} showSample={showSample} />
-        <HowItWorks />
-        <Features showSample={showSample} />
-        <div className="mx-auto grid w-[min(92%,1140px)] gap-14 pt-15 md:gap-22 md:pt-24">
-          <SampleExplorer openPage={openPage} />
-          <ReadingPreferences />
-          <SessionDocuments resume={show} />
-        </div>
-        <Faq />
-      </main>
-      <LandingFooter />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(application) }}
+      />
+      <Landing />
     </>
   );
 }

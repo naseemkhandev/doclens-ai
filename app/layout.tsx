@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "DocLens AI — Chat with your PDF",
   description:
     "Explore a PDF, ask questions and trace answers to the original pages with DocLens AI.",
