@@ -13,6 +13,12 @@ import { PDF_LIMIT_BYTES } from "../../../lib/pdf-limit";
 
 const requestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.enum(["session", "logout", "list"]) }),
+  z.object({
+    action: z.literal("profile"),
+    email: z.string().min(1),
+    displayName: z.string().trim().max(60),
+    showPhoto: z.boolean(),
+  }),
   z.object({ action: z.literal("connect"), code: z.string().min(1) }),
   z.object({
     action: z.literal("prepare"),
@@ -25,6 +31,16 @@ const requestSchema = z.discriminatedUnion("action", [
     id: z.uuid(),
   }),
 ]);
+
+function accountView(email: string, row: Record<string, unknown>) {
+  return {
+    email,
+    googleName: row.google_name ?? "",
+    picture: row.picture ?? null,
+    displayName: row.display_name ?? "",
+    showPhoto: row.show_photo ?? true,
+  };
+}
 
 function fail(status: number) {
   return NextResponse.json({ error: status }, { status });
@@ -62,7 +78,9 @@ export async function POST(request: NextRequest) {
     }
     if (input.action === "session") {
       const account = await currentAccount(request);
-      return respond({ email: account?.email ?? null });
+      return respond(
+        account ? accountView(account.email, account) : { email: null },
+      );
     }
     if (!client || !secret || !url) return fail(503);
     const sql = neon(url);
@@ -87,15 +105,40 @@ export async function POST(request: NextRequest) {
         },
       );
       if (!profile.ok) return fail(401);
-      const { sub: owner, email, email_verified } = await profile.json();
+      const {
+        sub: owner,
+        email,
+        email_verified,
+        name,
+        picture,
+      } = await profile.json();
       if (!owner || !email_verified || !email) return fail(401);
-      const response = respond({ email });
+      const photo =
+        typeof picture === "string" &&
+        /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(picture)
+          ? picture
+          : null;
+      const [row] =
+        await sql`INSERT INTO doclens_profiles(owner_id,google_name,picture)
+        VALUES(${owner},${typeof name === "string" ? name : null},${photo})
+        ON CONFLICT(owner_id) DO UPDATE SET google_name=EXCLUDED.google_name,picture=EXCLUDED.picture
+        RETURNING google_name,picture,display_name,show_photo`;
+      const response = respond(accountView(email, row));
       await startSession(request, response, owner, email);
       return response;
     }
     const account = await currentAccount(request);
     if (!account) return fail(401);
     const owner = account.owner_id;
+    if (input.action === "profile") {
+      if (input.email !== account.email) return fail(401);
+      const [row] =
+        await sql`INSERT INTO doclens_profiles(owner_id,display_name,show_photo)
+        VALUES(${owner},${input.displayName},${input.showPhoto})
+        ON CONFLICT(owner_id) DO UPDATE SET display_name=EXCLUDED.display_name,show_photo=EXCLUDED.show_photo
+        RETURNING google_name,picture,display_name,show_photo`;
+      return respond(accountView(account.email, row));
+    }
     if (input.action === "list") {
       const files =
         await sql`SELECT id,name,bytes FROM doclens_uploads WHERE owner_id=${owner} AND file_key IS NOT NULL ORDER BY saved_at DESC`;

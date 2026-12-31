@@ -38,9 +38,16 @@ beforeEach(() => {
   });
   cookie = "";
   sql.mockImplementation((parts: TemplateStringsArray) =>
-    parts[0].includes("SELECT owner_id")
-      ? [{ owner_id: "owner", email: "test@example.org" }]
-      : [],
+    parts[0].includes("INSERT INTO doclens_profiles")
+      ? [
+          {
+            google_name: "Reader",
+            picture: "https://lh3.googleusercontent.com/photo",
+          },
+        ]
+      : parts[0].includes("SELECT owner_id")
+        ? [{ owner_id: "owner", email: "test@example.org" }]
+        : [],
   );
 });
 afterEach(() => {
@@ -56,6 +63,8 @@ async function connect() {
     .mockResolvedValueOnce(
       Response.json({
         sub: "owner",
+        name: "Reader",
+        picture: "https://lh3.googleusercontent.com/photo",
         email: "test@example.org",
         email_verified: true,
       }),
@@ -66,7 +75,11 @@ async function connect() {
   expect(header).toContain("HttpOnly");
   expect(header).toMatch(/SameSite=lax/i);
   cookie = header.split(";")[0];
-  expect(await response.json()).toEqual({ email: "test@example.org" });
+  expect(await response.json()).toMatchObject({
+    email: "test@example.org",
+    googleName: "Reader",
+    picture: "https://lh3.googleusercontent.com/photo",
+  });
 }
 test("guests can check their status but cannot access cloud records", async () => {
   expect(await (await request({ action: "session" })).json()).toEqual({
@@ -91,13 +104,13 @@ test("guests can check their status but cannot access cloud records", async () =
 });
 test("restores an account from a cookie and revokes it on logout", async () => {
   await connect();
-  expect(await (await request({ action: "session" })).json()).toEqual({
+  expect(await (await request({ action: "session" })).json()).toMatchObject({
     email: "test@example.org",
   });
   const result = await request({ action: "logout" });
   expect(result.headers.get("set-cookie")).toContain("Max-Age=0");
-  const lookup = sql.mock.calls[2][1];
-  expect(sql.mock.calls[3][1]).toBe(lookup);
+  const lookup = sql.mock.calls.at(-2)![1];
+  expect(sql.mock.calls.at(-1)![1]).toBe(lookup);
   expect(lookup).not.toBe(cookie.split("=")[1]);
   sql.mockResolvedValue([]);
   expect((await request({ action: "list" })).status).toBe(401);
@@ -140,4 +153,24 @@ test("checks ownership before deletion and retains the row on storage failure", 
   expect((await request(body)).status).toBe(200);
   expect(remove).toHaveBeenCalledWith("owned");
   expect(sql.mock.calls.at(-1)?.slice(1)).toEqual(["owner", id]);
+});
+
+test("profile updates use the signed-in owner and validate preferences", async () => {
+  const body = {
+    action: "profile",
+    email: "test@example.org",
+    displayName: "  New name  ",
+    showPhoto: false,
+    owner_id: "other",
+  };
+  expect((await request(body)).status).toBe(401);
+  await connect();
+  expect((await request({ ...body, email: "other@example.org" })).status).toBe(
+    401,
+  );
+  expect((await request({ ...body, displayName: "A".repeat(61) })).status).toBe(
+    400,
+  );
+  expect((await request(body)).status).toBe(200);
+  expect(sql.mock.calls.at(-1)?.slice(1)).toEqual(["owner", "New name", false]);
 });

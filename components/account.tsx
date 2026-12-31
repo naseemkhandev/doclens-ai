@@ -12,9 +12,19 @@ import {
 import Link from "next/link";
 import { ArrowRight, Refresh, ProfileCircle } from "iconsax-reactjs";
 import { buttonVariants } from "@/components/ui/button";
-import { authorize, libraryRequest } from "@/lib/library";
+import { authorize, libraryRequest, SessionExpired } from "@/lib/library";
+
+type Profile = {
+  email: string;
+  googleName?: string;
+  picture?: string | null;
+  displayName?: string;
+  showPhoto?: boolean;
+};
 
 type Account = {
+  profile: Profile | null;
+  saveProfile: (displayName: string, showPhoto: boolean) => Promise<void>;
   email: string | null;
   pending: string;
   error: string;
@@ -32,7 +42,8 @@ export function useAccount() {
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const initialSession = useRef<Promise<string | null>>(Promise.resolve(null));
-  const [email, setEmail] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const email = profile?.email ?? null;
   const [pending, setPending] = useState(
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? "Checking account…" : "",
   );
@@ -42,7 +53,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let active = true;
     initialSession.current = libraryRequest({ action: "session" })
       .then((data) => {
-        if (active) setEmail(data.email);
+        if (active) setProfile(data.email ? data : null);
         return active ? data.email : null;
       })
       .catch(() => {
@@ -66,10 +77,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const code = await authorize();
         setPending("Signing in…");
         const account = await libraryRequest({ action: "connect", code });
-        setEmail(account.email);
+        setProfile(account);
       } else {
         await libraryRequest({ action: "logout" });
-        setEmail(null);
+        setProfile(null);
       }
     } catch {
       setError(
@@ -85,6 +96,28 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     <AccountContext.Provider
       value={{
         email,
+        profile,
+        saveProfile: async (displayName, showPhoto) => {
+          try {
+            const result = await libraryRequest({
+              action: "profile",
+              email,
+              displayName,
+              showPhoto,
+            });
+            setProfile((current) =>
+              current?.email === result.email ? result : current,
+            );
+          } catch (error) {
+            if (error instanceof SessionExpired) {
+              setProfile(null);
+              setError(
+                "Your session ended. Sign in again to edit your profile.",
+              );
+            }
+            throw error;
+          }
+        },
         pending,
         error,
         uploadAccount: () =>
@@ -94,7 +127,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         signIn: () => change(true),
         signOut: () => change(false),
         expire: () => {
-          setEmail(null);
+          setProfile(null);
           setError("Your session ended. Sign in again to access saved PDFs.");
         },
       }}

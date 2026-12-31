@@ -1,3 +1,5 @@
+import { ProfilePhoto } from "@/components/profile-photo";
+import { useAccount } from "@/components/account";
 import { GitHubStar } from "@/components/github-star";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -18,6 +20,7 @@ export function WorkspaceHeader({
   linked: boolean;
   showWallet: () => void;
 }) {
+  const { profile } = useAccount();
   return (
     <div className="ws-head flex items-center gap-3.5 animate-[arrive_0.32s_var(--settle)] h-18 flex-none p-[0_26px_0_18px] [border-bottom:1px_solid_var(--line)] max-[761px]:h-15.5 max-[761px]:py-0 max-[761px]:px-3 max-[761px]:gap-1.5">
       <Button
@@ -60,6 +63,16 @@ export function WorkspaceHeader({
             </>
           )}
         </Button>
+        {profile && (
+          <Link
+            href="/profile"
+            aria-label="Profile"
+            title={profile.displayName || profile.googleName || profile.email}
+            className="ml-1 shrink-0 rounded-full hover:ring-2 hover:ring-primary/50"
+          >
+            <ProfilePhoto key={profile.email} />
+          </Link>
+        )}
       </div>
     </div>
   );

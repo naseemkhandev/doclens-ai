@@ -1,12 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Cloud, DocumentText, Trash } from "iconsax-reactjs";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { DocumentText, Trash } from "iconsax-reactjs";
 import { Button } from "@/components/ui/button";
 import { LoadingStatus, useAccount } from "@/components/account";
 import {
@@ -19,37 +12,7 @@ import { useDocuments } from "@/lib/documents";
 import { forgetSaved, markSaved, savePdf } from "@/lib/cloud-save";
 import { PDF_LIMIT_BYTES, PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 
-type Props = { file?: File; choose: (file: File) => void };
-
-export function CloudLibrary({ file, choose }: Props) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={<Button variant="plain" size="auto" className="mt-2" />}
-      >
-        <Cloud size={20} /> Cloud library
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogTitle className="pr-10">Cloud library</DialogTitle>
-        <DialogDescription>
-          New PDFs up to {PDF_LIMIT_LABEL} save automatically while signed in.
-          When storage fills up, all cloud copies are permanently deleted. Keep
-          your originals.
-        </DialogDescription>
-        {open && (
-          <SavedFiles
-            file={file}
-            choose={(pdf) => {
-              setOpen(false);
-              choose(pdf);
-            }}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
+type Props = { file?: File; choose: (source: File | number) => void };
 
 function fileSize(bytes: number) {
   return bytes < 1048576
@@ -60,8 +23,9 @@ function fileSize(bytes: number) {
 export function SavedFiles({
   file,
   choose,
+  onListed,
   profile = false,
-}: Props & { profile?: boolean }) {
+}: Props & { profile?: boolean; onListed?: (ids: Set<string>) => void }) {
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -77,6 +41,7 @@ export function SavedFiles({
     .map(({ cloud }) =>
       cloud?.state === "saved" && cloud.email === account.email ? cloud.id : "",
     )
+    .filter(Boolean)
     .join(",");
   const [files, setFiles] = useState<SavedFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,8 +54,10 @@ export function SavedFiles({
     libraryRequest({ action: "list" })
       .then((data) => {
         if (!active) return;
+        setFailed(false);
         setFiles(data.files);
-        const ids = new Set(data.files.map((row: SavedFile) => row.id));
+        const ids = new Set<string>(data.files.map((row: SavedFile) => row.id));
+        onListed?.(ids);
         for (const id of savedIds.split(",")) {
           if (id && !ids.has(id)) forgetSaved(id);
         }
@@ -98,7 +65,10 @@ export function SavedFiles({
       .catch((error) => {
         if (!active) return;
         if (error instanceof SessionExpired) account.expire();
-        else setFailed(true);
+        else {
+          setFailed(true);
+          onListed?.(new Set());
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -106,7 +76,7 @@ export function SavedFiles({
     return () => {
       active = false;
     };
-  }, [account, attempt, savedIds]);
+  }, [account, attempt, savedIds, onListed]);
 
   async function run(label: string, task: () => Promise<void>) {
     setBusy(label);
@@ -128,41 +98,23 @@ export function SavedFiles({
 
   return (
     <>
-      {profile ? (
-        !loading &&
-        !failed && (
-          <dl className="grid grid-cols-2 gap-3">
-            {[
-              ["Saved PDFs", files.length],
-              [
-                "Total PDF size",
-                fileSize(files.reduce((total, item) => total + item.bytes, 0)),
-              ],
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-accent/60 px-4 py-3">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-xl font-semibold tracking-tight text-accent-foreground sm:text-2xl">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )
-      ) : (
-        <>
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex-1 truncate">{account.email}</span>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={!!busy || !!account.pending}
-              onClick={account.signOut}
-            >
-              Sign out
-            </Button>
-          </div>
-          {account.error && <p role="alert">{account.error}</p>}
-        </>
+      {profile && !loading && !failed && (
+        <dl className="grid grid-cols-2 gap-3">
+          {[
+            ["Saved PDFs", files.length],
+            [
+              "Total PDF size",
+              fileSize(files.reduce((total, item) => total + item.bytes, 0)),
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-2xl bg-accent/60 px-4 py-3">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="mt-1 text-xl font-semibold tracking-tight text-accent-foreground sm:text-2xl">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
       {failed ? (
         <>
@@ -181,49 +133,42 @@ export function SavedFiles({
       ) : (
         <>
           {!profile &&
-            (file ? (
-              <div className="grid min-w-0 gap-2">
-                {cloud?.state === "saving" ? (
-                  <LoadingStatus label={cloud.label} />
-                ) : cloud?.state === "saved" ? (
-                  <p role="status">Encrypted copy saved.</p>
-                ) : (
-                  <Button
-                    variant="action"
-                    disabled={
-                      !!busy || !!account.pending || file.size > PDF_LIMIT_BYTES
-                    }
-                    className="min-w-0"
-                    onClick={() => {
-                      setNotice("");
-                      if (account.email)
-                        void savePdf(file, account.email, account.expire);
-                    }}
-                  >
-                    <span className="truncate">
-                      {cloud?.state === "failed"
-                        ? "Retry upload of "
-                        : "Save a copy of "}
-                      {file.name}
-                    </span>
-                  </Button>
-                )}
-                <p className="text-center text-xs text-muted-foreground">
-                  {fileSize(file.size)} · {PDF_LIMIT_LABEL} maximum per PDF
-                </p>
-              </div>
-            ) : (
-              <p>Open your own PDF up to {PDF_LIMIT_LABEL} to save a copy.</p>
-            ))}
+            file &&
+            cloud?.state !== "saved" &&
+            cloud?.state !== "saving" && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={
+                  !!busy || !!account.pending || file.size > PDF_LIMIT_BYTES
+                }
+                className="min-w-0"
+                onClick={() => {
+                  setNotice("");
+                  if (account.email)
+                    void savePdf(file, account.email, account.expire);
+                }}
+              >
+                <span className="truncate">
+                  {cloud?.state === "failed"
+                    ? "Retry upload of "
+                    : "Save a copy of "}
+                  {file.name}
+                </span>
+              </Button>
+            )}
           {loading || busy || account.pending ? (
             <LoadingStatus
               label={account.pending || busy || "Loading saved PDFs…"}
             />
           ) : (
-            <p role="status">
+            <p
+              role="status"
+              className="px-2 text-xs text-muted-foreground empty:hidden"
+            >
               {notice}
               {!files.length && (
-                <span className="block text-sm text-muted-foreground">
+                <span className="block py-2 text-sm text-muted-foreground">
                   No saved PDFs yet.
                 </span>
               )}
@@ -233,11 +178,23 @@ export function SavedFiles({
             {files.map((item) => (
               <div key={item.id} className="flex min-w-0 items-center gap-2">
                 <Button
-                  variant="outline"
+                  variant={profile ? "outline" : "plain"}
+                  size={profile ? "default" : "auto"}
+                  aria-current={
+                    cloud?.state === "saved" && cloud.id === item.id
+                  }
+                  title={item.name}
                   disabled={!!busy || !!account.pending}
                   className="min-w-0 flex-1 justify-start"
                   onClick={() =>
                     run("Downloading PDF…", async () => {
+                      const index = entries.findIndex(
+                        ({ cloud }) =>
+                          cloud?.state === "saved" &&
+                          cloud.email === account.email &&
+                          cloud.id === item.id,
+                      );
+                      if (index >= 0) return choose(index);
                       const pdf = await download(item, setBusy);
                       if (!mounted.current) return;
                       choose(pdf);
@@ -246,7 +203,15 @@ export function SavedFiles({
                   }
                 >
                   <DocumentText size={19} className="text-primary" />
-                  <span className="truncate">{item.name}</span>
+                  <span
+                    className={
+                      profile
+                        ? "truncate"
+                        : "line-clamp-2 text-left text-[13px] leading-snug whitespace-normal! [overflow-wrap:anywhere]"
+                    }
+                  >
+                    {item.name}
+                  </span>
                   {profile && (
                     <span className="ml-auto shrink-0 text-xs font-normal text-muted-foreground max-sm:hidden">
                       {fileSize(item.bytes)}
@@ -255,7 +220,12 @@ export function SavedFiles({
                 </Button>
                 <Button
                   variant="destructive"
-                  size="icon"
+                  size={profile ? "icon" : "icon-sm"}
+                  className={
+                    profile
+                      ? undefined
+                      : "size-8! justify-center! p-0! bg-transparent text-muted-foreground hover:text-destructive"
+                  }
                   disabled={!!busy || !!account.pending}
                   aria-label={"Delete " + item.name}
                   onClick={() => {

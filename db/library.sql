@@ -17,3 +17,11 @@ CREATE TABLE IF NOT EXISTS doclens_sessions (
   expires_at timestamptz NOT NULL DEFAULT now() + interval '7 days'
 );
 CREATE INDEX IF NOT EXISTS doclens_sessions_expiry ON doclens_sessions (expires_at);
+
+CREATE TABLE IF NOT EXISTS doclens_profiles (
+  owner_id text PRIMARY KEY,
+  google_name text,
+  picture text,
+  display_name text NOT NULL DEFAULT '' CHECK (length(display_name) <= 60),
+  show_photo boolean NOT NULL DEFAULT true
+);

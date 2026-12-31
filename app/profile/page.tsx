@@ -1,6 +1,7 @@
 "use client";
 
-import { Cloud, Logout, ShieldTick } from "iconsax-reactjs";
+import { ProfileEditor } from "@/components/settings/profile-editor";
+import { Cloud, Logout } from "iconsax-reactjs";
 import { useRouter } from "next/navigation";
 import { AccountButton, LoadingStatus, useAccount } from "@/components/account";
 import {
@@ -49,28 +50,7 @@ export default function Profile() {
         ) : (
           <div className="grid items-start gap-5 min-[851px]:grid-cols-[320px_minmax(0,1fr)] min-[851px]:gap-8">
             <section aria-label="Google account" className={card}>
-              <div className="flex items-center gap-4 min-[851px]:flex-col min-[851px]:text-center">
-                <span
-                  aria-hidden
-                  className="grid size-14 shrink-0 place-items-center rounded-full bg-accent text-2xl font-semibold text-accent-foreground min-[851px]:size-20 min-[851px]:text-3xl"
-                >
-                  {email.slice(0, 1).toUpperCase()}
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold tracking-tight [overflow-wrap:anywhere]">
-                    {email}
-                  </h2>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground min-[851px]:justify-center">
-                    <ShieldTick
-                      size={18}
-                      variant="Bulk"
-                      className="text-primary"
-                      aria-hidden
-                    />{" "}
-                    Signed in with Google
-                  </p>
-                </div>
-              </div>
+              <ProfileEditor key={email} />
               <div className="mt-6 grid gap-3 border-t border-border pt-5">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Logging out keeps your open PDFs and chats in this tab.

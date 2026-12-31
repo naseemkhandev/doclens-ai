@@ -54,21 +54,23 @@ Open [the workspace](https://doclens.naseemkhan.dev/dashboard) to read, search, 
 The [dashboard](app/dashboard/page.tsx) at `/dashboard` opens the PDF reader and chat directly for everyone. Older `/workspace` links open the same view. Use **New document** to choose a PDF. Sign out before choosing a file you want to keep local.
 
 1. Select **Sign in** below **Settings** in the dashboard’s left sidebar. On a phone, select **Toggle sidebar** first. You can also sign in from the home or Settings header. Choose **Sign in with Google** on `/sign-in`. DocLens returns to the reader with your current PDF or the sample. Visiting `/sign-in` while signed in also opens the dashboard.
-2. While signed in, choose a PDF up to **20 MiB** on the home page or dashboard. It opens immediately while the browser encrypts and uploads it. Keep the tab open until the upload finishes. If it fails, select **Retry upload**. Open **Cloud library** in the sidebar to check for **Encrypted copy saved**. On mobile, select **Toggle sidebar** first. For a file you opened as a guest, choose **Save a copy** there to upload it.
+2. While signed in, choose a PDF up to **20 MiB** on the home page or dashboard. It opens immediately while the browser encrypts and uploads it. Keep the tab open until the upload finishes. If it fails, select **Retry upload**. The filename appears under **Saved PDFs** in the sidebar once the upload completes. On mobile, select **Toggle sidebar** first. For a file you opened as a guest, choose **Save a copy** there to upload it.
 3. Select a saved filename to reopen it in the reader. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
 4. To permanently remove a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
 
-Google sign-in and AI Wallet access are independent. The Google session lasts up to seven days in this browser. **Log out** in the left sidebar or **Cloud library → Sign out** revokes it and keeps the dashboard open in guest mode. PDFs and chats already open in this tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
+Google sign-in and AI Wallet access are independent. The Google session lasts up to seven days in this browser. **Log out** in the left sidebar revokes it and keeps the dashboard open in guest mode. PDFs and chats already open in this tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
 
 ### Profile
 
-Select **Profile** in the signed-in dashboard sidebar or the Settings header to open [your profile](app/profile/page.tsx) at `/profile`. On a phone, open **Toggle sidebar** first. Your profile shows the email verified by Google, the number of saved PDFs and their combined original size. Select a filename to reopen it in the reader, or confirm deletion with the trash button.
+Select your photo or initial in the dashboard header, or **Profile** in the Settings header, to open [your profile](app/profile/page.tsx) at `/profile`. Edit **Display name**, choose whether to show your Google photo and select **Save changes**. Clear the name to restore the default. These preferences follow your DocLens account across devices. If you signed in before photo support was added, log out and sign back in to refresh your Google details.
+
+Select **Settings** in the profile header for appearance, reader controls, AI connection and privacy options. Your profile shows the email verified by Google, the number of saved PDFs and their combined original size. Select a filename to reopen it in the reader, or confirm deletion with the trash button.
 
 Use **Back to workspace** at the left of the Profile or Settings header to return to the current PDF. **Log out** on Profile clears the account view and leaves a sign-in link. Guests can return to the workspace without signing in.
 
 ### Configure the library
 
-For upgrades, rerun [db/library.sql](db/library.sql) before deployment to add the session table and expiry index. Existing uploads are preserved.
+For upgrades, rerun [db/library.sql](db/library.sql) before deployment to add the profile and session tables and expiry index. Existing uploads are preserved.
 
 Start with [.env.example](.env.example) if you need a new `.env.local`. Add these values to your local file and to the deployment environment that will serve the library.
 
@@ -79,9 +81,9 @@ Start with [.env.example](.env.example) if you need a new `.env.local`. Add thes
 | `GOOGLE_CLIENT_SECRET` | Use the secret from the same Google web client. | Server only |
 | `UPLOADTHING_TOKEN` | Copy the SDK v7 token from the [UploadThing dashboard](https://uploadthing.com/dashboard). The SDK uses this token alone. | Server only |
 
-Register `http://localhost:3000` and your exact production origin under **Authorized JavaScript origins**. The hosted DocLens origin is `https://doclens.naseemkhan.dev`. Google sign-in uses the popup flow with `openid email`. It requires no Google Drive access. AI Wallet setup is independent.
+Register `http://localhost:3000` and your exact production origin under **Authorized JavaScript origins**. The hosted DocLens origin is `https://doclens.naseemkhan.dev`. Google sign-in uses the popup flow with `openid email profile`. It requires no Google Drive access. AI Wallet setup is independent.
 
-Restart `pnpm dev` or rebuild the deployment after configuration changes. The sidebar hides **Cloud library** when the public client ID is absent. For production, make sure UploadThing can reach the signed callback at `/api/uploadthing`. A local production build also needs a publicly reachable callback for real uploads.
+Restart `pnpm dev` or rebuild the deployment after configuration changes. The sidebar hides **Saved PDFs** when the public client ID is absent. For production, make sure UploadThing can reach the signed callback at `/api/uploadthing`. A local production build also needs a publicly reachable callback for real uploads.
 
 [UploadThing storage](https://uploadthing.com/) is shared across apps on the account. Local and deployed environments sharing the same Neon database and UploadThing app can reset each other’s saved PDFs. Use separate test resources to isolate production.
 
@@ -134,7 +136,7 @@ Open **Settings** in the workspace sidebar or visit [local settings](http://loca
 | Action | Data flow |
 | --- | --- |
 | Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
-| Sign in to the library | Google verifies your account. DocLens stores a session token in an HTTP-only cookie. Neon stores its hash, your Google subject ID, email and expiry. The app fetches saved filenames when you open the library. |
+| Sign in to the library | Google verifies your account. DocLens stores a session token in an HTTP-only cookie. Neon stores its hash, your Google subject ID, email and expiry. Neon also stores your Google name and photo URL, display name and photo visibility setting. The dashboard and profile fetch your saved filenames and sizes. |
 | Choose a PDF while signed in or select **Save a copy** | Your browser encrypts the PDF and sends it to UploadThing. Neon stores the key, Google subject ID, filename, size, save time and storage reference. Database administrators with access to these records can decrypt saved files. |
 | Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |
 | Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |

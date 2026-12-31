@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
-import { CloudLibrary } from "./library";
+import { SavedFiles } from "./library";
 import { useAccount } from "@/components/account";
 import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
@@ -9,7 +10,6 @@ import {
   Keyboard,
   Login,
   Logout,
-  ProfileCircle,
   Add,
   DocumentText,
   Setting2,
@@ -35,6 +35,7 @@ export function Sidebar({
   const { entries, active } = useDocuments();
   const { email, pending, error, signOut } = useAccount();
   const file = entries[active].file;
+  const [listed, setListed] = useState(new Set<string>());
   return (
     <>
       <Button
@@ -53,38 +54,42 @@ export function Sidebar({
           <Add />
           New document
         </Button>
-        {email ? (
-          <CloudLibrary
-            key={email}
-            file={!missing && typeof file !== "string" ? file : undefined}
-            choose={choose}
-          />
-        ) : process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && !pending ? (
-          <Link
-            href="/sign-in"
-            className="mt-2 flex items-center gap-2.5 rounded-full p-3 font-medium hover:bg-accent hover:text-accent-foreground"
-          >
-            <Cloud size={20} /> Cloud library
-          </Link>
-        ) : null}
-        <h2>Recent documents</h2>
-        <div className="recents min-h-12 flex-1 overflow-auto">
+        <div className="recents min-h-36 flex-1 overflow-y-auto overflow-x-hidden">
+          {email && (
+            <section aria-label="Saved PDFs" className="grid min-w-0 gap-1">
+              <h2 className="flex items-center gap-2">
+                <Cloud size={17} aria-hidden /> Saved PDFs
+              </h2>
+              <SavedFiles
+                key={email}
+                file={!missing && typeof file !== "string" ? file : undefined}
+                choose={choose}
+                onListed={setListed}
+              />
+            </section>
+          )}
+          <h2>Recent documents</h2>
+
           {entries
-            .map((doc, i) => (
-              <Button
-                variant="plain"
-                size="auto"
-                key={i}
-                aria-current={!missing && active === i}
-                onClick={() => choose(i)}
-              >
-                <DocumentText
-                  size={20}
-                  variant={i === active ? "Bulk" : "Linear"}
-                />
-                <span>{doc.name}</span>
-              </Button>
-            ))
+            .map((doc, i) =>
+              doc.cloud?.state === "saved" &&
+              doc.cloud.email === email &&
+              listed.has(doc.cloud.id) ? null : (
+                <Button
+                  variant="plain"
+                  size="auto"
+                  key={i}
+                  aria-current={!missing && active === i}
+                  onClick={() => choose(i)}
+                >
+                  <DocumentText
+                    size={20}
+                    variant={i === active ? "Bulk" : "Linear"}
+                  />
+                  <span>{doc.name}</span>
+                </Button>
+              ),
+            )
             .reverse()}
         </div>
         <div className="privacy rounded-[18px] flex items-center py-4 px-3 gap-2.5 my-3 mx-0 bg-[#f6f5f1] text-[13px]">
@@ -108,18 +113,6 @@ export function Sidebar({
         >
           <Keyboard size={20} /> Shortcuts <Kbd className="ml-auto">?</Kbd>
         </Button>
-        {email && (
-          <Link
-            className="settings-link"
-            href="/profile"
-            onClick={() => {
-              if (window.innerWidth <= 1050) close();
-            }}
-          >
-            <ProfileCircle size={20} aria-hidden />
-            Profile
-          </Link>
-        )}
         <Link className="settings-link" href="/settings">
           <Setting2 size={20} />
           Settings

@@ -38,7 +38,7 @@ export function authorize() {
     google.accounts.oauth2
       .initCodeClient({
         client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-        scope: "openid email",
+        scope: "openid email profile",
         include_granted_scopes: false,
         callback: ({ code }) => (code ? resolve(code) : reject()),
         error_callback: () => reject(),

@@ -24,7 +24,8 @@ export async function currentAccount(request: NextRequest) {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const sql = neon(process.env.DATABASE_URL!);
   const [account] =
-    await sql`SELECT owner_id, email, expires_at FROM doclens_sessions
+    await sql`SELECT owner_id, email, expires_at, google_name, picture, display_name, show_photo
+    FROM doclens_sessions LEFT JOIN doclens_profiles USING (owner_id)
     WHERE token_hash=${hash(token)} AND expires_at > now()`;
   return account ?? null;
 }

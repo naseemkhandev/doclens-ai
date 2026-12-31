@@ -29,7 +29,7 @@ Open the bundled sample at [localhost:3000](http://localhost:3000). For wallet w
 
 Include Markdown updates in the same pull request whenever you add, change or remove a feature. Update the [README](README.md) with how to use it, the defaults and any setup or limitations. Keep the [roadmap](plan.md) current. Update [security guidance](SECURITY.md) when data handling or access changes, and this guide when development or testing changes. Verify links, UI labels and commands against the implementation.
 
-Run the [profile tests](tests/e2e/profile.spec.ts) with the mock Google client to check guest access, navigation and logout. The mobile library tests cover profile downloads, deletion and sidebar logout.
+Run the [profile tests](tests/e2e/profile.spec.ts) with the mock Google client to check guest access, navigation and logout. Check the header photo, initial fallback, profile edits and persistence after reload. The mobile library tests cover inline sidebar files, profile downloads, deletion and sidebar logout. Apply [the library schema](db/library.sql) to an isolated test database before live checks.
 
 Check that guests see **Sign in** below **Settings** in the dashboard sidebar and signed-in users see **Log out** in the same spot. Verify that the [Google logo](public/google-g.png) renders on the sign-in page in both themes and that guests can continue even when the Google script fails.
 
