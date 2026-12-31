@@ -10,6 +10,8 @@ const buttonVariants = cva(
         plain: "disabled:cursor-default",
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         action: "bg-action text-action-foreground hover:bg-action-hover",
+        account:
+          "mt-2 inline-flex h-11 w-full shrink-0 items-center justify-center! gap-2.5 rounded-full border border-input bg-white text-sm font-semibold text-[#21172e] shadow-sm hover:border-primary hover:text-[#603db5] disabled:opacity-60 dark:border-white/80 dark:hover:border-primary",
         header:
           "bg-[#19181c] text-white hover:bg-[#413548] dark:bg-[#efeafc] dark:text-[#21172e] dark:hover:bg-white",
         contrast: "bg-contrast text-white hover:bg-contrast-hover",

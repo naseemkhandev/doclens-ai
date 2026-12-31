@@ -23,47 +23,29 @@ export default function SignIn() {
     if (email && !pending) router.replace("/dashboard");
   }, [email, pending, router]);
 
-  const googleButton =
-    "inline-flex items-center justify-center h-14 w-full rounded-2xl gap-3 border border-input bg-white text-[15px] font-medium text-[#151831] shadow-sm hover:bg-white hover:border-primary hover:shadow-md disabled:opacity-60 dark:bg-card dark:text-foreground dark:hover:bg-accent";
   return (
-    <div className="relative isolate flex min-h-dvh flex-1 flex-col overflow-hidden bg-[#f4f6ff] text-[#101638] dark:bg-background dark:text-foreground">
+    <div className="flex min-h-dvh flex-1 flex-col bg-background text-foreground">
       <title>Sign in · DocLens AI</title>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,white_23%,transparent_71%),radial-gradient(ellipse_at_100%_0%,#bbf5ff,transparent_41%),radial-gradient(ellipse_at_0%_100%,#d4d8fa,transparent_45%)] dark:bg-[radial-gradient(ellipse_at_center,#201e30_22%,transparent_72%),radial-gradient(ellipse_at_100%_0%,#153744,transparent_47%),radial-gradient(ellipse_at_0%_100%,#302351,transparent_48%)]"
-      />
       <AccountHeader />
-      <main className="relative grid flex-1 place-items-center px-5 pt-8 pb-18 sm:pb-24">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 grid place-items-center"
-        >
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="absolute aspect-square rounded-full border border-[#7381ae]/15 dark:border-white/[0.065]"
-              style={{ width: `calc(min(142vw, 660px) + ${i * 168}px)` }}
-            />
-          ))}
-        </div>
+      <main className="relative isolate mx-3 mb-3 grid flex-1 place-items-center overflow-hidden rounded-[28px] bg-accent px-3 py-8 before:absolute before:inset-0 before:-z-10 before:bg-[url(/meadow.webp)] before:bg-cover before:bg-bottom dark:before:brightness-45 sm:mx-6 sm:mb-6 sm:rounded-[34px] sm:px-6 sm:py-12">
         <section
           aria-labelledby="sign-in-title"
-          className="grid w-full max-w-[400px] justify-items-center text-center motion-safe:animate-[arrive_0.35s_var(--settle)]"
+          className="grid w-full max-w-[448px] justify-items-center rounded-[28px] border border-white/60 bg-card/95 px-5 py-8 text-center text-card-foreground shadow-[0_18px_60px_#23153926] backdrop-blur-xl sm:p-10 dark:border-border motion-safe:animate-[arrive_0.35s_var(--settle)]"
         >
           <Image
             src="/icon.svg"
-            width={64}
-            height={64}
+            width={56}
+            height={56}
             alt=""
-            className="mb-6 drop-shadow-[0_12px_15px_#52329038]"
+            className="mb-5 drop-shadow-[0_12px_15px_#52329038]"
           />
           <h1
             id="sign-in-title"
-            className="text-[clamp(36px,5vw,46px)] leading-tight font-semibold tracking-[-0.055em]"
+            className="text-[clamp(30px,5vw,38px)] leading-tight font-semibold tracking-[-0.055em]"
           >
             Welcome back
           </h1>
-          <p className="mt-2 mb-8 text-base text-muted-foreground sm:text-lg">
+          <p className="mt-2 mb-7 text-base text-muted-foreground">
             Sign in to your DocLens library.
           </p>
           {googleEnabled && !email && (
@@ -85,9 +67,9 @@ export default function SignIn() {
             </p>
           ) : (
             <Button
-              className={googleButton}
-              size="auto"
-              variant="plain"
+              className="h-12 w-full"
+              size="lg"
+              variant="outline"
               disabled={script !== "ready"}
               onClick={signIn}
             >
@@ -114,16 +96,16 @@ export default function SignIn() {
           )}
           {!email && (
             <>
-              <div className="my-6 flex w-full items-center gap-4 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+              <div className="my-4 flex w-full items-center gap-4 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
                 or
               </div>
               <Link
                 href={active ? "/dashboard#upload" : "/dashboard"}
                 className={buttonVariants({
-                  variant: "plain",
-                  size: "auto",
+                  variant: "action",
+                  size: "lg",
                   className:
-                    "inline-flex h-13 w-full gap-2 items-center justify-center rounded-2xl bg-[#27e2ef] text-[15px] font-semibold text-[#071d33] shadow-[0_10px_24px_-10px_#08baca99] hover:bg-[#5beaf3] dark:bg-[#61e5ee] dark:hover:bg-[#94f2f6]",
+                    "inline-flex h-12 w-full items-center justify-center rounded-full font-semibold",
                 })}
               >
                 Continue as guest <ArrowRight size={18} aria-hidden />

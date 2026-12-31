@@ -19,7 +19,7 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] List saved PDFs directly in the sidebar and reuse open documents with their page and chat history
 - [x] Open Profile from the dashboard header photo and save a display name and Google photo preference in Neon
 - [x] Show Google account details and saved PDF totals on Profile, open and remove cloud copies, and log out from Profile or the dashboard sidebar
-- [x] Show Sign in or Log out in the dashboard sidebar and offer Google sign-in and guest access on a dedicated page
+- [x] Use matching white Sign in and Log out buttons in the dashboard sidebar and show Google sign-in and guest access over the DocLens meadow background
 - [x] Restore Google sign-in across reloads and revoke sessions on sign-out
 - [x] Show file size, the 20 MiB limit and progress during encryption, upload, download and deletion
 - [x] Automatically save new PDFs up to 20 MiB while signed in, support manual retries and keep guest files local until explicitly saved

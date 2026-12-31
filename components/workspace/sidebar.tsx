@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 import { SavedFiles } from "./library";
 import { useAccount } from "@/components/account";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
 import { Kbd } from "@/components/ui/kbd";
 import {
@@ -118,7 +118,10 @@ export function Sidebar({
           Settings
         </Link>
         {!email && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && !pending && (
-          <Link href="/sign-in" className="settings-link text-primary">
+          <Link
+            href="/sign-in"
+            className={buttonVariants({ variant: "account", size: "auto" })}
+          >
             <Login size={20} aria-hidden />
             Sign in
           </Link>
@@ -126,9 +129,8 @@ export function Sidebar({
         {email && (
           <>
             <Button
-              variant="plain"
+              variant="account"
               size="auto"
-              className="shrink-0 text-destructive hover:bg-destructive/10 disabled:opacity-60"
               disabled={!!pending}
               onClick={signOut}
             >
