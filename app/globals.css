@@ -209,7 +209,7 @@
   white-space: nowrap;
 }
 .wordmark span {
-  color: #1549ef;
+  color: #6740c6;
   font-weight: 600;
   letter-spacing: -0.055em;
 }
@@ -230,7 +230,21 @@
 .dark .wordmark {
   color: var(--ink);
 }
-.dark .wordmark span { color: #92b4ff; }
+.dark .wordmark span {
+  color: var(--lavender);
+}
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .wordmark span {
+      background-image: linear-gradient(135deg, #805ddb, #5428a9);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dark .wordmark span {
+      background-image: linear-gradient(135deg, #e1d4ff, var(--lavender));
+    }
+  }
+}
 .dark details[open] summary {
   color: var(--lavender);
 }

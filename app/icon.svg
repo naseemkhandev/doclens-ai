@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>DocLens AI</title>
   <defs>
-    <linearGradient id="blue" x1="0" y1="0" x2="0.8" y2="1">
-      <stop stop-color="#275eff"/>
-      <stop offset="1" stop-color="#0738ed"/>
+    <linearGradient id="violet" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop stop-color="#9a78ee"/>
+      <stop offset=".47" stop-color="#7045c9"/>
+      <stop offset="1" stop-color="#4b269f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".35" y2="1">
+      <stop stop-color="#ffe696"/>
+      <stop offset="1" stop-color="#ffca38"/>
     </linearGradient>
   </defs>
-  <path fill="url(#blue)" d="M32 0C61 0 64 3 64 32S61 64 32 64 0 61 0 32 3 0 32 0Z"/>
+  <path fill="url(#violet)" d="M32 0C61 0 64 3 64 32S61 64 32 64 0 61 0 32 3 0 32 0Z"/>
   <path fill="white" fill-rule="evenodd" d="M13 16H25C36 16 42 22 42 32S36 48 25 48H13ZM20 41C20 28 25 24 35 23L32 29L34 29Q31 37 23.5 37L29 29Q23 34 20 41Z"/>
-  <rect x="43" y="39" width="9" height="9" rx="2.4" fill="white"/>
+  <rect x="43" y="39" width="9" height="9" rx="2.4" fill="url(#gold)"/>
 </svg>
