@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
 export type Result = {
+  provider?: string;
+  model?: string;
+  summary?: boolean;
+  partial?: boolean;
+  answer?: string;
+  truncated?: boolean;
   question: string;
   passages: { text: string; page: number }[];
 };

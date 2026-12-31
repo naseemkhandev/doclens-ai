@@ -86,7 +86,7 @@ test("composer shows one focus treatment and external links use SVG icons", asyn
     "border-color",
     "rgb(128, 91, 219)",
   );
-  await page.getByRole("button", { name: "Connect AI" }).click();
+  await page.getByRole("button", { name: "Connect AI", exact: true }).click();
   const link = page.getByRole("link", {
     name: "Explore TensorPass",
     exact: true,

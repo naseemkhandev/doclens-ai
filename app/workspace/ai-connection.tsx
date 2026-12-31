@@ -177,7 +177,7 @@ export function ConnectionPanel({
             <p>
               {confirm
                 ? "You can reconnect later. Your open PDFs and local search history will stay in this tab."
-                : "Your account is linked. Document search still runs locally until live chat is available."}
+                : "AI questions and summaries share selected PDF text and recent AI turns with your provider. Switch to local search anytime."}
             </p>
             <div className="linked-account">
               <TickCircle size={24} variant="Bulk" />

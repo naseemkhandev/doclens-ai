@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ConnectionPanel, useConnection } from "./ai-connection";
+import type { ConnectedState } from "@tensorpass/aiconnect";
+import { generate, retrieve, summaryPrompt } from "@/lib/document-chat";
+import Answer from "./answer";
 import Link from "next/link";
 import Image from "next/image";
 import { Document, Page, pdfjs } from "react-pdf";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import "react-pdf/dist/Page/TextLayer.css";
 import {
+  StopCircle,
   ArrowLeft2,
   ArrowRight2,
   ArrowUp,
@@ -35,7 +39,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 ).toString();
 
 export default function Reader() {
+  const [local, setLocal] = useState(false);
   const { entries, active, select } = useDocuments();
+  const [reset, setReset] = useState(0);
   const [side, setSide] = useState(() => window.innerWidth > 1050);
   useEffect(() => {
     const media = window.matchMedia("(max-width:1050px)");
@@ -156,8 +162,8 @@ export default function Reader() {
           <div className="privacy">
             <ShieldTick variant="Bulk" size={23} />
             <div>
-              <strong>Private session</strong>
-              <p>Files stay in this tab.</p>
+              <strong>Session storage</strong>
+              <p>PDFs open locally.</p>
             </div>
           </div>
           <button onClick={() => show("settings")}>
@@ -175,7 +181,15 @@ export default function Reader() {
           </div>
         ) : (
           <Desk
-            key={active}
+            key={active + "-" + reset}
+            local={local}
+            setLocal={setLocal}
+            account={
+              connection.state.status === "connected"
+                ? connection.state
+                : undefined
+            }
+            connect={() => show("wallet")}
             entry={entry}
             open={() => input.current?.click()}
           />
@@ -214,6 +228,7 @@ export default function Reader() {
             <button
               className="new"
               onClick={() => {
+                setReset((n) => n + 1);
                 useDocuments.setState(useDocuments.getInitialState());
                 choose(0);
                 modal.current?.close();
@@ -228,7 +243,21 @@ export default function Reader() {
   );
 }
 
-function Desk({ entry, open }: { entry: Entry; open: () => void }) {
+function Desk({
+  entry,
+  open,
+  account,
+  local,
+  setLocal,
+  connect,
+}: {
+  entry: Entry;
+  open: () => void;
+  account?: ConnectedState;
+  local: boolean;
+  setLocal: (next: boolean) => void;
+  connect: () => void;
+}) {
   const { page, history, file } = entry;
   const update = useDocuments((s) => s.update);
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
@@ -237,8 +266,34 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
   const [width, setWidth] = useState(0);
   const [chat, setChat] = useState(false);
   const [query, setQuery] = useState("");
-  const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  const [draft, setDraft] = useState<Result>();
+
+  const ai = account && !local ? account : undefined;
+  const busy = !!draft;
+  const request = useRef<AbortController | null>(null);
+  const follow = useRef(true);
+  function stop() {
+    request.current?.abort();
+    request.current = null;
+    setDraft(undefined);
+  }
+  useEffect(() => {
+    const session = account?.session;
+    return () => {
+      if (session && request.current) {
+        stop();
+        setStatus("Account changed. Request stopped.");
+      }
+    };
+  }, [account?.session]);
+  useEffect(
+    () => () => {
+      request.current?.abort();
+      request.current = null;
+    },
+    [],
+  );
   const paper = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const cache = useRef(new Map<number, string>());
@@ -261,81 +316,72 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
     paper.current?.scrollTo(0, 0);
   }, [page]);
   useEffect(() => {
-    if (history.length)
-      log.current?.scrollTo({
-        top: log.current.scrollHeight,
-        behavior: reduced ? "instant" : "smooth",
-      });
-  }, [history, chat, status, reduced]);
+    const node = log.current;
+    if (node && follow.current && (history.length || draft || status))
+      node.scrollTop = node.scrollHeight;
+  }, [history, chat, status, draft]);
   function go(n: number) {
     update(entry, { page: n });
     setChat(false);
+    paper.current?.scrollTo(0, 0);
   }
-  async function ask(raw: string) {
+  async function ask(raw: string, summary = false) {
     const question = raw.trim();
-    if (!question || busy || !pdf) return;
-    setQuery("");
-    setBusy(true);
+    if (!question || request.current || !pdf) return;
+    if (summary && !ai) {
+      connect();
+      return;
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    request.current = controller;
+    follow.current = true;
+    if (!summary) setQuery("");
     setStatus("");
+    setDraft({ question, passages: [] });
     try {
-      const words =
-        question
-          .toLowerCase()
-          .match(/[\p{L}\p{N}]+/gu)
-          ?.filter(
-            (w) =>
-              ![
-                "the",
-                "do",
-                "why",
-                "how",
-                "a",
-                "what",
-                "is",
-                "and",
-                "are",
-                "can",
-                "this",
-                "in",
-                "to",
-                "of",
-                "does",
-              ].includes(w),
-          ) || [];
-      const matches: (Result["passages"][number] & { score: number })[] = [];
-      let readable = false;
-      for (let n = 1; n <= Math.min(pdf.numPages, 100); n++) {
-        let text = cache.current.get(n);
-        if (text === undefined) {
-          const content = await (await pdf.getPage(n)).getTextContent();
-          text = content.items
-            .map((item) => ("str" in item ? item.str : ""))
-            .join(" ")
-            .replace(/\s+/g, " ")
-            .trim();
-          cache.current.set(n, text);
-        }
-        if (text) readable = true;
-        for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-          const score = words.filter((w) =>
-            sentence.toLowerCase().includes(w),
-          ).length;
-          if (score)
-            matches.push({ text: sentence.slice(0, 550), score, page: n });
-        }
+      const context = await retrieve(
+        pdf,
+        cache.current,
+        question,
+        summary,
+        !!ai,
+        signal,
+      );
+      signal.throwIfAborted();
+      const turn: Result = { question, ...context, summary };
+      if (ai) {
+        turn.provider = ai.providerName;
+        turn.model = ai.model;
+        setDraft({ ...turn });
+        let buffer = "";
+        const response = await generate(ai, turn, history, signal, (delta) => {
+          if (signal.aborted) return;
+          buffer += delta;
+          setDraft({ ...turn, answer: buffer });
+        });
+        signal.throwIfAborted();
+        turn.answer = (response.message.content || buffer).trim();
+        if (!turn.answer || response.finishReason === "contentFilter")
+          throw new Error("no-answer");
+        turn.truncated = response.finishReason === "length";
       }
-      if (!readable) {
-        setStatus(
-          "No selectable text found. Scanned pages need text recognition first.",
-        );
-        return;
-      }
-      const passages = matches.sort((a, b) => b.score - a.score).slice(0, 3);
-      update(entry, { history: [...history, { question, passages }] });
-    } catch {
-      setStatus("Unable to search this PDF. Try another document.");
+      update(entry, { history: [...history, turn] });
+    } catch (err) {
+      if (signal.aborted) return;
+      if (!summary) setQuery(question);
+      setStatus(
+        err instanceof Error && err.message === "empty-pdf"
+          ? "No selectable text found. Scanned pages need text recognition first."
+          : ai
+            ? "No answer received. Check your wallet or switch to local search."
+            : "Unable to search this PDF. Try another document.",
+      );
     } finally {
-      setBusy(false);
+      if (request.current === controller) {
+        request.current = null;
+        setDraft(undefined);
+      }
     }
   }
   const sample = typeof file === "string";
@@ -459,20 +505,37 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
             <button
               aria-label="Clear conversation"
               disabled={busy}
-              onClick={() => update(entry, { history: [] })}
+              onClick={() => {
+                setStatus("");
+                update(entry, { history: [] });
+              }}
             >
               <Trash size={19} />
             </button>
           )}
         </div>
-        <div className="chat-log" ref={log} aria-live="polite">
-          {!history.length && (
+        <div
+          className="chat-log"
+          ref={log}
+          onScroll={(e) => {
+            const node = e.currentTarget;
+            follow.current =
+              node.scrollHeight - node.scrollTop - node.clientHeight < 80;
+          }}
+          aria-live="polite"
+          aria-busy={busy}
+        >
+          {!history.length && !busy && (
             <div className="welcome">
               <div className="magic">
                 <MagicStar variant="Bulk" size={43} />
               </div>
               <h1>Ask your document</h1>
-              <p>Find passages in your PDF and jump straight to the source.</p>
+              <p>
+                {ai
+                  ? "Ask for an explanation or a summary with page references."
+                  : "Find passages in your PDF and jump straight to the source."}
+              </p>
               <div className="prompts">
                 {prompts.map((q, i) => {
                   const Icon = [Book1, QuoteUp, SearchNormal1][i];
@@ -490,12 +553,19 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
               </div>
             </div>
           )}
-          {history.map(({ question, passages }, i) => (
-            <div className="turn" key={i}>
-              <p>{question}</p>
-              {passages.length === 0
-                ? "No matches found. Try another phrase."
-                : passages.map((passage, j) => (
+          {[...history, ...(draft ? [draft] : [])].map((turn, i) => {
+            const { question, passages } = turn;
+            return (
+              <div className="turn" key={i}>
+                <p>{question}</p>
+                {turn.provider ? (
+                  <Answer turn={turn} go={go} pending={turn === draft} />
+                ) : turn === draft ? (
+                  <span className="searching">Reading document…</span>
+                ) : passages.length === 0 ? (
+                  "No matches found. Try another phrase."
+                ) : (
+                  passages.map((passage, j) => (
                     <motion.blockquote
                       key={j}
                       initial={reduced ? false : { opacity: 0, y: 8 }}
@@ -508,13 +578,39 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
                         <ArrowRight aria-hidden="true" size={14} />
                       </button>
                     </motion.blockquote>
-                  ))}
-            </div>
-          ))}
-          {busy ? (
-            <span className="searching">Searching document…</span>
-          ) : (
-            status
+                  ))
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {status && (
+          <div role="alert" className="chat-error">
+            {status}
+          </div>
+        )}
+        <div className="chat-actions">
+          {account && (
+            <button
+              disabled={busy}
+              title={
+                ai ? "Switch to private local search" : "Switch to connected AI"
+              }
+              onClick={() => setLocal(!local)}
+            >
+              {ai ? <SearchNormal1 size={16} /> : <MagicStar size={16} />}
+              {ai ? "Local search" : "Use AI"}
+            </button>
+          )}
+          {(!local || !account) && (
+            <button
+              className="summarize"
+              disabled={!pdf || busy}
+              onClick={() => ask(summaryPrompt, true)}
+            >
+              <MagicStar variant="Bulk" size={18} />
+              {ai ? "Summarize PDF" : "Connect AI to summarize"}
+            </button>
           )}
         </div>
         <form
@@ -524,7 +620,13 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
           }}
         >
           <textarea
-            placeholder="Ask about this PDF…"
+            readOnly={busy}
+            maxLength={3000}
+            placeholder={
+              ai
+                ? "Ask " + ai.providerName + " about this PDF…"
+                : "Ask about this PDF…"
+            }
             aria-label="Ask about this PDF"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -540,18 +642,50 @@ function Desk({ entry, open }: { entry: Entry; open: () => void }) {
             }}
           />
           <div>
-            <SearchNormal1 size={16} />
-            Local search {pdf && pdf.numPages > 100 ? "· First 100 pages" : ""}
-            <button
-              aria-label="Send question"
-              disabled={busy || !pdf || !query.trim()}
-            >
-              <ArrowUp size={21} />
-            </button>
+            {ai ? (
+              <>
+                <MagicStar size={17} variant="Bulk" />
+                <span className="provider-name">{ai.providerName}</span>
+              </>
+            ) : (
+              <>
+                <SearchNormal1 size={16} />
+                Local search
+              </>
+            )}
+            {pdf && pdf.numPages > 100 ? " · First 100 pages" : ""}
+            {busy ? (
+              <button
+                type="button"
+                aria-label="Stop response"
+                onClick={() => {
+                  stop();
+                  setStatus("Request stopped.");
+                }}
+              >
+                <StopCircle size={23} />
+              </button>
+            ) : (
+              <button
+                aria-label="Send question"
+                disabled={busy || !pdf || !query.trim()}
+              >
+                <ArrowUp size={21} />
+              </button>
+            )}
           </div>
         </form>
         <small>
-          <ShieldTick size={15} /> Private search · Runs in this tab
+          {ai ? (
+            "Sends your question, excerpts and recent AI turns to " +
+            ai.providerName +
+            "."
+          ) : (
+            <>
+              <ShieldTick size={15} />
+              Private search · Runs in this tab
+            </>
+          )}
         </small>
       </section>
     </div>

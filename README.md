@@ -1,6 +1,6 @@
 # DocLens AI
 
-A planned PDF assistant using TensorPass AI Connect. See [the development plan](plan.md) for scope and milestones. The landing page supports local PDF preview and a guided sample. Live AI chat is still planned.
+A PDF assistant using TensorPass AI Connect. See [the development plan](plan.md) for scope and milestones. The landing page supports local PDF preview and a guided sample. Connect AI Wallet to ask questions or choose **Summarize PDF**.
 
 ## Local development
 
@@ -26,4 +26,6 @@ Open the sample in the workspace and choose **Connect AI**. DocLens loads AI Con
 
 Set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` in `.env.local` to the public site key for your domain, then restart Next.js. Never use a provider secret here. Without a site key, the SDK warns about the missing configuration. The connection tests use a simulated wallet and do not verify live provider access.
 
-Search stays local, even after approval. DocLens does not send messages or PDF text to the wallet. Clearing the document session does not revoke wallet access.
+AI mode sends the question, selected PDF text and up to two previous AI turns from this document and wallet session. Responses stream when supported. Select **Local search** to search without sending content. Clearing documents does not disconnect the wallet.
+
+Questions search the first 100 pages for up to eight excerpts. Summaries use a text budget of 16,000 characters across up to 16 evenly spaced pages. Partial summaries are labeled. Citation buttons only open pages included in the request. Check the underlying excerpts for accuracy.

@@ -54,11 +54,11 @@ const faqs = [
   ],
   [
     "Where does my document go?",
-    "The preview runs in your browser. Files and conversations stay in this tab until you reload or close it. The planned chat will share your question and relevant excerpts with your connected AI provider.",
+    "The preview runs in your browser. Files and conversations stay in this tab until you reload or close it. AI chat shares your question, selected excerpts and recent AI turns with your connected provider.",
   ],
   [
     "Do I need an AI account?",
-    "You can preview a PDF and try the sample without signing in. Live chat through TensorPass is still in development.",
+    "You can preview a PDF and try the sample without signing in. Connect through TensorPass AI Wallet for AI answers and summaries.",
   ],
   [
     "Can I check an answer against the PDF?",
