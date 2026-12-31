@@ -1,3 +1,5 @@
+import { useAccount, LoadingStatus } from "@/components/account";
+import { savePdf } from "@/lib/cloud-save";
 import { DocumentEmpty } from "@/components/pdf/document-empty";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { Button } from "@/components/ui/button";
@@ -51,8 +53,10 @@ export default function Workspace() {
     if (window.innerWidth <= 1050) setSide(false);
   }
   const entry = entries[active];
+  const { email, expire, error: accountError } = useAccount();
+  const cloud = entry.cloud?.email === email ? entry.cloud : undefined;
   return (
-    <div className="ws [--line:#e9e7ea] [--violet:#6743bd] h-dvh grid grid-rows-[72px_minmax(0,1fr)] max-[761px]:grid-rows-[62px_minmax(0,1fr)] grid-cols-[minmax(0,1fr)] text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
+    <div className="ws [--line:#e9e7ea] [--violet:#6743bd] h-dvh grid grid-rows-[72px_auto_minmax(0,1fr)] max-[761px]:grid-rows-[62px_auto_minmax(0,1fr)] grid-cols-[minmax(0,1fr)] text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
       <WorkspaceHeader
         title={missing ? "Open a PDF" : entry.name}
         side={side}
@@ -61,8 +65,29 @@ export default function Workspace() {
         showWallet={showWallet}
       />
       <input {...getInputProps()} />
+      <div className="row-start-2 bg-muted text-foreground text-center text-sm py-1 empty:hidden">
+        {!email && accountError && entry.cloud?.state === "failed" && (
+          <p role="alert">Cloud save failed. Sign in again to retry.</p>
+        )}
+        {cloud?.state === "saving" && <LoadingStatus label={cloud.label} />}
+        {cloud?.state === "failed" && email && (
+          <div role="alert">
+            Cloud save failed. Your PDF is still open.{" "}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                if (typeof entry.file !== "string")
+                  void savePdf(entry.file, email, expire);
+              }}
+            >
+              Retry upload
+            </Button>
+          </div>
+        )}
+      </div>
       <div
-        className="ws-body row-start-2 flex items-stretch h-full min-h-0 min-w-0 [--rail:clamp(214px,17vw,274px)] overflow-hidden max-[1051px]:relative max-[1051px]:[--rail:min(280px,85vw)]"
+        className="ws-body row-start-3 flex items-stretch h-full min-h-0 min-w-0 [--rail:clamp(214px,17vw,274px)] overflow-hidden max-[1051px]:relative max-[1051px]:[--rail:min(280px,85vw)]"
         data-open={side}
       >
         <ShortcutGuide open={guide} onOpenChange={setGuide} />

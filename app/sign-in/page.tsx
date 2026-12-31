@@ -39,7 +39,8 @@ export default function SignIn() {
               Sign in to DocLens
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Save encrypted PDFs to your library and reopen them on any device.
+              After sign-in, new PDFs are encrypted and saved automatically to
+              your cloud library. Files already open stay local.
             </p>
           </div>
           {configured && !email && (

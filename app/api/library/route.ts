@@ -15,6 +15,7 @@ const requestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("connect"), code: z.string().min(1) }),
   z.object({
     action: z.literal("prepare"),
+    email: z.string().min(1),
     name: z.string().min(1).max(512),
     bytes: z.number().int().min(5).max(PDF_LIMIT_BYTES),
   }),
@@ -101,6 +102,8 @@ export async function POST(request: NextRequest) {
     }
     if (!process.env.UPLOADTHING_TOKEN) return fail(503);
     if (input.action === "prepare") {
+      // Another tab may have switched the session since this file was picked.
+      if (input.email !== account.email) return fail(401);
       const key = randomBytes(32).toString("base64");
       await sql`DELETE FROM doclens_uploads WHERE file_key IS NULL AND saved_at < now()-interval '1 day'`;
       const [row] =

@@ -1,3 +1,4 @@
+import { PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 import { CloudLibrary } from "./library";
 import { useAccount } from "@/components/account";
 import { Button } from "@/components/ui/button";
@@ -86,8 +87,13 @@ export function Sidebar({
         <div className="privacy rounded-[18px] flex items-center py-4 px-3 gap-2.5 my-3 mx-0 bg-[#f6f5f1] text-[13px]">
           <ShieldTick variant="Bulk" size={23} />
           <div>
-            <strong>Session storage</strong>
-            <p>PDFs open locally.</p>
+            <strong>{email ? "Cloud autosave" : "Session storage"}</strong>
+            <p>
+              {email || pending
+                ? "New PDFs save to the cloud when signed in."
+                : "PDFs open locally."}{" "}
+              Up to {PDF_LIMIT_LABEL}.
+            </p>
           </div>
         </div>
         <Button

@@ -55,11 +55,16 @@ function getKey(key: string) {
   );
 }
 
-export async function upload(file: File, status: (label: string) => void) {
+export async function upload(
+  file: File,
+  email: string,
+  status: (label: string) => void,
+) {
   if (file.size > PDF_LIMIT_BYTES) throw new RangeError();
   const { genUploader } = await import("uploadthing/client");
   const { id, key } = await libraryRequest({
     action: "prepare",
+    email,
     name: file.name,
     bytes: file.size,
   });

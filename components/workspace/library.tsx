@@ -12,10 +12,11 @@ import { LoadingStatus, useAccount } from "@/components/account";
 import {
   download,
   libraryRequest,
-  upload,
   SessionExpired,
   type SavedFile,
 } from "@/lib/library";
+import { useDocuments } from "@/lib/documents";
+import { forgetSaved, markSaved, savePdf } from "@/lib/cloud-save";
 import { PDF_LIMIT_BYTES, PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 
 type Props = { file?: File; choose: (file: File) => void };
@@ -32,8 +33,8 @@ export function CloudLibrary({ file, choose }: Props) {
       <DialogContent className="sm:max-w-md">
         <DialogTitle className="pr-10">Cloud library</DialogTitle>
         <DialogDescription>
-          Only copies you save are uploaded. Signing out leaves open PDFs and
-          chats in this tab.
+          New PDFs up to {PDF_LIMIT_LABEL} save automatically while signed in.
+          Signing out leaves open PDFs and chats in this tab.
         </DialogDescription>
         {open && (
           <SavedFiles
@@ -51,8 +52,15 @@ export function CloudLibrary({ file, choose }: Props) {
 
 function SavedFiles({ file, choose }: Props) {
   const account = useAccount();
+  const entries = useDocuments((state) => state.entries);
+  const current = entries.find((entry) => entry.file === file)?.cloud;
+  const cloud = current?.email === account.email ? current : undefined;
+  const savedIds = entries
+    .map(({ cloud }) => (cloud?.state === "saved" ? cloud.id : ""))
+    .join(",");
   const [files, setFiles] = useState<SavedFile[]>([]);
-  const [busy, setBusy] = useState("Loading saved PDFs…");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -68,12 +76,12 @@ function SavedFiles({ file, choose }: Props) {
         else setFailed(true);
       })
       .finally(() => {
-        if (active) setBusy("");
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [account, attempt]);
+  }, [account, attempt, savedIds]);
 
   async function run(label: string, task: () => Promise<void>) {
     setBusy(label);
@@ -113,7 +121,7 @@ function SavedFiles({ file, choose }: Props) {
           <Button
             variant="outline"
             onClick={() => {
-              setBusy("Loading saved PDFs…");
+              setLoading(true);
               setFailed(false);
               setAttempt((n) => n + 1);
             }}
@@ -125,22 +133,31 @@ function SavedFiles({ file, choose }: Props) {
         <>
           {file ? (
             <div className="grid min-w-0 gap-2">
-              <Button
-                variant="action"
-                disabled={
-                  !!busy || !!account.pending || file.size > PDF_LIMIT_BYTES
-                }
-                className="min-w-0"
-                onClick={() =>
-                  run("Preparing PDF…", async () => {
-                    const saved = await upload(file, setBusy);
-                    setFiles((old) => [saved, ...old]);
-                    setNotice("Encrypted copy saved.");
-                  })
-                }
-              >
-                <span className="truncate">Save a copy of {file.name}</span>
-              </Button>
+              {cloud?.state === "saving" ? (
+                <LoadingStatus label={cloud.label} />
+              ) : cloud?.state === "saved" ? (
+                <p role="status">Encrypted copy saved.</p>
+              ) : (
+                <Button
+                  variant="action"
+                  disabled={
+                    !!busy || !!account.pending || file.size > PDF_LIMIT_BYTES
+                  }
+                  className="min-w-0"
+                  onClick={() => {
+                    setNotice("");
+                    if (account.email)
+                      void savePdf(file, account.email, account.expire);
+                  }}
+                >
+                  <span className="truncate">
+                    {cloud?.state === "failed"
+                      ? "Retry upload of "
+                      : "Save a copy of "}
+                    {file.name}
+                  </span>
+                </Button>
+              )}
               <p className="text-center text-xs text-muted-foreground">
                 {file.size < 1048576
                   ? Math.ceil(file.size / 1024) + " KiB"
@@ -151,8 +168,10 @@ function SavedFiles({ file, choose }: Props) {
           ) : (
             <p>Open your own PDF up to {PDF_LIMIT_LABEL} to save a copy.</p>
           )}
-          {busy || account.pending ? (
-            <LoadingStatus label={account.pending || busy} />
+          {loading || busy || account.pending ? (
+            <LoadingStatus
+              label={account.pending || busy || "Loading saved PDFs…"}
+            />
           ) : (
             <p role="status">
               {notice}
@@ -171,9 +190,11 @@ function SavedFiles({ file, choose }: Props) {
                   disabled={!!busy || !!account.pending}
                   className="min-w-0 flex-1 justify-start"
                   onClick={() =>
-                    run("Downloading PDF…", async () =>
-                      choose(await download(item, setBusy)),
-                    )
+                    run("Downloading PDF…", async () => {
+                      const pdf = await download(item, setBusy);
+                      choose(pdf);
+                      if (account.email) markSaved(pdf, account.email, item.id);
+                    })
                   }
                 >
                   <DocumentText size={19} className="text-primary" />
@@ -194,6 +215,7 @@ function SavedFiles({ file, choose }: Props) {
                     )
                       void run("Deleting saved PDF…", async () => {
                         await libraryRequest({ action: "delete", id: item.id });
+                        forgetSaved(item.id);
                         setFiles((old) =>
                           old.filter((row) => row.id !== item.id),
                         );

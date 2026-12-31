@@ -1,3 +1,4 @@
+import type { CloudSave } from "./cloud-save";
 import type { PageRange } from "./page-range";
 import { create } from "zustand";
 
@@ -18,6 +19,7 @@ export type Entry = {
   page: number;
   range?: PageRange;
   history: Result[];
+  cloud?: CloudSave;
 };
 const sample: Entry = {
   name: "Alpine meadows.pdf",

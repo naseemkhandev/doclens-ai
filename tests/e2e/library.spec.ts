@@ -1,101 +1,136 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-test("save a PDF, reload and reopen a cloud copy on mobile", async ({
-  page,
-}) => {
-  test.skip(
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID !== "doclens-test",
-    "Build with the mock client ID",
-  );
-  const pdf = readFileSync("tests/fixtures/mixed.pdf");
-  const file = { id: "saved", name: "mixed.pdf", bytes: pdf.length };
-  let saved = false;
-  let signedIn = false;
-  await page.route("https://accounts.google.com/gsi/client", (route) =>
-    route.fulfill({
-      contentType: "application/javascript",
-      body: 'window.google={accounts:{oauth2:{initCodeClient:({callback})=>({requestCode:()=>callback({code:"test"})})}}}',
-    }),
-  );
-  await page.route("**/api/library", (route) => {
-    const { action } = route.request().postDataJSON();
-    if (action === "connect") signedIn = true;
-    if (action === "logout") signedIn = false;
-    if (["session", "connect", "logout"].includes(action))
-      return route.fulfill({
-        json: { email: signedIn ? "reader@example.org" : null },
-      });
-    if (action === "list")
-      return route.fulfill({ json: { files: saved ? [file] : [] } });
-    if (action === "prepare" || action === "open")
-      return route.fulfill({
-        json: {
-          id: file.id,
-          key: Buffer.alloc(32, 3).toString("base64"),
-          url: "/test-download",
+for (const mode of ["guest", "home", "dashboard"])
+  test(`save a PDF from ${mode}, reload and reopen a cloud copy on mobile`, async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID !== "doclens-test",
+      "Build with the mock client ID",
+    );
+    const pdf = readFileSync("tests/fixtures/mixed.pdf");
+    const file = { id: "saved", name: "mixed.pdf", bytes: pdf.length };
+    let saved = false;
+    let signedIn = mode !== "guest";
+    let attempts = 0;
+    await page.route("https://accounts.google.com/gsi/client", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: 'window.google={accounts:{oauth2:{initCodeClient:({callback})=>({requestCode:()=>callback({code:"test"})})}}}',
+      }),
+    );
+    await page.route("**/api/library", (route) => {
+      const { action } = route.request().postDataJSON();
+      if (action === "connect") signedIn = true;
+      if (action === "logout") signedIn = false;
+      if (["session", "connect", "logout"].includes(action))
+        return route.fulfill({
+          json: { email: signedIn ? "reader@example.org" : null },
+        });
+      if (action === "list")
+        return route.fulfill({ json: { files: saved ? [file] : [] } });
+      if (action === "prepare") {
+        attempts++;
+        expect(route.request().postDataJSON().email).toBe("reader@example.org");
+        if (mode === "dashboard" && attempts === 1)
+          return route.fulfill({ status: 503 });
+      }
+      if (action === "prepare" || action === "open")
+        return route.fulfill({
+          json: {
+            id: file.id,
+            key: Buffer.alloc(32, 3).toString("base64"),
+            url: "/test-download",
+          },
+        });
+      saved = false;
+      return route.fulfill({ json: file });
+    });
+    let encrypted: Buffer;
+    await page.route("**/api/uploadthing?**", (route) =>
+      route.fulfill({ json: [{ key: "mock", url: "/test-upload" }] }),
+    );
+    await page.route("**/test-upload", async (route) => {
+      const request = route.request();
+      if (request.method() === "HEAD") return route.fulfill({ status: 200 });
+      const form = await new Response(
+        new Uint8Array(request.postDataBuffer()!),
+        {
+          headers: { "content-type": request.headers()["content-type"] },
         },
+      ).formData();
+      encrypted = Buffer.from(await (form.get("file") as File).arrayBuffer());
+      expect(encrypted.length).toBe(pdf.length + 28);
+      expect(encrypted.includes("%PDF-")).toBe(false);
+      saved = true;
+      return route.fulfill({ json: { serverData: file } });
+    });
+    await page.route("**/test-download", (route) =>
+      route.fulfill({ body: encrypted }),
+    );
+    await page.goto(mode === "home" ? "/" : "/workspace");
+    if (mode !== "home")
+      await expect(page.getByText("Page 1 of 3")).toBeVisible();
+    else
+      await expect(
+        page.locator(".nav-actions").getByText("Dashboard"),
+      ).toBeVisible();
+    const input = page.locator("input[type=file]");
+    if (mode === "dashboard") {
+      await input.setInputFiles({
+        name: "large.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.alloc(20971521),
       });
-    saved = false;
-    return route.fulfill({ json: file });
+      await expect(
+        page.getByRole("alert").filter({ hasText: "too large" }),
+      ).toContainText("20 MiB");
+      expect(attempts).toBe(0);
+    }
+    await input.setInputFiles("tests/fixtures/mixed.pdf");
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    if (mode === "guest") {
+      await page.getByRole("link", { name: "Cloud library" }).click();
+      await expect(page).toHaveURL(/\/sign-in$/);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await button("Sign in with Google").click();
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await button("Cloud library").click();
+      expect(attempts).toBe(0);
+      await button("Save a copy of mixed.pdf").click();
+    } else {
+      await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+      if (mode === "dashboard") await button("Retry upload").click();
+      await expect.poll(() => saved).toBe(true);
+      await button("Cloud library").click();
+    }
+    await expect(page.getByText("Encrypted copy saved.")).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/sign-in");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByText("Page 1 of 3")).toBeVisible();
+    await button("Toggle sidebar").click();
+    await button("Cloud library").click();
+    await expect(page.getByText("reader@example.org")).toBeVisible();
+    await button("mixed.pdf").click();
+    await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+    await button("Toggle sidebar").click();
+    await button("Cloud library").click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await button("Delete mixed.pdf").click();
+    await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
+    await button("Sign out").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/dashboard#upload$/);
+    await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+    expect(signedIn).toBe(false);
+    expect(attempts).toBe(mode === "dashboard" ? 2 : 1);
   });
-  let encrypted: Buffer;
-  await page.route("**/api/uploadthing?**", (route) =>
-    route.fulfill({ json: [{ key: "mock", url: "/test-upload" }] }),
-  );
-  await page.route("**/test-upload", async (route) => {
-    const request = route.request();
-    if (request.method() === "HEAD") return route.fulfill({ status: 200 });
-    const form = await new Response(new Uint8Array(request.postDataBuffer()!), {
-      headers: { "content-type": request.headers()["content-type"] },
-    }).formData();
-    encrypted = Buffer.from(await (form.get("file") as File).arrayBuffer());
-    expect(encrypted.length).toBe(pdf.length + 28);
-    expect(encrypted.includes("%PDF-")).toBe(false);
-    saved = true;
-    return route.fulfill({ json: { serverData: file } });
-  });
-  await page.route("**/test-download", (route) =>
-    route.fulfill({ body: encrypted }),
-  );
-  await page.goto("/workspace");
-  await expect(page.getByText("Page 1 of 3")).toBeVisible();
-  await page
-    .locator("input[type=file]")
-    .setInputFiles("tests/fixtures/mixed.pdf");
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  await page.getByRole("link", { name: "Cloud library" }).click();
-  await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await button("Sign in with Google").click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await button("Cloud library").click();
-  await button("Save a copy of mixed.pdf").click();
-  await expect(page.getByText("Encrypted copy saved.")).toBeVisible();
-  await page.setViewportSize({ width: 375, height: 740 });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/sign-in");
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText("Page 1 of 3")).toBeVisible();
-  await button("Toggle sidebar").click();
-  await button("Cloud library").click();
-  await expect(page.getByText("reader@example.org")).toBeVisible();
-  await button("mixed.pdf").click();
-  await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
-  await button("Toggle sidebar").click();
-  await button("Cloud library").click();
-  page.once("dialog", (dialog) => dialog.accept());
-  await button("Delete mixed.pdf").click();
-  await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
-  await button("Sign out").click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/dashboard#upload$/);
-  await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
-  expect(signedIn).toBe(false);
-});
 
 test("oversized guest files show the limit and leave the sample usable", async ({
   page,
@@ -170,4 +205,27 @@ test("guests can use the dashboard after cancelling sign-in", async ({
   ).toHaveAttribute("href", "/sign-in");
   await expect(page.getByText("Open workspace")).toHaveCount(0);
   await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("an expired session keeps the selected PDF open and reports the failed save", async ({
+  page,
+}) => {
+  test.skip(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID !== "doclens-test");
+  await page.route("**/api/library", (route) =>
+    route.request().postDataJSON().action === "session"
+      ? route.fulfill({ json: { email: "reader@example.org" } })
+      : route.fulfill({ status: 401 }),
+  );
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("button", { name: "Cloud library" }),
+  ).toBeVisible();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("tests/fixtures/mixed.pdf");
+  await expect(
+    page.getByText("Cloud save failed. Sign in again to retry."),
+  ).toBeVisible();
+  await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });

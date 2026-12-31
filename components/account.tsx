@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 
@@ -17,6 +18,7 @@ type Account = {
   email: string | null;
   pending: string;
   error: string;
+  uploadAccount: () => Promise<string | null>;
   signIn: () => void;
   signOut: () => void;
   expire: () => void;
@@ -29,6 +31,7 @@ export function useAccount() {
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {
+  const initialSession = useRef<Promise<string | null>>(Promise.resolve(null));
   const [email, setEmail] = useState<string | null>(null);
   const [pending, setPending] = useState(
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? "Checking account…" : "",
@@ -37,13 +40,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return;
     let active = true;
-    libraryRequest({ action: "session" })
+    initialSession.current = libraryRequest({ action: "session" })
       .then((data) => {
         if (active) setEmail(data.email);
+        return active ? data.email : null;
       })
       .catch(() => {
         if (active)
           setError("Couldn’t check your account. You can still work locally.");
+        return null;
       })
       .finally(() => {
         if (active) setPending("");
@@ -82,6 +87,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         email,
         pending,
         error,
+        uploadAccount: () =>
+          pending === "Checking account…"
+            ? initialSession.current
+            : Promise.resolve(pending ? null : email),
         signIn: () => change(true),
         signOut: () => change(false),
         expire: () => {

@@ -18,6 +18,7 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] Open the full reader and chat directly on the dashboard for guests and signed-in users, with cloud controls in the sidebar
 - [x] Restore Google sign-in across reloads and revoke sessions on sign-out
 - [x] Show file size, the 20 MiB limit and progress during encryption, upload, download and deletion
+- [x] Automatically save new PDFs up to 20 MiB while signed in, support manual retries and keep guest files local until explicitly saved
 - [x] Encrypt PDFs in the browser, upload to UploadThing and store keys and file details in Neon Postgres
 - [x] Delete a cloud copy independently of the local session
 - [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests

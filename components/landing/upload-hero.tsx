@@ -1,3 +1,4 @@
+import { useAccount } from "@/components/account";
 import { PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +16,7 @@ export function UploadHero({
   picker: ReturnType<typeof usePdfPicker>;
   showSample: () => void;
 }) {
+  const { email, pending } = useAccount();
   const { open, getRootProps, getInputProps, error, isDragActive } = picker;
   return (
     <section
@@ -75,6 +77,11 @@ export function UploadHero({
       <p className="mb-3 hidden text-sm max-[381px]:block">
         PDF up to {PDF_LIMIT_LABEL}
       </p>
+      {(email || pending) && (
+        <p className="mb-3 text-sm">
+          New PDFs save automatically to your cloud library when signed in.
+        </p>
+      )}
       {error && (
         <p
           className="bg-white text-[#972631] py-1.5 px-3.5 rounded-[20px] text-[15px] mb-3"

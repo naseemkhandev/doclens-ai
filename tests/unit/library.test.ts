@@ -73,6 +73,7 @@ test("guests can check their status but cannot access cloud records", async () =
           action,
           id,
           name: "test.pdf",
+          email: "test@example.org",
           bytes: 500,
           session: { owner: "other" },
         })
@@ -96,10 +97,18 @@ test("restores an account from a cookie and revokes it on logout", async () => {
 });
 test("enforces the PDF boundary before preparing encryption keys", async () => {
   await connect();
-  const body = { action: "prepare", name: "book.pdf", bytes: 20971521 };
+  const body = {
+    action: "prepare",
+    name: "book.pdf",
+    email: "test@example.org",
+    bytes: 20971521,
+  };
   expect((await request(body)).status).toBe(400);
+  expect(
+    (await request({ ...body, bytes: 100, email: "other@example.org" })).status,
+  ).toBe(401);
   sql
-    .mockResolvedValueOnce([{ owner_id: "owner" }])
+    .mockResolvedValueOnce([{ owner_id: "owner", email: body.email }])
     .mockResolvedValueOnce([])
     .mockResolvedValueOnce([{ id }]);
   const response = await request({ ...body, bytes: 20971520 });
