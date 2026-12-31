@@ -15,7 +15,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 
 - [ ] Verify the complete workflow on a deployed domain with a real AI Wallet. Test denial, disconnect, streaming and a provider that returns a single response.
 - [ ] Add test fixtures for scanned, password-protected and malformed PDFs. Use generated, non-sensitive examples.
-- [ ] Improve retrieval on longer documents and show which pages were searched.
+- [x] Search any range of up to 100 pages and show the pages searched for each response.
 - [ ] Add keyboard navigation tests for the sidebar, viewer and chat.
 - [ ] Offer conversation export and response regeneration.
 

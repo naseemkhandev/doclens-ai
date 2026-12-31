@@ -1,14 +1,25 @@
+import { defaultRange, rangeError, type PageRange } from "./page-range";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { ConnectedState } from "@tensorpass/aiconnect";
 import type { Result } from "./documents";
 
 export const summaryPrompt = "Summarize this document";
-export function pageNumbers(count: number, summary: boolean) {
-  const size = Math.min(count, summary ? 16 : 100);
+export function pageNumbers(
+  count: number,
+  summary: boolean,
+  range = defaultRange(count),
+) {
+  if (!summary) {
+    const error = rangeError(range, count);
+    if (error) throw new RangeError(error);
+    return Array.from(
+      { length: range.end - range.start + 1 },
+      (_, i) => range.start + i,
+    );
+  }
+  const size = Math.min(count, 16);
   return Array.from({ length: size }, (_, i) =>
-    summary && size > 1
-      ? 1 + Math.round((i * (count - 1)) / (size - 1))
-      : i + 1,
+    size > 1 ? 1 + Math.round((i * (count - 1)) / (size - 1)) : i + 1,
   );
 }
 const stop = new Set(
@@ -28,12 +39,14 @@ export async function retrieve(
   summary: boolean,
   ai: boolean,
   signal: AbortSignal,
+  range?: PageRange,
 ) {
-  const numbers = pageNumbers(pdf.numPages, summary);
+  const numbers = pageNumbers(pdf.numPages, summary, range);
   const words = terms(question);
   const candidates: { page: number; text: string; score: number }[] = [];
   let partial = numbers.length < pdf.numPages;
-  let readable = false;
+  const searched: number[] = [];
+  const skipped: number[] = [];
   const budget = Math.floor(16000 / numbers.length);
   for (const page of numbers) {
     signal.throwIfAborted();
@@ -48,10 +61,11 @@ export async function retrieve(
       cache.set(page, text);
     }
     if (!text) {
+      skipped.push(page);
       partial = true;
       continue;
     }
-    readable = true;
+    searched.push(page);
     if (summary) {
       if (text.length > budget) partial = true;
       candidates.push({ text: text.slice(0, budget), page, score: 1 });
@@ -70,14 +84,13 @@ export async function retrieve(
           score,
         });
     }
+    // Keep only the best matches between pages, even on dense documents.
+    candidates.sort((a, b) => b.score - a.score).splice(ai ? 8 : 3);
   }
   signal.throwIfAborted();
-  if (!readable) throw new Error("empty-pdf");
-  const passages = candidates
-    .sort((a, b) => b.score - a.score)
-    .slice(0, summary ? 16 : ai ? 8 : 3)
-    .map(({ text, page }) => ({ text, page }));
-  return { passages, partial };
+  if (!searched.length) throw new Error("empty-pdf");
+  const passages = candidates.map(({ text, page }) => ({ text, page }));
+  return { passages, partial, coverage: { searched, skipped } };
 }
 
 // Keep wallet references out of document history. Reconnecting creates a new session.

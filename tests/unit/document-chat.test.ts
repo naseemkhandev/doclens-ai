@@ -12,3 +12,32 @@ test("only supplied pages turn into references", () => {
     citationMarkdown("Fact [p. 2] [Page 42]", [{ page: 2, text: "Fact" }]),
   ).toBe("Fact [Page 2](#page-2) ");
 });
+
+import { retrieve } from "../../lib/document-chat";
+import { compactPages } from "../../lib/page-range";
+test("search reaches later pages, skips blank pages and keeps the best matches", async () => {
+  const cache = new Map([
+    [101, "Trees. Trees. Trees."],
+    [102, ""],
+    [103, "Trees and snow."],
+    [104, "snow."],
+  ]);
+  const pdf = { numPages: 204 } as Parameters<typeof retrieve>[0];
+  const result = await retrieve(
+    pdf,
+    cache,
+    "trees snow",
+    false,
+    false,
+    new AbortController().signal,
+    { start: 101, end: 104 },
+  );
+  expect(result.passages[0].page).toBe(103);
+  expect(result.passages).toHaveLength(3);
+  expect(compactPages(result.coverage.searched)).toBe("101, 103–104");
+  expect(result.coverage.skipped).toEqual([102]);
+  expect(() => pageNumbers(204, false, { start: 1, end: 101 })).toThrow();
+  expect(pageNumbers(204, true, { start: 101, end: 104 })).toEqual(
+    pageNumbers(204, true),
+  );
+});

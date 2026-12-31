@@ -1,3 +1,4 @@
+import { SearchScope } from "./search-scope";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { usePreferences } from "@/lib/preferences";
@@ -36,6 +37,9 @@ export function ChatComposer({
         </div>
       )}
       <div className="chat-actions flex items-center gap-[7px] m-[6px_20px_10px] flex-wrap">
+        {count && count > 1 ? (
+          <SearchScope count={count} controller={controller} />
+        ) : null}
         {linked && (
           <Button
             variant="plain"
@@ -107,7 +111,7 @@ export function ChatComposer({
               Local search
             </>
           )}
-          {count && count > 100 ? " · First 100 pages" : ""}
+
           {busy ? (
             <Button
               variant="plain"

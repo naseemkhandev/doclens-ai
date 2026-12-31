@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "motion/react";
 import { type Result } from "@/lib/documents";
-import { ArrowRight } from "iconsax-reactjs";
+import { compactPages } from "@/lib/page-range";
+import { ArrowRight, Scan } from "iconsax-reactjs";
 import Answer from "./answer";
 
 export function ChatMessage({
@@ -19,6 +20,21 @@ export function ChatMessage({
   return (
     <div className="turn mb-5 leading-[1.65]">
       <p>{question}</p>
+      {turn.coverage && (
+        <div className="mb-3 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+          <Scan size={15} aria-hidden="true" className="mt-0.5 text-primary" />
+          <span>
+            {turn.summary ? "Sampled" : "Searched"}{" "}
+            {turn.coverage.searched.length === 1 ? "page" : "pages"}{" "}
+            {compactPages(turn.coverage.searched)}
+            {turn.coverage.skipped.length > 0 && (
+              <span className="block">
+                No selectable text on {compactPages(turn.coverage.skipped)}
+              </span>
+            )}
+          </span>
+        </div>
+      )}
       {turn.provider ? (
         <Answer turn={turn} go={go} pending={pending} />
       ) : pending ? (

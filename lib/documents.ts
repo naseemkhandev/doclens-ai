@@ -1,3 +1,4 @@
+import type { PageRange } from "./page-range";
 import { create } from "zustand";
 
 export type Result = {
@@ -7,6 +8,7 @@ export type Result = {
   partial?: boolean;
   answer?: string;
   truncated?: boolean;
+  coverage?: { searched: number[]; skipped: number[] };
   question: string;
   passages: { text: string; page: number }[];
 };
@@ -14,6 +16,7 @@ export type Entry = {
   name: string;
   file: File | string;
   page: number;
+  range?: PageRange;
   history: Result[];
 };
 const sample: Entry = {

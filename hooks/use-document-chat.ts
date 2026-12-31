@@ -1,3 +1,4 @@
+import type { PageRange } from "@/lib/page-range";
 import { useState, useEffect, useRef } from "react";
 import { useDocuments, type Entry, type Result } from "@/lib/documents";
 import { generate, retrieve } from "@/lib/document-chat";
@@ -71,6 +72,7 @@ export function useDocumentChat({
         summary,
         !!ai,
         signal,
+        entry.range,
       );
       signal.throwIfAborted();
       const turn: Result = { question, ...context, summary };
@@ -96,7 +98,7 @@ export function useDocumentChat({
       if (!summary) setQuery(question);
       setStatus(
         err instanceof Error && err.message === "empty-pdf"
-          ? "No selectable text found. Scanned pages need text recognition first."
+          ? "No selectable text on the pages checked. Try another range or a PDF with selectable text."
           : ai
             ? "No answer received. Check your wallet or switch to local search."
             : "Unable to search this PDF. Try another document.",
@@ -110,6 +112,9 @@ export function useDocumentChat({
   }
   return {
     ask,
+    range: entry.range,
+    currentPage: entry.page,
+    setRange: (range: PageRange) => update(entry, { range }),
     query,
     setQuery,
     busy,

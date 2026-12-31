@@ -79,7 +79,7 @@ Only use documents you have permission to share. Review your provider’s data p
 ### Limits worth knowing
 
 - Open one PDF at a time, up to **20 MiB per file**. Multiple documents can stay open in the same tab. Scanned pages need OCR before text search will work.
-- Questions search the **first 100 pages**. Local search returns up to three matches. AI questions use up to eight excerpts.
+- Questions search the first 100 pages by default. Use **Search pages** above the chat input to choose the current page or any range of up to 100 pages. Each response lists the pages checked and any without selectable text. The selection stays with that document for the session. Local search returns up to three matches. AI questions use up to eight excerpts.
 - Summaries sample up to **16 evenly spaced pages** with a 16,000-character text budget. The UI labels incomplete coverage.
 - Citation buttons link only to pages included in the request. Check the source yourself, since a valid page number does not guarantee a correct interpretation.
 
