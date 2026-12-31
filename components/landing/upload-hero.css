@@ -1,0 +1,149 @@
+.hero {
+  position: relative;
+  flex-direction: column;
+  text-align: center;
+  margin: 0 22px;
+  border-radius: 34px;
+  background: #e7efff url(/meadow.webp) center bottom/100% 100% no-repeat;
+  min-height: clamp(650px, 77svh, 900px);
+  padding: clamp(65px, 9svh, 124px) 20px 110px;
+}
+.powered,
+.sample {
+  background: #ffffffc9;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 11px 19px;
+  backdrop-filter: blur(12px);
+  border: 1px solid #fff9;
+}
+.powered {
+  font-size: 13px;
+  padding: 7px 14px;
+  gap: 7px;
+}
+h1 {
+  font-size: clamp(45px, 5.25vw, 91px);
+  letter-spacing: -0.064em;
+  line-height: 1.04;
+  font-weight: 500;
+  margin: 24px 0 20px;
+  color: #14131a;
+}
+h1 em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.16em;
+  letter-spacing: -0.065em;
+  color: #7045c9;
+  font-weight: 400;
+}
+.hero > p {
+  font-size: clamp(17px, 1.35vw, 22px);
+  line-height: 1.5;
+  letter-spacing: -0.018em;
+  color: #35343c;
+}
+.drop {
+  gap: 15px;
+  width: min(574px, 100%);
+  text-align: left;
+  background: white;
+  border-radius: 60px;
+  margin: 35px 0 19px;
+  padding: 14px 15px 14px 21px;
+  box-shadow:
+    0 9px 32px #3020511a,
+    0 0 0 6px #ffffff63;
+}
+.upload-icon {
+  display: grid;
+  place-items: center;
+  color: #7149c5;
+  background: #f0eafe;
+  border-radius: 100%;
+  width: 54px;
+  height: 54px;
+}
+.drop strong,
+.drop small {
+  display: block;
+}
+.drop strong {
+  font-weight: 550;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.drop small {
+  color: #686570;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.amber {
+  background: #ffcf49;
+  padding: 17px 26px;
+  margin-left: auto;
+  letter-spacing: -0.02em;
+}
+.amber:hover {
+  background: #ffc227;
+}
+.sample:hover,
+.powered:hover {
+  background: white;
+  transform: translateY(-2px);
+}
+.hero [role="alert"] {
+  background: white;
+  color: #972631;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.drag {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fcfaffef;
+  border: 3px dashed #8361ba;
+  border-radius: inherit;
+  font-size: 30px;
+  pointer-events: none;
+}
+.hero {
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  border-radius: inherit;
+  animation: landscape 1.2s var(--settle) both;
+}
+@keyframes landscape {
+  from {
+    transform: scale(1.035);
+  }
+}
+.hero > :is(.powered, h1, p, .drop, .sample),
+#top,
+.drag {
+  animation: arrive 0.55s var(--settle) backwards;
+}
+.hero h1 {
+  animation-delay: 0.05s;
+}
+.hero > p {
+  animation-delay: 0.11s;
+}
+.hero .drop {
+  animation-delay: 0.16s;
+  transition: box-shadow 0.25s;
+}
+.hero .sample {
+  animation-delay: 0.21s;
+}

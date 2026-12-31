@@ -1,0 +1,124 @@
+@media (max-width: 850px) {
+  .pref-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .pref-menu {
+    display: flex;
+    justify-content: center;
+  }
+  .pref-menu button {
+    flex: 1;
+    justify-content: center;
+    padding: 12px 4px;
+    gap: 6px;
+  }
+  .pref-menu a {
+    display: none;
+  }
+  .pref-panel {
+    padding: 24px 20px 8px;
+  }
+  .pref-main {
+    margin-top: 20px;
+  }
+  .pref-banner {
+    padding: 25px;
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 580px) {
+  .pref-head {
+    height: 65px;
+  }
+  .pref-brand {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .pref-brand img {
+    width: 28px;
+  }
+  .return {
+    font-size: 12px;
+    padding: 10px;
+    gap: 5px;
+  }
+  .pref-banner {
+    background-position:
+      0,
+      60% 73%;
+    background-image:
+      linear-gradient(90deg, #ece6ff 0%, #ece6ffda 37%, transparent),
+      url(/meadow.webp);
+  }
+  .pref-banner p {
+    font-size: 14px;
+  }
+  .pref-menu button {
+    font-size: 12px;
+    flex-direction: column;
+    letter-spacing: -0.02em;
+  }
+  .pref-panel {
+    padding: 22px 14px 5px;
+    border-radius: 20px;
+  }
+  .pref-panel h2 {
+    font-size: 24px;
+  }
+  .pref-panel p,
+  .preferences h3 {
+    font-size: 14px;
+  }
+  .theme-options {
+    gap: 7px;
+    margin-bottom: 20px;
+  }
+  .theme-options label {
+    padding: 3px;
+    border-radius: 12px;
+  }
+  .mini {
+    height: 65px;
+    padding: 9px 6px 0;
+    border-radius: 9px;
+  }
+  .mini > span {
+    padding: 8px 4px;
+  }
+  .mini i {
+    height: 4px;
+    margin: 4px 0;
+  }
+  .theme-name {
+    font-size: 12px;
+    justify-content: center;
+    padding: 9px 0 6px;
+    gap: 4px;
+  }
+  .theme-name svg {
+    width: 15px;
+  }
+  .theme-name svg + svg {
+    display: none;
+  }
+  .pref-row {
+    gap: 8px;
+    padding: 19px 0;
+  }
+  .pref-row > svg {
+    display: none;
+  }
+  .pref-row p,
+  .zoom-select select,
+  .pref-panel .danger {
+    font-size: 12px;
+  }
+  .wallet-box {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .wallet-box button {
+    width: 100%;
+  }
+}

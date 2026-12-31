@@ -1,0 +1,43 @@
+.dark .hero {
+  color: #211e2b;
+}
+.dark .black {
+  background: #efeafc;
+  color: #21172e;
+}
+.dark nav.expanded {
+  background: var(--surface);
+}
+.dark :is(nav, footer) a:hover {
+  color: var(--lavender);
+}
+.dark .steps article,
+.dark .example {
+  background: var(--surface);
+}
+.dark .steps article:nth-child(2) {
+  background: #302641;
+}
+.dark .steps article:nth-child(3) {
+  background: #382d20;
+}
+.dark .art {
+  color: #302642;
+}
+.dark :is(article, details) p {
+  color: var(--subtle);
+}
+.dark #features {
+  background:
+    radial-gradient(ellipse at 85% 15%, #433345, transparent 50%), #282036;
+}
+.dark #features svg,
+.dark .example button {
+  color: var(--lavender);
+}
+.dark .example p {
+  background: var(--raised);
+}
+.dark :is(footer, details) {
+  border-color: var(--stroke);
+}

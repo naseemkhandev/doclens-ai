@@ -1,0 +1,182 @@
+@media (max-width: 1050px) {
+  .ws-body {
+    position: relative;
+  }
+  .ws-side {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: white;
+    width: 265px;
+    z-index: 6;
+  }
+  .ws .shade {
+    position: absolute;
+    display: block;
+    inset: 0;
+    background: #17142550 !important;
+    z-index: 5;
+    border-radius: 0;
+  }
+  .sheet {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .ws-head {
+    height: 62px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .ws-logo {
+    font-size: 0;
+    gap: 0;
+  }
+  .ws-logo img {
+    width: 30px;
+  }
+  .ws-title {
+    margin-left: 4px;
+    padding-left: 10px;
+    font-size: 13px;
+  }
+  .ws-title svg {
+    display: none;
+  }
+  .ws .connect {
+    padding: 0 12px;
+    height: 36px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .desk {
+    flex-direction: column;
+  }
+  .ws .switch {
+    display: flex;
+    gap: 5px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .switch button {
+    flex: 1;
+  }
+  .switch button:last-child {
+    flex: 0 0 40px;
+  }
+  .switch button[aria-pressed="true"] {
+    background: #efe9ff;
+    color: var(--violet);
+  }
+  .desk[data-chat="true"] .viewer,
+  .desk[data-chat="false"] .conversation,
+  .chat-top {
+    display: none;
+  }
+  .conversation {
+    width: 100%;
+    flex: 1;
+    border: none;
+  }
+  .chat-top:has(button) {
+    display: flex;
+    height: 42px;
+  }
+  .tools {
+    gap: 2px;
+    height: 52px;
+  }
+  .tools i {
+    margin: 0 6px;
+  }
+  .chat-log {
+    padding: 14px 20px;
+  }
+  .magic {
+    height: 55px;
+    width: 55px;
+    border-radius: 19px;
+  }
+  .magic svg {
+    width: 32px;
+  }
+  .prompts {
+    margin-top: 18px;
+  }
+  .welcome h1 {
+    margin-top: 14px;
+  }
+  .conversation small {
+    margin: 10px 0;
+  }
+}
+@media (max-width: 1050px) {
+  .ws-body {
+    --rail: min(280px, 85vw);
+  }
+  .ws-body[data-open="false"] .ws-side {
+    margin: 0;
+    translate: -100% 0;
+  }
+  .ws .shade {
+    transition:
+      opacity 0.22s,
+      visibility 0.22s;
+  }
+  .ws-body[data-open="false"] .shade {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  .switch button {
+    position: relative;
+    isolation: isolate;
+  }
+  .switch button[aria-pressed="true"] {
+    background: none;
+  }
+  .tab-fill {
+    position: absolute;
+    inset: 0;
+    background: #efe9ff;
+    z-index: -1;
+    border-radius: inherit;
+  }
+  .viewer,
+  .conversation {
+    animation: fade-in 0.22s;
+  }
+  .sheet {
+    padding-top: 14px;
+  }
+  .conversation textarea {
+    font-size: 16px;
+  }
+}
+@media (max-height: 720px) {
+  .chat-log {
+    padding-block: 10px;
+  }
+  .welcome {
+    padding-block: 10px;
+  }
+  .welcome .magic {
+    display: none;
+  }
+  .welcome h1 {
+    margin-top: 0;
+  }
+  .prompts {
+    margin-top: 14px;
+    gap: 6px;
+  }
+  .prompts button {
+    padding: 10px;
+  }
+  .conversation textarea {
+    height: 34px;
+  }
+  .conversation > small {
+    margin: 6px 0;
+  }
+}

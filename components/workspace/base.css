@@ -1,0 +1,85 @@
+.ws {
+  --line: #e9e7ea;
+  --violet: #6743bd;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: #1a1820;
+  font:
+    14px/1.5 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.ws :is(button, a) {
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.ws button,
+.ws-head,
+.ws-body,
+.ws-logo,
+.ws-title,
+.desk,
+.tools,
+.chat-top,
+.conversation form > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ws svg {
+  flex: none;
+}
+.ws button {
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 14px;
+  font-weight: 500;
+}
+.ws button:hover:not(:disabled) {
+  background: #f4f1fa;
+}
+.ws button:disabled {
+  cursor: default;
+  color: #97949e;
+}
+.opening {
+  height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  background: #faf9f6;
+  font-size: 15px;
+  color: #61596e;
+  animation: fade-in 0.2s;
+}
+.ws {
+  overflow: hidden;
+}
+.ws-head,
+.desk,
+.welcome,
+.turn > p,
+.ws .notice {
+  animation: arrive 0.32s var(--settle);
+}
+.ws :is(button, a) {
+  transition:
+    background 0.18s,
+    scale 0.16s,
+    box-shadow 0.24s,
+    color 0.18s;
+}
+.ws button svg,
+.ws-logo img,
+.magic svg {
+  transition: transform 0.25s var(--settle);
+}
+@keyframes unfold {
+  from {
+    scale: 0.8;
+    rotate: 14deg;
+    opacity: 0;
+  }
+}

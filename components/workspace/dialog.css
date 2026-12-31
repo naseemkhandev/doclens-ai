@@ -1,0 +1,64 @@
+.ws dialog {
+  padding: 34px;
+  margin: auto;
+  border-radius: 28px;
+  width: min(420px, 92%);
+}
+.ws dialog::backdrop {
+  background: #19162355;
+  backdrop-filter: blur(6px);
+}
+.ws dialog > button:first-child {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+.ws dialog h2 {
+  text-align: left;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  font-weight: 560;
+  margin-top: 16px;
+}
+.ws dialog p {
+  margin: 14px 0 22px;
+  color: #65626d;
+}
+.ws dialog a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--violet);
+  font-weight: 600;
+}
+.ws dialog,
+.ws dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete,
+    transform 0.24s var(--settle);
+}
+.ws dialog {
+  transform: translateY(10px) scale(0.98);
+}
+.ws dialog[open],
+.ws dialog[open]::backdrop {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .ws dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  .ws dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws dialog::backdrop {
+    transition: none;
+  }
+}

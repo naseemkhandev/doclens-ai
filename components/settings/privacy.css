@@ -1,0 +1,8 @@
+.pref-panel .danger {
+  color: #b62342;
+  background: #fff3f4;
+  border-color: transparent;
+}
+.pref-panel .danger:hover {
+  background: #ffe5e9;
+}

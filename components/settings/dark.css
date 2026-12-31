@@ -1,0 +1,16 @@
+.dark .preferences {
+  --card: var(--surface);
+  --edge: var(--stroke);
+  --tint: var(--shade);
+  --purple: var(--lavender);
+  --muted: var(--subtle);
+  color: var(--ink);
+  background: var(--night);
+}
+.dark .preferences .danger {
+  background: #4c2633;
+  color: #ffb4c4;
+}
+.dark .preferences .danger:hover {
+  background: #643245;
+}

@@ -1,0 +1,26 @@
+.drop:focus-within,
+.drop:hover {
+  box-shadow:
+    0 12px 36px #38206729,
+    0 0 0 7px #ffffff99;
+}
+.drop .upload-icon,
+.pill svg,
+.sample svg,
+.art svg,
+summary svg,
+.brand img,
+.example button svg {
+  transition: transform 0.28s var(--settle);
+}
+.drop:hover .upload-icon,
+.brand:hover img {
+  transform: rotate(-9deg);
+}
+.pill:hover svg,
+.example button:hover svg {
+  transform: translateY(-3px);
+}
+.sample:hover svg:last-child {
+  transform: translateX(3px);
+}

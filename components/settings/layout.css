@@ -1,0 +1,185 @@
+.preferences {
+  --card: white;
+  --edge: #e8e6ec;
+  --muted: #696473;
+  --purple: #6740c6;
+  --tint: #f1ebff;
+  background: #fafaf8;
+  min-height: 100dvh;
+  color: #201b2c;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.preferences :is(button, select, label) {
+  cursor: pointer;
+}
+.pref-head,
+.pref-brand,
+.return,
+.pref-menu :is(button, a),
+.pref-row,
+.theme-name,
+.wallet-box,
+.confirm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pref-head {
+  height: 76px;
+  background: var(--card);
+  border-bottom: 1px solid var(--edge);
+  justify-content: space-between;
+  padding: 0 5%;
+}
+.pref-brand {
+  font-size: 23px;
+  gap: 7px;
+}
+.return {
+  font-weight: 550;
+  font-size: 14px;
+  padding: 11px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 40px;
+}
+.return:hover,
+.pref-menu button:hover {
+  background: var(--tint);
+}
+.pref-main {
+  width: min(1080px, 91%);
+  margin: 38px auto 72px;
+}
+.pref-banner {
+  background:
+    linear-gradient(95deg, #e8e2fc 1%, #eeeaffed 23%, transparent 70%),
+    url(/meadow.webp) center 71% / cover;
+  color: #251e38;
+  border-radius: 28px;
+  padding: 36px 44px;
+  margin-bottom: 32px;
+  animation: arrive 0.35s var(--settle);
+}
+.pref-banner h1,
+.pref-panel h2,
+.preferences h3 {
+  text-align: left;
+  color: inherit;
+  letter-spacing: -0.055em;
+  margin: 0;
+  font-size: clamp(38px, 4vw, 54px);
+  font-weight: 550;
+  line-height: 1.16;
+}
+.pref-banner p {
+  margin: 7px 0 0;
+  font-size: 16px;
+}
+.pref-grid {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  align-items: start;
+  gap: 36px;
+}
+.pref-menu {
+  display: grid;
+  gap: 6px;
+}
+.pref-menu button,
+.pref-menu a {
+  font-weight: 510;
+  padding: 14px 18px;
+  border-radius: 16px;
+  gap: 13px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.pref-menu button[aria-pressed="true"] {
+  color: var(--purple);
+  background: var(--tint);
+}
+.pref-menu a {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.pref-menu a:hover {
+  color: var(--purple);
+}
+.pref-panel {
+  animation: arrive 0.25s var(--settle);
+  padding: 34px 38px 12px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 28px;
+  box-shadow: 0 6px 26px #39254f04;
+  min-width: 0;
+}
+.pref-panel h2 {
+  font-size: 29px;
+}
+.pref-panel p {
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.pref-panel > p {
+  margin-bottom: 24px;
+  font-size: 15px;
+}
+.preferences h3 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  font-weight: 590;
+}
+.pref-row {
+  border-top: 1px solid var(--edge);
+  padding: 24px 0;
+  gap: 16px;
+}
+.pref-row > svg,
+.wallet-box > svg {
+  color: var(--purple);
+  flex: none;
+}
+.pref-row > :last-child,
+.wallet-box button {
+  margin-left: auto;
+  flex: none;
+}
+.pref-row p,
+.wallet-box p {
+  margin: 4px 0 0;
+}
+.zoom-select select,
+.pref-panel .danger,
+.preferences .action,
+.confirm-row button {
+  border: 1px solid var(--edge);
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 540;
+  padding: 10px 16px;
+  background: var(--card);
+}
+.pref-panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pref-panel [role="status"] {
+  color: var(--purple);
+  padding-bottom: 16px;
+}
+.ws.pref-dialog {
+  height: 0;
+}
+.confirm-row {
+  justify-content: flex-end;
+}
+.ws .confirm-row button:last-child {
+  background: #b62342;
+  color: white;
+}

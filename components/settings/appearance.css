@@ -1,0 +1,133 @@
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.theme-options label {
+  border-radius: 18px;
+  padding: 5px;
+  border: 1px solid var(--edge);
+  position: relative;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.theme-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+.theme-options label:hover {
+  border-color: #baa3f9;
+}
+.theme-options label:has(:checked) {
+  box-shadow: 0 0 0 1px var(--purple);
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.theme-options label:has(:focus-visible) {
+  outline: 3px solid #b69cfd;
+  outline-offset: 4px;
+}
+.theme-name {
+  font-size: 14px;
+  gap: 7px;
+  padding: 13px 9px 9px;
+  font-weight: 550;
+}
+.theme-name svg + svg {
+  margin-left: auto;
+  animation: unfold 0.25s var(--settle);
+}
+.mini {
+  height: 106px;
+  display: flex;
+  border-radius: 13px;
+  background: #ece9f3;
+  overflow: hidden;
+  padding: 16px 14px 0;
+}
+.mini > span {
+  flex: 1;
+  background: #fff;
+  box-shadow: 0 3px 16px #35245211;
+  border-radius: 10px 0 0;
+  padding: 12px 9px;
+}
+.mini > span + span {
+  border-radius: 0 10px 0 0;
+  border-left: 1px solid #9084ab24;
+}
+.mini i {
+  display: block;
+  height: 6px;
+  margin: 7px 0;
+  border-radius: 10px;
+  background: #e7e3ef;
+}
+.mini i:first-child {
+  width: 40%;
+  margin: 0 0 12px;
+  background: #9264ee;
+}
+.mini i:last-child {
+  width: 70%;
+}
+.mini span + span i:first-child {
+  background: #ffcd48;
+  margin-left: auto;
+  width: 68%;
+  height: 15px;
+}
+.dark-mini {
+  background: #393345;
+}
+.system-mini {
+  background: linear-gradient(90deg, #ece9f3 50%, #393345 50%);
+}
+.dark-mini span,
+.system-mini span + span {
+  background: #211e2b;
+}
+.dark-mini i:not(:first-child),
+.system-mini span + span i:not(:first-child) {
+  background: #494357;
+}
+.zoom-select {
+  position: relative;
+}
+.zoom-select select {
+  padding-right: 38px;
+  appearance: none;
+}
+.zoom-select svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.toggle {
+  padding: 4px;
+  border-radius: 30px;
+  width: 46px;
+  background: #87828e;
+  transition: background 0.2s;
+}
+.toggle span {
+  width: 18px;
+  height: 18px;
+  display: block;
+  border-radius: 50%;
+  background: white;
+  transition: translate 0.23s var(--settle);
+}
+.toggle[aria-checked="true"] {
+  background: var(--purple);
+}
+.toggle[aria-checked="true"] span {
+  translate: 20px 0;
+}

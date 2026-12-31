@@ -14,14 +14,14 @@ import { AccountSettings } from "@/components/settings/account";
 import { PrivacySettings } from "@/components/settings/privacy";
 
 const sections = [
-  ["Appearance", ColorSwatch],
-  ["AI connection", Wallet],
-  ["Data & privacy", ShieldTick],
+  ["Appearance", ColorSwatch, Appearance],
+  ["AI connection", Wallet, AccountSettings],
+  ["Data & privacy", ShieldTick, PrivacySettings],
 ] as const;
 export default function Settings() {
   const [section, setSection] = useState(0);
   const active = useDocuments((s) => s.active);
-  const Panel = [Appearance, AccountSettings, PrivacySettings][section];
+  const [title, , Panel] = sections[section];
   return (
     <div className="preferences">
       <title>Settings · DocLens AI</title>
@@ -71,9 +71,9 @@ export default function Settings() {
           <section
             key={section}
             className="pref-panel"
-            aria-label={sections[section][0]}
+            aria-label={title}
           >
-            <h2>{sections[section][0]}</h2>
+            <h2>{title}</h2>
             <Panel />
           </section>
         </div>
