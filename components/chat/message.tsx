@@ -12,7 +12,7 @@ export function ChatMessage({
 }: {
   turn: Result;
   pending: boolean;
-  go: (n: number) => void;
+  go: (n: number, text?: string) => void;
 }) {
   const { question, passages } = turn;
   const reduced = useReducedMotion();
@@ -55,7 +55,7 @@ export function ChatMessage({
             <Button
               variant="plain"
               size="auto"
-              onClick={() => go(passage.page)}
+              onClick={() => go(passage.page, passage.text)}
             >
               Page {passage.page} <ArrowRight aria-hidden="true" size={14} />
             </Button>

@@ -23,3 +23,6 @@
 .sheet .react-pdf__Page {
   @apply animate-[arrive_0.27s_var(--settle)] rounded-[8px] overflow-hidden shadow-[0_3px_16px_#2d234110,0_1px_2px_#281c3814];
 }
+::highlight(doclens-source) {
+  background-color: color-mix(in srgb, var(--action) 62%, transparent);
+}

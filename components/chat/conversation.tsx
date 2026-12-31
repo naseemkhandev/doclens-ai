@@ -26,7 +26,7 @@ export function Conversation({
   local: boolean;
   setLocal: (local: boolean) => void;
   connect: () => void;
-  go: (n: number) => void;
+  go: (n: number, text?: string) => void;
   chat: boolean;
 }) {
   const controller = useDocumentChat({ entry, pdf, account, local, connect });

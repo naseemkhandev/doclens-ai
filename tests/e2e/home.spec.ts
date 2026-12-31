@@ -19,6 +19,12 @@ test("sample references navigate between PDF pages", async ({ page }) => {
   await expect(
     page.getByLabel("PDF reader").getByText("Walking gently", { exact: true }),
   ).toBeAttached();
+  await expect(page.getByText("Source highlighted")).toBeVisible();
+  const highlighted = () =>
+    page.evaluate(() =>
+      Array.from(CSS.highlights.get("doclens-source") ?? [])[0]?.toString(),
+    );
+  await expect.poll(highlighted).toContain("fragile roots");
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect(page.getByText("125%")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -28,6 +34,9 @@ test("sample references navigate between PDF pages", async ({ page }) => {
     .first()
     .click();
   await expect(page.getByText("Page 2 of 3")).toBeVisible();
+  await expect.poll(highlighted).toContain("fragile roots");
+  await page.getByLabel("Clear source highlight").click();
+  await expect.poll(highlighted).toBeUndefined();
 });
 
 test("rejects an invalid file and opens a local PDF", async ({ page }) => {

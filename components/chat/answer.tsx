@@ -13,7 +13,7 @@ export default function Answer({
   pending,
 }: {
   turn: Result;
-  go: (page: number) => void;
+  go: (page: number, text?: string) => void;
   pending: boolean;
 }) {
   const [copy, setCopy] = useState("");
@@ -62,7 +62,9 @@ export default function Answer({
                   variant="plain"
                   size="auto"
                   className="citation"
-                  onClick={() => go(n)}
+                  onClick={() =>
+                    go(n, turn.passages.find((p) => p.page === n)?.text)
+                  }
                 >
                   Page {n}
                   <ArrowRight size={12} />
@@ -96,7 +98,11 @@ export default function Answer({
             {turn.passages.map(({ page, text }, i) => (
               <blockquote key={i}>
                 {text}
-                <Button variant="plain" size="auto" onClick={() => go(page)}>
+                <Button
+                  variant="plain"
+                  size="auto"
+                  onClick={() => go(page, text)}
+                >
                   Page {page}
                   <ArrowRight size={14} />
                 </Button>

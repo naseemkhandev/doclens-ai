@@ -55,15 +55,9 @@ DocLens uses [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). T
 
 Without a site key, the SDK may warn about missing configuration. Automated tests simulate wallet responses. Live access depends on your domain, wallet and provider. Provider limits and charges may apply.
 
-## GitHub stars
+## Follow a citation
 
-The **Star on GitHub** button opens the repository in a new tab. To let visitors star DocLens directly after GitHub authorization, configure a [GitHub App](https://github.com/settings/apps/new).
-
-1. Set the callback URL to `https://your-domain.example/api/github/star`. Disable webhooks and set **Account permissions → Starring → Read and write** with **Repository permissions → Metadata → Read-only**.
-2. Set `GITHUB_STAR_ORIGIN` to the exact site origin without a trailing slash. Set `GITHUB_STAR_CLIENT_ID` and `GITHUB_STAR_CLIENT_SECRET` on the server. Restart or redeploy.
-3. Click the button and authorize the app. GitHub opens the repository so you can see your star. If authorization is declined or the request fails, you can still star it manually.
-
-The optional flow uses a ten-minute HTTP-only cookie for authorization state and PKCE. DocLens uses the visitor’s token for the star request and does not persist it. No document content goes to GitHub.
+Select a page link in chat to scroll to the matching excerpt. The gold highlight follows zoom changes. Clear it with the close button or navigate to another page. If an AI citation refers to several excerpts on the same page, the inline link selects the first. Open the source list to choose a specific excerpt.
 
 ## Browse PDF pages
 

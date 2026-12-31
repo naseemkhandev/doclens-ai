@@ -42,7 +42,9 @@ export function Desk({
       );
     },
   });
-  function go(n: number) {
+  const [source, setSource] = useState<{ text: string }>();
+  function go(n: number, text?: string) {
+    setSource(text ? { text } : undefined);
     update(entry, { page: n });
     setChat(false);
     paper.current?.scrollTo(0, 0);
@@ -102,6 +104,8 @@ export function Desk({
         </Button>
       </div>
       <PdfViewer
+        source={source}
+        clearSource={() => setSource(undefined)}
         sidebarOpen={sidebarOpen}
         file={file}
         page={page}
