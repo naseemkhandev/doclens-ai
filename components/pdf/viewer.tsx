@@ -1,3 +1,4 @@
+import { useShortcuts } from "@/hooks/use-shortcuts";
 import { DocumentEmpty } from "@/components/pdf/document-empty";
 
 import { useState, useEffect } from "react";
@@ -15,6 +16,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 
 export function PdfViewer({
   file,
+  sidebarOpen,
   page,
   pdf,
   setPdf,
@@ -22,6 +24,7 @@ export function PdfViewer({
   open,
   paper,
 }: {
+  sidebarOpen: boolean;
   file: Entry["file"];
   page: number;
   pdf?: PDFDocumentProxy;
@@ -34,6 +37,31 @@ export function PdfViewer({
   const [customZoom, setZoom] = useState<{ base: number; value: number }>();
   const zoom =
     customZoom?.base === defaultZoom ? customZoom.value : defaultZoom;
+  function changeZoom(value: number) {
+    setZoom({ base: defaultZoom, value: Math.max(50, Math.min(225, value)) });
+  }
+  function readerAction(action: () => void) {
+    return () => {
+      if (
+        pdf &&
+        paper.current?.clientWidth &&
+        !(sidebarOpen && window.innerWidth <= 1050)
+      )
+        action();
+    };
+  }
+  useShortcuts({
+    ArrowLeft: readerAction(() => {
+      if (page > 1) go(page - 1);
+    }),
+    ArrowRight: readerAction(() => {
+      if (pdf && page < pdf.numPages) go(page + 1);
+    }),
+    "-": readerAction(() => changeZoom(zoom - 25)),
+    "+": readerAction(() => changeZoom(zoom + 25)),
+    "=": readerAction(() => changeZoom(zoom + 25)),
+    "0": readerAction(() => changeZoom(100)),
+  });
   const [width, setWidth] = useState(0);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -64,7 +92,7 @@ export function PdfViewer({
         count={pdf?.numPages}
         zoom={zoom}
         go={go}
-        setZoom={(value) => setZoom({ base: defaultZoom, value })}
+        setZoom={changeZoom}
       />
       <div
         className="read-progress flex-none h-0.5 bg-[#ebe9e5]"
@@ -77,6 +105,9 @@ export function PdfViewer({
       <div
         className="sheet min-h-0 overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
         ref={paper}
+        tabIndex={0}
+        aria-label="Document pages"
+        role="region"
       >
         <Document
           file={file}

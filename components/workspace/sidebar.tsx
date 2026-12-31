@@ -1,6 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
-import { Add, DocumentText, Setting2, ShieldTick } from "iconsax-reactjs";
+import { Kbd } from "@/components/ui/kbd";
+import {
+  Keyboard,
+  Add,
+  DocumentText,
+  Setting2,
+  ShieldTick,
+} from "iconsax-reactjs";
 import Link from "next/link";
 
 export function Sidebar({
@@ -9,12 +16,14 @@ export function Sidebar({
   open,
   choose,
   missing,
+  showGuide,
 }: {
   side: boolean;
   close: () => void;
   open: () => void;
   choose: (index: number) => void;
   missing: boolean;
+  showGuide: () => void;
 }) {
   const { entries, active } = useDocuments();
   return (
@@ -36,7 +45,7 @@ export function Sidebar({
           New document
         </Button>
         <h2>Recent documents</h2>
-        <div className="recents flex-1 overflow-auto">
+        <div className="recents min-h-12 flex-1 overflow-auto">
           {entries
             .map((doc, i) => (
               <Button
@@ -62,6 +71,15 @@ export function Sidebar({
             <p>PDFs open locally.</p>
           </div>
         </div>
+        <Button
+          variant="plain"
+          size="auto"
+          aria-keyshortcuts="?"
+          aria-haspopup="dialog"
+          onClick={showGuide}
+        >
+          <Keyboard size={20} /> Shortcuts <Kbd className="ml-auto">?</Kbd>
+        </Button>
         <Link className="settings-link" href="/settings">
           <Setting2 size={20} />
           Settings

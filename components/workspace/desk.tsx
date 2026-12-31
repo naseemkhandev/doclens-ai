@@ -1,3 +1,4 @@
+import { useShortcuts } from "@/hooks/use-shortcuts";
 import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -10,6 +11,7 @@ import { Conversation } from "@/components/chat/conversation";
 
 export function Desk({
   entry,
+  sidebarOpen,
   open,
   account,
   local,
@@ -17,6 +19,7 @@ export function Desk({
   connect,
 }: {
   entry: Entry;
+  sidebarOpen: boolean;
   open: () => void;
   account?: ConnectedState;
   local: boolean;
@@ -29,6 +32,16 @@ export function Desk({
   const reduced = useReducedMotion();
   const [chat, setChat] = useState(false);
   const paper = useRef<HTMLDivElement>(null);
+  const desk = useRef<HTMLDivElement>(null);
+  useShortcuts({
+    "/": () => {
+      if (sidebarOpen && window.innerWidth <= 1050) return;
+      setChat(true);
+      requestAnimationFrame(() =>
+        desk.current?.querySelector("textarea")?.focus(),
+      );
+    },
+  });
   function go(n: number) {
     update(entry, { page: n });
     setChat(false);
@@ -37,6 +50,20 @@ export function Desk({
   return (
     <div
       className="desk flex items-stretch h-full overflow-hidden gap-0 animate-[arrive_0.32s_var(--settle)] flex-1 min-h-0 min-w-0 max-[761px]:flex-col"
+      ref={desk}
+      onKeyDown={(event) => {
+        if (
+          event.key === "Escape" &&
+          event.target instanceof HTMLTextAreaElement &&
+          !event.nativeEvent.isComposing
+        ) {
+          event.preventDefault();
+          setChat(false);
+          requestAnimationFrame(() =>
+            paper.current?.focus({ preventScroll: true }),
+          );
+        }
+      }}
       data-chat={chat}
     >
       <div className="switch">
@@ -75,6 +102,7 @@ export function Desk({
         </Button>
       </div>
       <PdfViewer
+        sidebarOpen={sidebarOpen}
         file={file}
         page={page}
         pdf={pdf}

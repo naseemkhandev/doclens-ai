@@ -55,6 +55,10 @@ DocLens uses [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). T
 
 Without a site key, the SDK may warn about missing configuration. Automated tests simulate wallet responses. Live access depends on your domain, wallet and provider. Provider limits and charges may apply.
 
+## Keyboard shortcuts
+
+Open **Shortcuts** in the workspace sidebar or press `?` outside a text field. Press `B` to toggle the sidebar, Left or Right to change pages, `+` or `-` to zoom, and `0` to fit the page width. Press `/` to focus the question box and Escape to return to the reader without losing your draft. The guide reflects your Enter-to-send preference.
+
 ## Export and regenerate answers
 
 Use **Export conversation** in the chat header to download the current document’s completed turns as plain text or JSON. Both include local matches and page references. Extra AI source excerpts are optional. Downloads stay on your device after you reset the session and may contain private text.
