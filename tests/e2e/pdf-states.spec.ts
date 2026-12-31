@@ -15,14 +15,14 @@ test("unlock a protected PDF after a wrong password on mobile", async ({
     .setInputFiles("tests/fixtures/locked.pdf");
   const password = page.getByLabel("Document password", { exact: true });
   await expect(password).toHaveAttribute("type", "password");
-  await password.fill("wrong");
+  await password.fill("meadow");
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(password).toHaveAttribute("type", "text");
   await password.press("Enter");
   await expect(page.getByText("Incorrect password. Try again.")).toBeVisible();
   await expect(password).toHaveValue("");
   await expect(password).toHaveAttribute("type", "password");
-  await password.fill("meadow");
+  await password.fill("admin");
   await page.getByRole("button", { name: "Unlock PDF" }).click();
   await expect(page.getByText("Protected field notes")).toBeVisible();
 });
@@ -43,6 +43,13 @@ test("choose a working file after a malformed PDF", async ({ page }) => {
     .locator("input[type=file]")
     .setInputFiles("tests/fixtures/broken.pdf");
   await expect(page.getByText("Unable to open this PDF")).toBeVisible();
+  const reader = page.getByLabel("PDF reader");
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect
+      .poll(() => reader.locator('[data-slot="empty"]').boundingBox())
+      .toEqual(await reader.boundingBox());
+  }
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Choose another file" }).click();
   await (await chooser).setFiles("tests/fixtures/mixed.pdf");

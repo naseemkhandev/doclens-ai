@@ -1,3 +1,5 @@
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { PageBrowser } from "./page-browser";
 import { Button } from "@/components/ui/button";
 import {
   Add,
@@ -9,13 +11,13 @@ import {
 
 export function PdfToolbar({
   page,
-  count,
+  pdf,
   zoom,
   go,
   setZoom,
 }: {
   page: number;
-  count?: number;
+  pdf: PDFDocumentProxy;
   zoom: number;
   go: (n: number) => void;
   setZoom: (n: number) => void;
@@ -31,14 +33,12 @@ export function PdfToolbar({
       >
         <ArrowLeft2 />
       </Button>
-      <span>
-        Page {page} of {count ?? "…"}
-      </span>
+      <PageBrowser pdf={pdf} page={page} go={go} />
       <Button
         variant="plain"
         size="auto"
         aria-label="Next page"
-        disabled={!count || page >= count}
+        disabled={page >= pdf.numPages}
         onClick={() => go(page + 1)}
       >
         <ArrowRight2 />

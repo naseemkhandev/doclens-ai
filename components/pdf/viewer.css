@@ -1,8 +1,8 @@
 @reference "tailwindcss";
-.tools button {
+.tools button[data-variant="plain"] {
   @apply w-8.5 rounded-full;
 }
-.tools button:hover:not(:disabled) {
+.tools button[data-variant="plain"]:hover:not(:disabled) {
   @apply bg-white;
 }
 .tools svg {

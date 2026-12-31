@@ -11,6 +11,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 - [x] Settings with theme, zoom, keyboard and data controls
 - [x] In-memory document history, cancellation and local search controls
 - [x] Workspace keyboard shortcuts and a guide that reflects the Enter-to-send setting
+- [x] Browse page thumbnails and jump directly to a page number
 
 ## Next up
 
@@ -23,7 +24,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 ## Ideas for discussion
 
 - Opt-in local history with clear retention controls and deletion
-- Document statistics, thumbnails and in-page highlighting
+- Document statistics and in-page highlighting
 - Multi-document comparison with distinct citations for each source
 
 Keep local reading and search usable without a wallet. Discuss any new persistence, network requests or changes to provider context before implementing them.

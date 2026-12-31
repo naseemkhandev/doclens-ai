@@ -17,8 +17,20 @@ export function DocumentEmpty({
   openSample?: () => void;
 }) {
   return (
-    <div className="flex min-w-0 flex-1 overflow-auto bg-muted/50 p-4 sm:p-8">
-      <Empty className="m-auto max-w-[480px] animate-[arrive_0.3s_var(--settle)]">
+    <div
+      className={
+        openSample
+          ? "flex min-w-0 flex-1 overflow-auto bg-muted/50 p-4 sm:p-8"
+          : "absolute inset-0 flex flex-col overflow-auto bg-card"
+      }
+    >
+      <Empty
+        className={
+          openSample
+            ? "m-auto max-w-[480px] animate-[arrive_0.3s_var(--settle)]"
+            : "rounded-none border-0 shadow-none motion-safe:animate-[fade-in_0.2s]"
+        }
+      >
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <DocumentText

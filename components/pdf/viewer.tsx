@@ -98,7 +98,7 @@ export function PdfViewer({
           {" "}
           <PdfToolbar
             page={page}
-            count={pdf.numPages}
+            pdf={pdf}
             zoom={zoom}
             go={go}
             setZoom={changeZoom}
@@ -112,7 +112,7 @@ export function PdfViewer({
         </>
       )}
       <div
-        className="sheet min-h-0 overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
+        className="sheet relative min-h-0 overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
         ref={paper}
         tabIndex={0}
         aria-label="Document pages"
