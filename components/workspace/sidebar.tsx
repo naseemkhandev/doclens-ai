@@ -1,3 +1,4 @@
+import { DriveLibrary } from "./library";
 import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
 import { Kbd } from "@/components/ui/kbd";
@@ -21,11 +22,12 @@ export function Sidebar({
   side: boolean;
   close: () => void;
   open: () => void;
-  choose: (index: number) => void;
+  choose: (index: number | File) => void;
   missing: boolean;
   showGuide: () => void;
 }) {
   const { entries, active } = useDocuments();
+  const file = entries[active].file;
   return (
     <>
       <Button
@@ -44,6 +46,12 @@ export function Sidebar({
           <Add />
           New document
         </Button>
+        {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
+          <DriveLibrary
+            choose={choose}
+            file={!missing && typeof file !== "string" ? file : undefined}
+          />
+        )}
         <h2>Recent documents</h2>
         <div className="recents min-h-12 flex-1 overflow-auto">
           {entries
