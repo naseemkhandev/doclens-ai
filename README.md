@@ -55,6 +55,12 @@ DocLens uses [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). T
 
 Without a site key, the SDK may warn about missing configuration. Automated tests simulate wallet responses. Live access depends on your domain, wallet and provider. Provider limits and charges may apply.
 
+## Export and regenerate answers
+
+Use **Export conversation** in the chat header to download the current document’s completed turns as plain text or JSON. Both include local matches and page references. Extra AI source excerpts are optional. Downloads stay on your device after you reset the session and may contain private text.
+
+**Regenerate response** sends the latest AI question or summary again with the same excerpts in the same connected provider session. Provider usage may apply. A successful reply replaces the original. Stopping or failing keeps the original answer.
+
 ## Personalize the workspace
 
 Open **Settings** in the workspace sidebar or visit [local settings](http://localhost:3000/settings).

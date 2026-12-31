@@ -1,7 +1,7 @@
 import type { PageRange } from "@/lib/page-range";
 import { useState, useEffect, useRef } from "react";
 import { useDocuments, type Entry, type Result } from "@/lib/documents";
-import { generate, retrieve } from "@/lib/document-chat";
+import { canRegenerate, generate, retrieve } from "@/lib/document-chat";
 import { type ConnectedState } from "@tensorpass/aiconnect";
 import { type PDFDocumentProxy } from "pdfjs-dist";
 
@@ -50,7 +50,10 @@ export function useDocumentChat({
     [],
   );
   const cache = useRef(new Map<number, string>());
-  async function ask(raw: string, summary = false) {
+  const last = history.at(-1);
+  async function ask(raw: string, summary = false, retry?: Result) {
+    if (retry && (!ai || retry !== last || !canRegenerate(ai, retry))) return;
+    const prior = retry ? history.slice(0, -1) : history;
     const question = raw.trim();
     if (!question || request.current || !pdf) return;
     if (summary && !ai) {
@@ -61,19 +64,25 @@ export function useDocumentChat({
     const { signal } = controller;
     request.current = controller;
     followRef.current = true;
-    if (!summary) setQuery("");
+    if (!retry && !summary) setQuery("");
     setStatus("");
     setDraft({ question, passages: [] });
     try {
-      const context = await retrieve(
-        pdf,
-        cache.current,
-        question,
-        summary,
-        !!ai,
-        signal,
-        entry.range,
-      );
+      const context = retry
+        ? {
+            passages: retry.passages,
+            partial: retry.partial,
+            coverage: retry.coverage,
+          }
+        : await retrieve(
+            pdf,
+            cache.current,
+            question,
+            summary,
+            !!ai,
+            signal,
+            entry.range,
+          );
       signal.throwIfAborted();
       const turn: Result = { question, ...context, summary };
       if (ai) {
@@ -81,7 +90,7 @@ export function useDocumentChat({
         turn.model = ai.model;
         setDraft({ ...turn });
         let buffer = "";
-        const response = await generate(ai, turn, history, signal, (delta) => {
+        const response = await generate(ai, turn, prior, signal, (delta) => {
           if (signal.aborted) return;
           buffer += delta;
           setDraft({ ...turn, answer: buffer });
@@ -92,10 +101,10 @@ export function useDocumentChat({
           throw new Error("no-answer");
         turn.truncated = response.finishReason === "length";
       }
-      update(entry, { history: [...history, turn] });
+      update(entry, { history: [...prior, turn] });
     } catch (err) {
       if (signal.aborted) return;
-      if (!summary) setQuery(question);
+      if (!retry && !summary) setQuery(question);
       setStatus(
         err instanceof Error && err.message === "empty-pdf"
           ? "No selectable text on the pages checked. Try another range or a PDF with selectable text."
@@ -112,6 +121,10 @@ export function useDocumentChat({
   }
   return {
     ask,
+    regenerate:
+      ai && last && canRegenerate(ai, last)
+        ? () => ask(last.question, last.summary, last)
+        : undefined,
     range: entry.range,
     currentPage: entry.page,
     setRange: (range: PageRange) => update(entry, { range }),

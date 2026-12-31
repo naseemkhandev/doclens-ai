@@ -1,7 +1,4 @@
 @reference "tailwindcss";
-.chat-top button {
-  @apply ml-auto w-9;
-}
 .welcome h1 {
   @apply text-inherit [font:550_clamp(25px,2vw,34px)/1.2_var(--font-geist-sans)] tracking-[-0.05em] m-[24px_0_9px];
 }

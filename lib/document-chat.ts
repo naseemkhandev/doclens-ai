@@ -96,6 +96,14 @@ export async function retrieve(
 // Keep wallet references out of document history. Reconnecting creates a new session.
 const sessionTurns = new WeakMap<ConnectedState["session"], WeakSet<Result>>();
 
+export function canRegenerate(account: ConnectedState, turn: Result) {
+  return (
+    turn.provider === account.providerName &&
+    turn.model === account.model &&
+    sessionTurns.get(account.session)?.has(turn)
+  );
+}
+
 export function generate(
   account: ConnectedState,
   turn: Result,

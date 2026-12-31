@@ -38,7 +38,9 @@ test("wallet approval, provider preference and disconnect", async ({
   await page.getByRole("button", { name: "Connect AI", exact: true }).click();
   await page.getByLabel("Claude").check();
   await page.getByRole("button", { name: "Continue with Claude" }).click();
-  await expect(page.getByRole("dialog").getByText("Claude", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("dialog").getByText("Claude", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Back to document" }).click();
   await page.getByRole("button", { name: "AI connected" }).click();
   await page.getByRole("button", { name: "Disconnect AI" }).click();
@@ -68,7 +70,7 @@ test("streams Markdown, validates sources, stops and switches to local search", 
               model: "Test model",
             };
           calls++;
-          if (calls === 2)
+          if (calls === 2 || calls === 4)
             return new Promise((_, reject) =>
               signal.addEventListener("abort", () =>
                 reject(new Error("aborted")),
@@ -81,6 +83,12 @@ test("streams Markdown, validates sources, stops and switches to local search", 
             )
           )
             throw Error("Missing context");
+          if (calls === 5)
+            return {
+              message: { role: "assistant", content: "New answer [p. 3]" },
+              finishReason: "stop",
+              model: "Test model",
+            };
           if (calls === 1) {
             emit({ kind: "text", delta: "**Overview**" });
             await new Promise((resolve) => setTimeout(resolve, 800));
@@ -116,6 +124,19 @@ test("streams Markdown, validates sources, stops and switches to local search", 
   await page.getByRole("textbox").fill("Bumblebees");
   await page.getByRole("button", { name: "Send question" }).click();
   await expect(page.locator(".citation")).toHaveCount(2);
+  const retry = page.getByRole("button", { name: "Regenerate response" });
+  await page.getByRole("textbox").fill("Keep this draft");
+  await retry.click();
+  await expect(page.getByText("Waiting for response…")).toBeVisible();
+  await page.getByRole("button", { name: "Stop response" }).click();
+  await expect(page.locator(".citation")).toHaveCount(2);
+  await retry.click();
+  await expect(page.locator(".prose-answer").last()).toContainText(
+    "New answer",
+  );
+  await expect(page.locator(".turn")).toHaveCount(2);
+  await expect(page.getByRole("textbox")).toHaveValue("Keep this draft");
   await page.getByRole("button", { name: "Local search", exact: true }).click();
+  await expect(retry).toBeHidden();
   await expect(page.getByText(/Private search/)).toBeVisible();
 });

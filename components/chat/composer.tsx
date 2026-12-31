@@ -116,9 +116,13 @@ export function ChatComposer({
             <Button
               variant="plain"
               size="auto"
+              key="stop"
               type="button"
               aria-label="Stop response"
-              onClick={cancel}
+              onClick={(event) => {
+                event.preventDefault();
+                cancel();
+              }}
             >
               <StopCircle size={23} />
             </Button>
@@ -126,6 +130,7 @@ export function ChatComposer({
             <Button
               variant="plain"
               size="auto"
+              key="send"
               type="submit"
               aria-label="Send question"
               disabled={busy || !count || !query.trim()}

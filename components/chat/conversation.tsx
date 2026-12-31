@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { type Entry } from "@/lib/documents";
 import { type ConnectedState } from "@tensorpass/aiconnect";
 import { type PDFDocumentProxy } from "pdfjs-dist";
-import { Messages2, Trash } from "iconsax-reactjs";
+import { ExportMenu } from "./export-menu";
+import { Messages2, Refresh, Trash } from "iconsax-reactjs";
 import { useDocumentChat } from "@/hooks/use-document-chat";
 import { ChatWelcome } from "@/components/chat/welcome";
 import { ChatMessage } from "@/components/chat/message";
@@ -47,15 +48,18 @@ export function Conversation({
         <Messages2 size={22} color="var(--violet)" variant="Bulk" />
         Document chat
         {history.length > 0 && (
-          <Button
-            variant="plain"
-            size="auto"
-            aria-label="Clear conversation"
-            disabled={busy}
-            onClick={controller.clear}
-          >
-            <Trash size={19} />
-          </Button>
+          <div className="ml-auto flex items-center gap-1">
+            <ExportMenu entry={entry} busy={busy} />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear conversation"
+              disabled={busy}
+              onClick={controller.clear}
+            >
+              <Trash size={19} />
+            </Button>
+          </div>
         )}
       </div>
       <div
@@ -80,6 +84,18 @@ export function Conversation({
         {[...history, ...(draft ? [draft] : [])].map((turn, i) => (
           <ChatMessage key={i} turn={turn} pending={turn === draft} go={go} />
         ))}
+        {!busy && controller.regenerate && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start gap-1.5 text-xs text-primary -mt-3"
+            onClick={controller.regenerate}
+            title="Replace the last response using the same sources"
+          >
+            <Refresh size={15} aria-hidden="true" />
+            Regenerate response
+          </Button>
+        )}
       </div>
       <ChatComposer
         controller={controller}

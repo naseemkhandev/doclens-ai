@@ -17,7 +17,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 - [ ] Add test fixtures for scanned, password-protected and malformed PDFs. Use generated, non-sensitive examples.
 - [x] Search any range of up to 100 pages and show the pages searched for each response.
 - [ ] Add keyboard navigation tests for the sidebar, viewer and chat.
-- [ ] Offer conversation export and response regeneration.
+- [x] Offer conversation export and response regeneration.
 
 ## Ideas for discussion
 
