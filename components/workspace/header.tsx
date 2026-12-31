@@ -1,3 +1,4 @@
+import { GitHubStar } from "@/components/github-star";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
@@ -40,6 +41,7 @@ export function WorkspaceHeader({
         <strong>{title}</strong>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2 max-[761px]:gap-1">
+        <GitHubStar />
         <ThemeToggle />
         <Button
           variant="contrast"
@@ -49,12 +51,12 @@ export function WorkspaceHeader({
           {linked ? (
             <>
               <TickCircle variant="Bulk" size={20} color="#b7f4bd" />
-              AI connected
+              <span className="max-[451px]:sr-only">AI connected</span>
             </>
           ) : (
             <>
               <Wallet size={19} />
-              Connect AI
+              <span className="max-[451px]:sr-only">Connect AI</span>
             </>
           )}
         </Button>

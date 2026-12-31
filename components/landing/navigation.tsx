@@ -1,3 +1,4 @@
+import { GitHubStar } from "@/components/github-star";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -17,7 +18,7 @@ const links = [
 function Brand() {
   return (
     <a
-      className="brand [&_img]:transition-transform hover:[&_img]:-rotate-9 max-[761px]:[&_img]:w-8 flex items-center text-[24px] gap-2 max-[761px]:text-[20px] max-[361px]:[&_strong]:hidden max-[761px]:gap-[5px]"
+      className="brand [&_img]:transition-transform hover:[&_img]:-rotate-9 max-[761px]:[&_img]:w-8 flex items-center text-[24px] gap-2 max-[761px]:text-[20px] max-[451px]:[&_strong]:hidden max-[761px]:gap-[5px]"
       href="#top"
     >
       <Wordmark size={37} />
@@ -34,7 +35,7 @@ export function LandingHeader({ open }: { open: () => void }) {
     >
       <Brand />
       <nav
-        className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-9.5 text-[15px] font-medium max-[921px]:gap-4.5 max-[881px]:left-[45%] max-[761px]:left-1/2 ${menu ? "expanded animate-[arrive_0.22s_var(--settle)] max-[761px]:grid max-[761px]:top-[95%] max-[761px]:bg-white max-[761px]:w-full max-[761px]:p-6 max-[761px]:rounded-[16px] max-[761px]:shadow-[0_10px_30px_#38235a22] dark:max-[761px]:bg-(--surface)" : "max-[761px]:hidden"}`}
+        className={`max-[761px]:absolute max-[761px]:-translate-x-1/2 flex items-center gap-9.5 text-[15px] font-medium max-[921px]:gap-4.5 max-[761px]:left-1/2 ${menu ? "expanded animate-[arrive_0.22s_var(--settle)] max-[761px]:grid max-[761px]:top-[95%] max-[761px]:bg-white max-[761px]:w-full max-[761px]:p-6 max-[761px]:rounded-[16px] max-[761px]:shadow-[0_10px_30px_#38235a22] dark:max-[761px]:bg-(--surface)" : "max-[761px]:hidden"}`}
         aria-label="Main"
       >
         {links.map(([id, text]) => (
@@ -49,6 +50,7 @@ export function LandingHeader({ open }: { open: () => void }) {
         ))}
       </nav>
       <div className="nav-actions flex items-center gap-2 max-[381px]:gap-0">
+        <GitHubStar />
         <ThemeToggle />
         <Button
           variant="plain"
@@ -58,7 +60,7 @@ export function LandingHeader({ open }: { open: () => void }) {
         >
           Get started{" "}
           <ArrowRight
-            className="max-[381px]:hidden transition-transform group-hover:-translate-y-0.75"
+            className="max-[491px]:hidden transition-transform group-hover:-translate-y-0.75"
             aria-hidden="true"
             size={18}
           />
