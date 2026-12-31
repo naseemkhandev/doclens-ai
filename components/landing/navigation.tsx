@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import {
   ArrowRight,
@@ -15,7 +16,7 @@ const links = [
 function Brand() {
   return (
     <a
-      className="brand [&_img]:transition-transform hover:[&_img]:-rotate-9 max-[761px]:[&_img]:w-8 flex items-center text-[24px] gap-2 max-[761px]:text-[20px] max-[761px]:gap-[5px]"
+      className="brand [&_img]:transition-transform hover:[&_img]:-rotate-9 max-[761px]:[&_img]:w-8 flex items-center text-[24px] gap-2 max-[761px]:text-[20px] max-[361px]:[&_strong]:hidden max-[761px]:gap-[5px]"
       href="#top"
     >
       <Wordmark size={37} />
@@ -32,7 +33,7 @@ export function LandingHeader({ open }: { open: () => void }) {
     >
       <Brand />
       <nav
-        className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-9.5 text-[15px] font-medium max-[921px]:gap-4.5 ${menu ? "expanded animate-[arrive_0.22s_var(--settle)] max-[761px]:grid max-[761px]:top-[95%] max-[761px]:bg-white max-[761px]:w-full max-[761px]:p-6 max-[761px]:rounded-[16px] max-[761px]:shadow-[0_10px_30px_#38235a22] dark:max-[761px]:bg-(--surface)" : "max-[761px]:hidden"}`}
+        className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-9.5 text-[15px] font-medium max-[921px]:gap-4.5 max-[881px]:left-[45%] max-[761px]:left-1/2 ${menu ? "expanded animate-[arrive_0.22s_var(--settle)] max-[761px]:grid max-[761px]:top-[95%] max-[761px]:bg-white max-[761px]:w-full max-[761px]:p-6 max-[761px]:rounded-[16px] max-[761px]:shadow-[0_10px_30px_#38235a22] dark:max-[761px]:bg-(--surface)" : "max-[761px]:hidden"}`}
         aria-label="Main"
       >
         {links.map(([id, text]) => (
@@ -46,7 +47,8 @@ export function LandingHeader({ open }: { open: () => void }) {
           </a>
         ))}
       </nav>
-      <div className="nav-actions flex items-center">
+      <div className="nav-actions flex items-center gap-2 max-[381px]:gap-0">
+        <ThemeToggle />
         <button
           className="group flex items-center rounded-full gap-[9px] justify-center font-[550] whitespace-nowrap bg-[#19181c] text-white py-3 px-[21px] text-[14px] dark:bg-[#efeafc] dark:text-[#21172e] hover:bg-[#413548] max-[761px]:text-[13px] max-[761px]:py-2.5 max-[761px]:px-3.5"
           onClick={open}
@@ -59,7 +61,7 @@ export function LandingHeader({ open }: { open: () => void }) {
           />
         </button>
         <button
-          className="hamburger hidden max-[761px]:block max-[761px]:ml-[13px]"
+          className="hamburger hidden max-[761px]:block max-[761px]:ml-1"
           aria-label="Toggle navigation"
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}

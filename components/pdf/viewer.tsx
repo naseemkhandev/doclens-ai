@@ -54,7 +54,7 @@ export function PdfViewer({
 
   return (
     <section
-      className="viewer min-h-0 flex flex-col min-w-0 flex-1 bg-[#f4f3f0]"
+      className="viewer h-full overflow-hidden min-h-0 flex flex-col min-w-0 flex-1 bg-[#f4f3f0]"
       aria-label="PDF reader"
     >
       <PdfToolbar
@@ -73,7 +73,7 @@ export function PdfViewer({
         />
       </div>
       <div
-        className="sheet overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
+        className="sheet min-h-0 overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
         ref={paper}
       >
         <Document

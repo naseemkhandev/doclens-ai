@@ -39,11 +39,11 @@ export function Conversation({
 
   return (
     <section
-      className="conversation min-h-0 flex flex-col min-w-0 w-[clamp(355px,31vw,540px)] [border-left:1px_solid_var(--line)] [background:linear-gradient(#fff_12%,#fbf9ff_46%,white_84%)] max-[761px]:w-full max-[761px]:flex-1 max-[761px]:[border:none] max-[761px]:animate-[fade-in_0.22s]"
+      className="conversation h-full overflow-hidden min-h-0 flex flex-col min-w-0 w-[clamp(355px,31vw,540px)] [border-left:1px_solid_var(--line)] [background:linear-gradient(#fff_12%,#fbf9ff_46%,white_84%)] max-[761px]:w-full max-[761px]:flex-1 max-[761px]:[border:none] max-[761px]:animate-[fade-in_0.22s]"
       aria-label="Document chat"
     >
       <div className="chat-top flex items-center gap-2.5 py-0 px-[25px] h-16 text-[16px] font-semibold tracking-[-0.035em] [border-bottom:1px_solid_var(--line)] flex-none max-[761px]:hidden">
-        <Messages2 size={22} color="#7050c8" variant="Bulk" />
+        <Messages2 size={22} color="var(--violet)" variant="Bulk" />
         Document chat
         {history.length > 0 && (
           <button
@@ -56,7 +56,7 @@ export function Conversation({
         )}
       </div>
       <div
-        className="chat-log flex-1 overflow-auto p-6.5 flex flex-col wrap-anywhere max-[761px]:py-3.5 max-[761px]:px-5"
+        className="chat-log min-h-0 flex-1 overflow-auto p-6.5 flex flex-col wrap-anywhere max-[761px]:py-3.5 max-[761px]:px-5"
         ref={log}
         onScroll={(e) => {
           const node = e.currentTarget;

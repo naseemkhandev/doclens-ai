@@ -3,7 +3,7 @@
   @apply ml-auto w-9;
 }
 .welcome h1 {
-  @apply [font:550_clamp(25px,2vw,34px)/1.2_var(--font-geist-sans)] tracking-[-0.05em] m-[24px_0_9px];
+  @apply text-inherit [font:550_clamp(25px,2vw,34px)/1.2_var(--font-geist-sans)] tracking-[-0.05em] m-[24px_0_9px];
 }
 .welcome p {
   @apply text-[#6b6872] max-w-[267px] m-auto text-[15px];
@@ -18,7 +18,7 @@
   @apply [border:1px_solid_#dfdce4] shadow-[0_4px_16px_#26103a0a] rounded-[24px] my-0 mx-5 p-[16px_14px_12px_18px];
 }
 .conversation textarea {
-  @apply w-full text-[15px] resize-none outline-none h-12;
+  @apply w-full text-inherit placeholder:text-[#76727c] text-[15px] resize-none outline-none h-12;
 }
 .conversation form > div {
   @apply text-[12px] gap-1.5 text-[#696470];

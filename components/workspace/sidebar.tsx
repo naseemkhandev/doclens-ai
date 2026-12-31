@@ -25,7 +25,7 @@ export function Sidebar({
         onClick={close}
       />
       <aside
-        className="ws-side w-[var(--rail)] [border-right:1px_solid_var(--line)] py-5.5 px-[15px] flex flex-col flex-none [transition:margin-left_0.29s_var(--settle),opacity_0.22s,translate_0.29s_var(--settle),visibility_0.29s] max-[1051px]:absolute max-[1051px]:inset-[0_auto_0_0] max-[1051px]:bg-white max-[1051px]:w-[265px] max-[1051px]:z-6"
+        className="ws-side h-full min-h-0 overflow-y-auto w-[var(--rail)] [border-right:1px_solid_var(--line)] py-5.5 px-[15px] flex flex-col flex-none [transition:margin-left_0.29s_var(--settle),opacity_0.22s,translate_0.29s_var(--settle),visibility_0.29s] max-[1051px]:absolute max-[1051px]:inset-[0_auto_0_0] max-[1051px]:bg-white max-[1051px]:w-[265px] max-[1051px]:z-6"
         inert={!side}
       >
         <button className="new" onClick={open}>

@@ -46,18 +46,19 @@
 }
 .dark
   .ws
-  button:not(.new, .primary, .connect, .shade, .notice):hover:not(:disabled),
+  button:not(.new, .primary, .connect, .shade, .notice, form button):hover:not(:disabled),
 .dark .ws .settings-link:hover {
   @apply bg-[var(--shade)] text-white;
 }
 .dark .ws .recents button[aria-current="true"],
 .dark .ws .turn button,
 .dark .ws .turn > p,
-.dark .ws .summarize,
+.dark .ws .chat-actions .summarize,
 .dark .ws .tab-fill,
 .dark .ws .ai-flow label:has(:checked) {
   @apply bg-[var(--shade)] text-[var(--lavender)] border-[#685693];
 }
+.dark .ws .welcome h1,
 .dark .ws .prose-answer :is(h1, h2, h3, h4, h5, h6) {
   @apply text-[var(--ink)];
 }
@@ -74,7 +75,7 @@
   @apply bg-[var(--stroke)];
 }
 .dark .ws .magic {
-  @apply shadow-[0_0_0_8px_#392c56];
+  @apply [background:linear-gradient(140deg,#46336c,#372c50)] text-(--lavender) shadow-[0_0_0_8px_#392c56];
 }
 .dark .ws .ai-error {
   @apply text-[#852e23];
@@ -87,4 +88,7 @@
 }
 .dark .ws .notice {
   @apply text-[#822a26];
+}
+.dark .ws textarea::placeholder {
+  @apply text-(--subtle);
 }

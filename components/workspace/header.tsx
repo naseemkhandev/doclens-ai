@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { DocumentText, SidebarLeft, TickCircle, Wallet } from "iconsax-reactjs";
 import Link from "next/link";
@@ -27,23 +28,26 @@ export function WorkspaceHeader({
       >
         <Wordmark size={33} />
       </Link>
-      <div className="ws-title flex items-center gap-2.5 [border-left:1px_solid_#dedce1] pl-[25px] ml-3.5 min-w-0 h-6.5 max-[761px]:ml-1 max-[761px]:pl-2.5 max-[761px]:text-[13px]">
+      <div className="ws-title max-[361px]:hidden flex items-center gap-2.5 [border-left:1px_solid_#dedce1] pl-[25px] ml-3.5 min-w-0 h-6.5 max-[761px]:ml-1 max-[761px]:pl-2.5 max-[761px]:text-[13px]">
         <DocumentText size={20} />
         <strong>{title}</strong>
       </div>
-      <button className="connect" onClick={showWallet}>
-        {linked ? (
-          <>
-            <TickCircle variant="Bulk" size={20} color="#b7f4bd" />
-            AI connected
-          </>
-        ) : (
-          <>
-            <Wallet size={19} />
-            Connect AI
-          </>
-        )}
-      </button>
+      <div className="ml-auto flex shrink-0 items-center gap-2 max-[761px]:gap-1">
+        <ThemeToggle />
+        <button className="connect" onClick={showWallet}>
+          {linked ? (
+            <>
+              <TickCircle variant="Bulk" size={20} color="#b7f4bd" />
+              AI connected
+            </>
+          ) : (
+            <>
+              <Wallet size={19} />
+              Connect AI
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 }
