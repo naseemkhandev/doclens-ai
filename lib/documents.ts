@@ -24,11 +24,22 @@ const sample: Entry = {
 };
 export const useDocuments = create<{
   entries: Entry[];
+  revision: number;
+  clear: (all: boolean) => void;
   active: number;
   select: (source: File | "sample" | number) => void;
   update: (entry: Entry, patch: Partial<Entry>) => void;
 }>((set) => ({
   entries: [sample],
+  revision: 0,
+  clear: (all) =>
+    set((state) => ({
+      revision: state.revision + 1,
+      active: all ? 0 : state.active,
+      entries: all
+        ? [sample]
+        : state.entries.map((entry) => ({ ...entry, history: [] })),
+    })),
   active: 0,
   select: (source) =>
     set((state) =>

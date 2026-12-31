@@ -8,6 +8,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 - [x] Responsive workspace with a bundled sample and reduced-motion support
 - [x] AI Wallet connection, disconnect and provider preference
 - [x] Streaming Markdown responses, summaries, source excerpts and page links
+- [x] Settings with theme, zoom, keyboard and data controls
 - [x] In-memory document history, cancellation and local search controls
 
 ## Next up
@@ -22,7 +23,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 
 - Opt-in local history with clear retention controls and deletion
 - Document statistics, thumbnails and in-page highlighting
-- Theme preferences and a keyboard shortcut reference
+- A keyboard shortcut reference
 - Multi-document comparison with distinct citations for each source
 
 Keep local reading and search usable without a wallet. Discuss any new persistence, network requests or changes to provider context before implementing them.

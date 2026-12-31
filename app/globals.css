@@ -209,7 +209,31 @@
   white-space: nowrap;
 }
 .wordmark span {
-  color: #6935db;
+  color: #1549ef;
   font-weight: 600;
   letter-spacing: -0.055em;
+}
+.dark {
+  --night: #14131b;
+  --surface: #201e29;
+  --raised: #2c2937;
+  --lavender: #c5abff;
+  --subtle: #bcb7ce;
+  --ink: #faf8ff;
+  --stroke: #393543;
+  --shade: #372c50;
+}
+.dark body {
+  background: var(--night);
+  color: var(--ink);
+}
+.dark .wordmark {
+  color: var(--ink);
+}
+.dark .wordmark span { color: #92b4ff; }
+.dark details[open] summary {
+  color: var(--lavender);
+}
+.dark :focus-visible {
+  outline-color: var(--lavender);
 }

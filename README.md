@@ -55,6 +55,14 @@ DocLens uses [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). T
 
 Without a site key, the SDK may warn about missing configuration. Automated tests simulate wallet responses. Live access depends on your domain, wallet and provider. Provider limits and charges may apply.
 
+## Personalize the workspace
+
+Open **Settings** in the workspace sidebar or visit [local settings](http://localhost:3000/settings).
+
+- **Appearance** saves Light, Dark or System mode, the default PDF zoom and Enter-to-send on this device. When Enter-to-send is off, press Ctrl + Enter or Command + Enter to submit.
+- **AI connection** lets you connect or manage the wallet.
+- **Data & privacy** can clear chats while keeping documents open, or reset the session and return to the sample. Both actions ask for confirmation and preserve preferences.
+
 ## Where your data goes
 
 | Action | Data flow |
@@ -64,7 +72,7 @@ Without a site key, the SDK may warn about missing configuration. Automated test
 | Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |
 | Ask AI | Your provider receives the question, selected excerpts and up to two recent AI turns for that document and wallet session. |
 | Summarize | The provider receives sampled text from across the PDF and the summary request. A short document may fit in full. |
-| Clear session | **Settings → Clear session and open sample** resets local documents and history. Reloading also clears them. Provider records are separate. |
+| Clear session | **Settings → Data & privacy → Reset session** resets local documents and history. Reloading also clears them. Provider records are separate. |
 
 Only use documents you have permission to share. Review your provider’s data practices before using AI mode. Keep private PDFs outside the project, especially the publicly served `public/` directory.
 

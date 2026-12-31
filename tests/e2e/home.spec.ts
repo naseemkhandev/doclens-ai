@@ -69,10 +69,10 @@ test("reduced motion keeps navigation, FAQ and workspace controls usable", async
   await toggle.click();
   await expect(page.locator(".ws-side")).toBeHidden();
   await toggle.click();
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to workspace" }).click();
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
 
 test("composer shows one focus treatment and external links use SVG icons", async ({

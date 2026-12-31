@@ -925,3 +925,115 @@
     margin: 6px 0;
   }
 }
+
+.ws .settings-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  font-weight: 500;
+}
+.ws .settings-link:hover {
+  background: var(--tint, #f3effb);
+}
+.dark .ws {
+  --line: var(--stroke);
+  --violet: var(--lavender);
+  color: var(--ink);
+}
+.dark :is(.ws-head, .ws-side, .tools, .conversation, .ws dialog, .opening) {
+  background: var(--surface);
+  color: var(--ink);
+}
+.dark .viewer {
+  background: #121117;
+}
+.dark
+  .ws
+  :is(
+    .privacy,
+    .prompts button,
+    .conversation form,
+    .linked-account,
+    .ai-flow label:hover,
+    .loading-page,
+    .prose-answer pre,
+    .prose-answer table
+  ) {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--stroke);
+}
+.dark
+  .ws
+  :is(
+    .ws-head > button:first-child,
+    .ws-title svg,
+    .ws-side h2,
+    .privacy p,
+    .welcome p,
+    .conversation small,
+    .conversation form > div,
+    .ws dialog p,
+    .ai-note,
+    .linked-account small,
+    .evidence blockquote,
+    .evidence summary,
+    .answer-by button
+  ) {
+  color: var(--subtle);
+}
+.dark .ws .connect {
+  background: #46336c;
+  color: white;
+}
+.dark
+  .ws
+  button:not(.new, .primary, .connect, .shade, .notice):hover:not(:disabled),
+.dark .ws .settings-link:hover {
+  background: var(--shade);
+  color: white;
+}
+.dark .ws .recents button[aria-current="true"],
+.dark .ws .turn button,
+.dark .ws .turn > p,
+.dark .ws .summarize,
+.dark .ws .tab-fill,
+.dark .ws .ai-flow label:has(:checked) {
+  background: var(--shade);
+  color: var(--lavender);
+  border-color: #685693;
+}
+.dark .ws .prose-answer :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--ink);
+}
+.dark .ws .conversation form:has(textarea:focus) {
+  box-shadow: 0 0 0 3px #b49aff30;
+  border-color: var(--lavender);
+}
+.dark .ws .wallet-modal > button:first-child {
+  color: #282039;
+}
+.dark .ws .ai-scene div {
+  color: #673abc;
+  border-color: var(--surface);
+}
+.dark .ws .read-progress {
+  background: var(--stroke);
+}
+.dark .ws .magic {
+  box-shadow: 0 0 0 8px #392c56;
+}
+.dark .ws .ai-error {
+  color: #852e23;
+}
+.dark .ws .ws-title {
+  border-color: var(--stroke);
+}
+.dark .ws .tools button:disabled {
+  color: #777283;
+}
+.dark .ws .notice {
+  color: #822a26;
+}

@@ -1,3 +1,4 @@
+import { usePreferences } from "@/lib/preferences";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ConnectionPanel, useConnection } from "./ai-connection";
@@ -40,8 +41,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 
 export default function Reader() {
   const [local, setLocal] = useState(false);
-  const { entries, active, select } = useDocuments();
-  const [reset, setReset] = useState(0);
+  const { entries, active, select, revision } = useDocuments();
+
   const [side, setSide] = useState(() => window.innerWidth > 1050);
   useEffect(() => {
     const media = window.matchMedia("(max-width:1050px)");
@@ -49,7 +50,7 @@ export default function Reader() {
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);
   }, []);
-  const [panel, setPanel] = useState<"settings" | "wallet">("settings");
+
   const [walletOpen, setWalletOpen] = useState(false);
   const connection = useConnection(walletOpen);
   const linked = connection.state.status === "connected";
@@ -70,9 +71,8 @@ export default function Reader() {
     );
     if (window.innerWidth <= 1050) setSide(false);
   }
-  function show(topic: "wallet" | "settings") {
-    setPanel(topic);
-    setWalletOpen(topic === "wallet");
+  function showWallet() {
+    setWalletOpen(true);
     modal.current?.showModal();
   }
   const entry = entries[active];
@@ -93,7 +93,7 @@ export default function Reader() {
           <DocumentText size={20} />
           <strong>{missing ? "Open a PDF" : entry.name}</strong>
         </div>
-        <button className="connect" onClick={() => show("wallet")}>
+        <button className="connect" onClick={showWallet}>
           {linked ? (
             <>
               <TickCircle variant="Bulk" size={20} color="#b7f4bd" />
@@ -165,10 +165,10 @@ export default function Reader() {
               <p>PDFs open locally.</p>
             </div>
           </div>
-          <button onClick={() => show("settings")}>
+          <Link className="settings-link" href="/settings">
             <Setting2 size={20} />
             Settings
-          </button>
+          </Link>
         </aside>
         {missing ? (
           <div className="missing">
@@ -180,7 +180,7 @@ export default function Reader() {
           </div>
         ) : (
           <Desk
-            key={active + "-" + reset}
+            key={active + "-" + revision}
             local={local}
             setLocal={setLocal}
             account={
@@ -188,7 +188,7 @@ export default function Reader() {
                 ? connection.state
                 : undefined
             }
-            connect={() => show("wallet")}
+            connect={showWallet}
             entry={entry}
             open={() => input.current?.click()}
           />
@@ -202,40 +202,18 @@ export default function Reader() {
       )}
       <dialog
         ref={modal}
-        className={panel === "wallet" ? "wallet-modal" : undefined}
+        className="wallet-modal"
         onClose={() => setWalletOpen(false)}
-        aria-label={panel === "wallet" ? "Connect AI" : "Settings"}
+        aria-label="Connect AI"
       >
         <button aria-label="Close" onClick={() => modal.current?.close()}>
           <CloseCircle />
         </button>
-        {panel === "wallet" ? (
-          walletOpen && (
-            <ConnectionPanel
-              connection={connection}
-              close={() => modal.current?.close()}
-            />
-          )
-        ) : (
-          <>
-            <ShieldTick size={38} color="#7045c9" />
-            <h2>Session settings</h2>
-            <p>
-              Files and messages stay in memory until you close or reload this
-              tab.
-            </p>
-            <button
-              className="new"
-              onClick={() => {
-                setReset((n) => n + 1);
-                useDocuments.setState(useDocuments.getInitialState());
-                choose(0);
-                modal.current?.close();
-              }}
-            >
-              Clear session and open sample
-            </button>
-          </>
+        {walletOpen && (
+          <ConnectionPanel
+            connection={connection}
+            close={() => modal.current?.close()}
+          />
         )}
       </dialog>
     </div>
@@ -261,7 +239,10 @@ function Desk({
   const update = useDocuments((s) => s.update);
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
   const reduced = useReducedMotion();
-  const [zoom, setZoom] = useState(100);
+  const { zoom: defaultZoom, enterToSend } = usePreferences();
+  const [customZoom, setZoom] = useState<{ base: number; value: number }>();
+  const zoom =
+    customZoom?.base === defaultZoom ? customZoom.value : defaultZoom;
   const [width, setWidth] = useState(0);
   const [chat, setChat] = useState(false);
   const [query, setQuery] = useState("");
@@ -441,7 +422,7 @@ function Desk({
           <button
             aria-label="Zoom out"
             disabled={zoom <= 50}
-            onClick={() => setZoom(zoom - 25)}
+            onClick={() => setZoom({ base: defaultZoom, value: zoom - 25 })}
           >
             <Minus />
           </button>
@@ -451,11 +432,14 @@ function Desk({
           <button
             aria-label="Zoom in"
             disabled={zoom >= 225}
-            onClick={() => setZoom(zoom + 25)}
+            onClick={() => setZoom({ base: defaultZoom, value: zoom + 25 })}
           >
             <Add />
           </button>
-          <button aria-label="Fit width" onClick={() => setZoom(100)}>
+          <button
+            aria-label="Fit width"
+            onClick={() => setZoom({ base: defaultZoom, value: 100 })}
+          >
             <Maximize4 />
           </button>
         </div>
@@ -632,6 +616,7 @@ function Desk({
             onKeyDown={(e) => {
               if (
                 e.key === "Enter" &&
+                (enterToSend || e.metaKey || e.ctrlKey) &&
                 !e.shiftKey &&
                 !e.nativeEvent.isComposing
               ) {
