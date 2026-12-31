@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
-import { DocumentText, Trash } from "iconsax-reactjs";
+import { Cloud, DocumentText, Trash } from "iconsax-reactjs";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { LoadingStatus, useAccount } from "@/components/account";
 import {
@@ -13,7 +20,36 @@ import { PDF_LIMIT_BYTES, PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 
 type Props = { file?: File; choose: (file: File) => void };
 
-export function SavedFiles({ file, choose }: Props) {
+export function CloudLibrary({ file, choose }: Props) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={<Button variant="plain" size="auto" className="mt-2" />}
+      >
+        <Cloud size={20} /> Cloud library
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogTitle className="pr-10">Cloud library</DialogTitle>
+        <DialogDescription>
+          Only copies you save are uploaded. Signing out leaves open PDFs and
+          chats in this tab.
+        </DialogDescription>
+        {open && (
+          <SavedFiles
+            file={file}
+            choose={(pdf) => {
+              setOpen(false);
+              choose(pdf);
+            }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SavedFiles({ file, choose }: Props) {
   const account = useAccount();
   const [files, setFiles] = useState<SavedFile[]>([]);
   const [busy, setBusy] = useState("Loading saved PDFs…");
@@ -71,7 +107,6 @@ export function SavedFiles({ file, choose }: Props) {
         </Button>
       </div>
       {account.error && <p role="alert">{account.error}</p>}
-      <h2 className="text-xl font-semibold tracking-tight">Cloud library</h2>
       {failed ? (
         <>
           <p role="alert">Couldn’t load your saved PDFs.</p>

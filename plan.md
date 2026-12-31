@@ -15,7 +15,7 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] Inspect searchable pages, word count and estimated reading time locally
 - [x] Highlight cited passages in the PDF reader
 - [x] Keep guest reading and search available while checking account status
-- [x] Use a dedicated sign-in page with guest access and redirect signed-in users to a dashboard for managing PDFs
+- [x] Open the full reader and chat directly on the dashboard for guests and signed-in users, with cloud controls in the sidebar
 - [x] Restore Google sign-in across reloads and revoke sessions on sign-out
 - [x] Show file size, the 20 MiB limit and progress during encryption, upload, download and deletion
 - [x] Encrypt PDFs in the browser, upload to UploadThing and store keys and file details in Neon Postgres

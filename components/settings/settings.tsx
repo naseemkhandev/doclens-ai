@@ -40,7 +40,7 @@ export default function Settings() {
           <AccountButton compact />
           <Link
             className="return flex items-center gap-2.5 font-[550] text-[14px] py-[11px] px-4.5 [border:1px_solid_var(--edge)] rounded-[40px] hover:bg-[var(--tint)] max-[581px]:text-[12px] max-[581px]:p-2.5 max-[581px]:gap-[5px]"
-            href={active ? "/workspace#upload" : "/workspace"}
+            href={active ? "/dashboard#upload" : "/dashboard"}
           >
             <ArrowLeft size={18} />
             <span className="max-[421px]:sr-only">Back to workspace</span>

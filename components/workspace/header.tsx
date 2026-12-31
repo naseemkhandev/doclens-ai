@@ -1,4 +1,4 @@
-import { AccountButton } from "@/components/account";
+import { AccountButton, useAccount } from "@/components/account";
 import { GitHubStar } from "@/components/github-star";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -19,6 +19,7 @@ export function WorkspaceHeader({
   linked: boolean;
   showWallet: () => void;
 }) {
+  const { email } = useAccount();
   return (
     <div className="ws-head flex items-center gap-3.5 animate-[arrive_0.32s_var(--settle)] h-18 flex-none p-[0_26px_0_18px] [border-bottom:1px_solid_var(--line)] max-[761px]:h-15.5 max-[761px]:py-0 max-[761px]:px-3 max-[761px]:gap-1.5">
       <Button
@@ -44,7 +45,7 @@ export function WorkspaceHeader({
       <div className="ml-auto flex shrink-0 items-center gap-2 max-[761px]:gap-1">
         <ThemeToggle />
         <GitHubStar />
-        <AccountButton compact />
+        {!email && <AccountButton compact />}
         <Button
           variant="contrast"
           className="connect h-10.5 font-medium"

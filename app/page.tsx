@@ -14,7 +14,7 @@ export default function Landing() {
   function show(source: File | "sample") {
     useDocuments.getState().select(source);
     startTransition(() =>
-      router.push(source === "sample" ? "/workspace" : "/workspace#upload"),
+      router.push(source === "sample" ? "/dashboard" : "/dashboard#upload"),
     );
   }
   const picker = usePdfPicker(show);

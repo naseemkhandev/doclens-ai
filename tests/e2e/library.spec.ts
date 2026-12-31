@@ -70,23 +70,29 @@ test("save a PDF, reload and reopen a cloud copy on mobile", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await button("Sign in with Google").click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await button("Cloud library").click();
   await button("Save a copy of mixed.pdf").click();
   await expect(page.getByText("Encrypted copy saved.")).toBeVisible();
   await page.setViewportSize({ width: 375, height: 740 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/sign-in");
   await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+  await button("Toggle sidebar").click();
+  await button("Cloud library").click();
   await expect(page.getByText("reader@example.org")).toBeVisible();
   await button("mixed.pdf").click();
   await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
   await button("Toggle sidebar").click();
-  await page.getByRole("link", { name: "Cloud library" }).click();
+  await button("Cloud library").click();
   page.once("dialog", (dialog) => dialog.accept());
   await button("Delete mixed.pdf").click();
   await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
   await button("Sign out").click();
-  await expect(page).toHaveURL(/\/sign-in$/);
-  await page.getByRole("link", { name: "Continue as guest" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/dashboard#upload$/);
   await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
   expect(signedIn).toBe(false);
 });
@@ -132,7 +138,7 @@ test("guest access stays available during account loading", async ({
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
 
-test("header routes guests to sign-in and guards direct dashboard visits", async ({
+test("guests can use the dashboard after cancelling sign-in", async ({
   page,
 }) => {
   test.skip(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID !== "doclens-test");
@@ -158,8 +164,10 @@ test("header routes guests to sign-in and guards direct dashboard visits", async
     page.getByRole("alert").filter({ hasText: "Sign-in didn’t finish" }),
   ).toBeVisible();
   await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Sign in to DocLens" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "Cloud library" }),
+  ).toHaveAttribute("href", "/sign-in");
+  await expect(page.getByText("Open workspace")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/dashboard$/);
 });

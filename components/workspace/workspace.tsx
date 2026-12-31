@@ -46,7 +46,7 @@ export default function Workspace() {
     window.history.replaceState(
       null,
       "",
-      index === 0 ? "/workspace" : "/workspace#upload",
+      index === 0 ? "/dashboard" : "/dashboard#upload",
     );
     if (window.innerWidth <= 1050) setSide(false);
   }

@@ -9,7 +9,7 @@ test("home page loads with a visible heading", async ({ page }) => {
 test("sample references navigate between PDF pages", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try a sample document" }).click();
-  await expect(page).toHaveURL(/workspace/);
+  await expect(page).toHaveURL(/dashboard/);
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
   await page.getByRole("button", { name: /fragile roots/ }).click();
   await page

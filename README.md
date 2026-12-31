@@ -47,16 +47,16 @@ Open [localhost:3000](http://localhost:3000). You can read and search documents 
 
 ### Guests and signed-in users
 
-Open [the workspace](https://doclens.naseemkhan.dev/workspace) to read, search, browse pages and export a conversation as a guest. You can use a PDF up to **20 MiB (20,971,520 bytes)** with or without an account. Local tools remain available while DocLens checks your session. On the [sign-in page](app/sign-in/page.tsx), **Continue as guest** returns you to the reader with the current document, or the sample if no PDF is open.
+Open [the workspace](https://doclens.naseemkhan.dev/dashboard) to read, search, browse pages and export a conversation as a guest. You can use a PDF up to **20 MiB (20,971,520 bytes)** with or without an account. Local tools remain available while DocLens checks your session. On the [sign-in page](app/sign-in/page.tsx), **Continue as guest** returns you to the reader with the current document, or the sample if no PDF is open.
 
-Select **Sign in** in the home, workspace or settings header. On narrow workspace and settings screens, use the profile icon. Choose **Sign in with Google** on `/sign-in`. After sign-in, DocLens opens your [dashboard](app/dashboard/page.tsx) at `/dashboard`. While signed in, the header shows **Dashboard** and visiting `/sign-in` takes you there automatically. Guests who visit `/dashboard` go to `/sign-in`. The session lasts up to seven days in this browser and survives a reload. Google sign-in and AI Wallet access are independent.
+The [dashboard](app/dashboard/page.tsx) at `/dashboard` opens the PDF reader and chat directly for everyone. Older `/workspace` links open the same view. Use **New document** to open your own PDF locally.
 
-1. Open your own PDF. Opening a document keeps it local, even when signed in.
-2. Choose **Dashboard** in the header or **Cloud library** in the workspace sidebar, then **Save a copy**. The dashboard shows file size, encryption, upload progress and confirmation. Wait for **Encrypted copy saved**.
-3. On the dashboard, select a saved filename to reopen it or choose **Resume reading** to return to your current PDF. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
-4. To permanently delete a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
+1. Select **Sign in** in the home, reader or settings header. On narrow reader and settings screens, use the profile icon. Choose **Sign in with Google** on `/sign-in`. DocLens returns to the reader with your current PDF or the sample. Visiting `/sign-in` while signed in also opens the dashboard.
+2. Open **Cloud library** in the sidebar. On mobile, select **Toggle sidebar** first. Select **Save a copy** and wait for **Encrypted copy saved**. Signing in alone leaves your PDF local.
+3. Select a saved filename to reopen it in the reader. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
+4. To permanently remove a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
 
-**Dashboard → Sign out** revokes the browser session. PDFs and chats already open in the tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
+Google sign-in and AI Wallet access are independent. The Google session lasts up to seven days in this browser. **Cloud library → Sign out** revokes it and keeps the dashboard open in guest mode. PDFs and chats already open in this tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
 
 ### Configure the library
 
@@ -198,7 +198,7 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=doclens-test pnpm exec playwright test library.spec
 pnpm build
 ```
 
-For a live check, use a disposable PDF on [localhost](http://localhost:3000/workspace) or your deployed workspace. Save it, reload and reopen it without signing in again. Delete the test copy, sign out and verify that local search still works and the cloud library requires sign-in.
+For a live check, use a disposable PDF on [localhost](http://localhost:3000/dashboard) or your deployed workspace. Save it, reload and reopen it without signing in again. Delete the test copy, sign out and verify that local search still works and the cloud library requires sign-in.
 
 ## Deploy on Vercel
 

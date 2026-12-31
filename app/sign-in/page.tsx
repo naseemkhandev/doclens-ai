@@ -74,7 +74,7 @@ export default function SignIn() {
           {!email && (
             <div className="grid gap-2 border-t border-border pt-5">
               <Link
-                href={active ? "/workspace#upload" : "/workspace"}
+                href={active ? "/dashboard#upload" : "/dashboard"}
                 className={buttonVariants({
                   variant: "secondary",
                   className:
