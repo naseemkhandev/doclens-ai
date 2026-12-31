@@ -1,3 +1,4 @@
+import { AccountProvider } from "@/components/account";
 import { Theme } from "@/components/theme";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Theme>{children}</Theme>
+        <Theme>
+          <AccountProvider>{children}</AccountProvider>
+        </Theme>
       </body>
     </html>
   );

@@ -1,9 +1,10 @@
+import { PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 import { Add } from "iconsax-reactjs";
 
 const faqs = [
   [
     "What kinds of files can I use?",
-    "Choose one PDF up to 20 MB. For best results, use a document with selectable text. Image-only scans need text recognition first.",
+    `Choose one PDF up to ${PDF_LIMIT_LABEL}. For best results, use a document with selectable text. Image-only scans need text recognition first.`,
   ],
   [
     "Where does my document go?",
@@ -11,7 +12,7 @@ const faqs = [
   ],
   [
     "Do I need an AI account?",
-    "You can preview a PDF and try the sample without signing in. Connect through TensorPass AI Wallet for AI answers and summaries.",
+    "Guests can open and search PDFs. Google sign-in is required for saving cloud copies. Connect through TensorPass AI Wallet for AI answers and summaries.",
   ],
   [
     "Can I check an answer against the PDF?",

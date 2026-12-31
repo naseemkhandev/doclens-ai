@@ -1,7 +1,8 @@
+import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { POST } from "../../app/api/library/route";
 
-const sql = vi.hoisted(() => vi.fn());
+const sql = vi.hoisted(() => Object.assign(vi.fn(), { transaction: vi.fn() }));
 vi.mock("@neondatabase/serverless", () => ({ neon: () => sql }));
 const remove = vi.hoisted(() => vi.fn());
 vi.mock("uploadthing/server", () => ({
@@ -12,11 +13,12 @@ vi.mock("uploadthing/server", () => ({
 const id = "24a652d0-8917-43a3-afe6-953912345678";
 const provider = vi.fn();
 const origin = "https://doclens.example";
+let cookie = "";
 function request(body: object, source = origin) {
   return POST(
-    new Request(origin + "/api/library", {
+    new NextRequest(origin + "/api/library", {
       method: "POST",
-      headers: { origin: source, "content-type": "application/json" },
+      headers: { cookie, origin: source, "content-type": "application/json" },
       body: JSON.stringify(body),
     }),
   );
@@ -27,7 +29,12 @@ beforeEach(() => {
   vi.stubEnv("UPLOADTHING_TOKEN", "test");
   vi.stubEnv("DATABASE_URL", "postgres://test");
   vi.stubGlobal("fetch", provider);
-  sql.mockResolvedValue([]);
+  cookie = "";
+  sql.mockImplementation((parts: TemplateStringsArray) =>
+    parts[0].includes("SELECT owner_id")
+      ? [{ owner_id: "owner", email: "test@example.org" }]
+      : [],
+  );
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,43 +55,73 @@ async function connect() {
     );
   const response = await request({ action: "connect", code: "code" });
   expect(response.status).toBe(200);
-  expect(sql.mock.calls[0].slice(1)).toEqual(["owner"]);
-  return (await response.json()).session;
+  const header = response.headers.get("set-cookie")!;
+  expect(header).toContain("HttpOnly");
+  expect(header).toMatch(/SameSite=lax/i);
+  cookie = header.split(";")[0];
+  expect(await response.json()).toEqual({ email: "test@example.org" });
 }
-test("rejects other origins and forged owners before accessing files", async () => {
+test("guests can check their status but cannot access cloud records", async () => {
+  expect(await (await request({ action: "session" })).json()).toEqual({
+    email: null,
+  });
   expect((await request({}, "https://other.example")).status).toBe(403);
-  const session = await connect();
-  session.owner = "another";
-  expect((await request({ action: "open", session, id })).status).toBe(401);
-  expect(provider).toHaveBeenCalledTimes(2);
+  for (const action of ["open", "delete", "list", "prepare"]) {
+    expect(
+      (
+        await request({
+          action,
+          id,
+          name: "test.pdf",
+          bytes: 500,
+          session: { owner: "other" },
+        })
+      ).status,
+    ).toBe(401);
+  }
+  expect(sql).not.toHaveBeenCalled();
 });
-test("prepares an encryption key only for PDFs within the size limit", async () => {
-  const session = await connect();
-  expect(session).not.toHaveProperty("token");
-  const body = {
-    action: "prepare",
-    session,
-    name: "book.pdf",
-    bytes: 20971521,
-  };
+test("restores an account from a cookie and revokes it on logout", async () => {
+  await connect();
+  expect(await (await request({ action: "session" })).json()).toEqual({
+    email: "test@example.org",
+  });
+  const result = await request({ action: "logout" });
+  expect(result.headers.get("set-cookie")).toContain("Max-Age=0");
+  const lookup = sql.mock.calls[2][1];
+  expect(sql.mock.calls[3][1]).toBe(lookup);
+  expect(lookup).not.toBe(cookie.split("=")[1]);
+  sql.mockResolvedValue([]);
+  expect((await request({ action: "list" })).status).toBe(401);
+});
+test("enforces the PDF boundary before preparing encryption keys", async () => {
+  await connect();
+  const body = { action: "prepare", name: "book.pdf", bytes: 20971521 };
   expect((await request(body)).status).toBe(400);
-  sql.mockResolvedValue([{ id }]);
-  const response = await request({ ...body, bytes: 512 });
+  sql
+    .mockResolvedValueOnce([{ owner_id: "owner" }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ id }]);
+  const response = await request({ ...body, bytes: 20971520 });
   expect(response.status).toBe(200);
   expect(Buffer.from((await response.json()).key, "base64")).toHaveLength(32);
 });
-test("restricts access and deletion to owned files and retains records on provider failure", async () => {
-  const session = await connect();
-  const body = { action: "delete", session, id };
+test("checks ownership before deletion and retains the row on storage failure", async () => {
+  await connect();
+  const body = { action: "delete", id };
   expect((await request({ ...body, action: "open" })).status).toBe(404);
   expect((await request(body)).status).toBe(404);
   expect(remove).not.toHaveBeenCalled();
-  sql.mockResolvedValue([{ file_key: "owned" }]);
+  sql.mockImplementation((parts: TemplateStringsArray) =>
+    parts[0].includes("SELECT owner_id")
+      ? [{ owner_id: "owner" }]
+      : [{ file_key: "owned" }],
+  );
   remove.mockResolvedValueOnce({ success: false });
   expect((await request(body)).status).toBe(502);
-  expect(sql).toHaveBeenCalledTimes(4);
+  expect(sql.mock.calls.at(-1)?.[0][0]).toContain("SELECT file_key");
   remove.mockResolvedValueOnce({ success: true });
   expect((await request(body)).status).toBe(200);
   expect(remove).toHaveBeenCalledWith("owned");
-  expect(sql.mock.calls[5].slice(1)).toEqual(["owner", id]);
+  expect(sql.mock.calls.at(-1)?.slice(1)).toEqual(["owner", id]);
 });

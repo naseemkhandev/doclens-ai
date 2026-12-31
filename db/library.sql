@@ -9,3 +9,11 @@ CREATE TABLE IF NOT EXISTS doclens_uploads (
   saved_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS doclens_uploads_recent ON doclens_uploads (owner_id, saved_at DESC);
+
+CREATE TABLE IF NOT EXISTS doclens_sessions (
+  token_hash text PRIMARY KEY,
+  owner_id text NOT NULL,
+  email text NOT NULL,
+  expires_at timestamptz NOT NULL DEFAULT now() + interval '7 days'
+);
+CREATE INDEX IF NOT EXISTS doclens_sessions_expiry ON doclens_sessions (expires_at);

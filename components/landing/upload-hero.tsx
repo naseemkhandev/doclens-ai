@@ -1,3 +1,4 @@
+import { PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight2,
@@ -55,7 +56,7 @@ export function UploadHero({
             Drop your PDF here
           </strong>
           <small className="block text-[#686570] dark:text-(--subtle) text-[13px] mt-0.5 max-[761px]:text-[12px]">
-            PDF up to 20 MB
+            PDF up to {PDF_LIMIT_LABEL}
           </small>
         </div>
         <Button
@@ -71,6 +72,9 @@ export function UploadHero({
           />
         </Button>
       </div>
+      <p className="mb-3 hidden text-sm max-[381px]:block">
+        PDF up to {PDF_LIMIT_LABEL}
+      </p>
       {error && (
         <p
           className="bg-white text-[#972631] py-1.5 px-3.5 rounded-[20px] text-[15px] mb-3"

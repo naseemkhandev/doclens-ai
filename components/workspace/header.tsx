@@ -1,3 +1,4 @@
+import { AccountButton } from "@/components/account";
 import { GitHubStar } from "@/components/github-star";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -43,6 +44,7 @@ export function WorkspaceHeader({
       <div className="ml-auto flex shrink-0 items-center gap-2 max-[761px]:gap-1">
         <GitHubStar />
         <ThemeToggle />
+        <AccountButton workspace />
         <Button
           variant="contrast"
           className="connect h-10.5 font-medium"

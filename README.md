@@ -45,11 +45,22 @@ Open [localhost:3000](http://localhost:3000). You can read and search documents 
 
 ## Optional cloud library
 
-Open [the workspace](https://doclens.naseemkhan.dev/workspace) and choose your own PDF. Opening it keeps it local. To keep a copy across sessions, select **Cloud library → Sign in with Google → Save a copy**. Wait for **Encrypted copy saved** before closing the tab. The bundled sample is for local use.
+### Guests and signed-in users
 
-Sign in with the same Google account after reloading or on another device, then select a filename to reopen it. Chats and reading position stay in the tab. **Disconnect** ends local library access. To permanently remove a saved copy, select its trash button and confirm. Resetting your local session leaves saved copies intact.
+Open [the workspace](https://doclens.naseemkhan.dev/workspace) to read, search, browse pages and export a conversation as a guest. You can use a PDF up to **20 MiB (20,971,520 bytes)** with or without an account. Local tools remain available while DocLens checks your session. Choose **Continue as guest** to dismiss the sign-in prompt.
+
+Choose **Sign in → Sign in with Google** in the home, workspace or settings header to use cloud storage. On smaller screens, use the profile icon. The session lasts up to seven days in this browser and survives a reload. Google sign-in and AI Wallet access are independent.
+
+1. Open your own PDF. Opening a document keeps it local, even when signed in.
+2. Choose **Cloud library → Save a copy**. The dialog shows file size, encryption, upload progress and confirmation. Wait for **Encrypted copy saved**.
+3. After reloading, choose **Cloud library** and select a filename. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
+4. To permanently delete a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
+
+**Account → Sign out** revokes the browser session. PDFs and chats already open in the tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
 
 ### Configure the library
+
+For upgrades, rerun [db/library.sql](db/library.sql) before deployment to add the session table and expiry index. Existing uploads are preserved.
 
 Start with [.env.example](.env.example) if you need a new `.env.local`. Add these values to your local file and to the deployment environment that will serve the library.
 
@@ -111,7 +122,7 @@ Open **Settings** in the workspace sidebar or visit [local settings](http://loca
 | Action | Data flow |
 | --- | --- |
 | Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
-| Sign in to the library | Google verifies your account. The server exchanges the authorization code and returns a signed one-hour session, your email and your library list. |
+| Sign in to the library | Google verifies your account. DocLens stores a session token in an HTTP-only cookie. Neon stores its hash, your Google subject ID, email and expiry. The app fetches saved filenames when you open the library. |
 | Save a copy | Your browser encrypts the PDF and sends it to UploadThing. Neon stores the key, Google subject ID, filename, size, save time and storage reference. Database administrators with access to these records can decrypt saved files. |
 | Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |
 | Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |
@@ -155,6 +166,7 @@ flowchart LR
 | --- | --- |
 | Interface | [Next.js App Router](app), React, TypeScript, Tailwind CSS, Motion and Iconsax |
 | Reader and chat | [Workspace](components/workspace/workspace.tsx) and [Markdown rendering](components/chat/answer.tsx) |
+| Authentication | [Account controls](components/account.tsx) and [server sessions](lib/library-server.ts) |
 | Cloud library | [Sidebar dialog](components/workspace/library.tsx), [browser encryption](lib/library.ts), [library API](app/api/library/route.ts), [UploadThing route](app/api/uploadthing/route.ts) and [Neon schema](db/library.sql) |
 | AI account access | [AI Connect integration](hooks/use-connection.ts) |
 | Retrieval | [Page sampling, ranking and citation handling](lib/document-chat.ts) |
@@ -178,7 +190,7 @@ pnpm test:e2e
 
 ### Test the cloud library
 
-The default Playwright run skips the library scenario. On macOS or Linux, use the mock client ID for both the build and the test. The scenario simulates Google and storage requests while exercising browser encryption, saving, reopening on mobile and deletion. The last command restores the normal build.
+The default Playwright run checks the guest file limit and skips scenarios requiring mock Google sign-in. On macOS or Linux, use the mock client ID for both the build and the test. The scenario simulates Google and storage requests while exercising browser encryption, saving, reopening on mobile and deletion. The last command restores the normal build.
 
 ```sh
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=doclens-test pnpm build
@@ -186,7 +198,7 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=doclens-test pnpm exec playwright test library.spec
 pnpm build
 ```
 
-For a live check, use a disposable PDF on [localhost](http://localhost:3000/workspace) or your deployed workspace. Save it, reload, sign in again and verify the contents. Delete the test copy and confirm it stays absent after signing in again.
+For a live check, use a disposable PDF on [localhost](http://localhost:3000/workspace) or your deployed workspace. Save it, reload and reopen it without signing in again. Delete the test copy, sign out and verify that local search still works and the cloud library requires sign-in.
 
 ## Deploy on Vercel
 

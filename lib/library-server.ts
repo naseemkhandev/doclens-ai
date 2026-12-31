@@ -1,29 +1,55 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { z } from "zod";
+import { createHash, randomBytes } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+import type { NextRequest, NextResponse } from "next/server";
 
-export const sessionSchema = z.object({
-  owner: z.string().min(1),
-  expires: z.number().int(),
-  proof: z.string().regex(/^[a-f0-9]{64}$/),
-});
+const name = "doclens_session";
+const lifetime = 7 * 24 * 60 * 60;
 
-function proof(owner: string, expires: number) {
-  return createHmac("sha256", process.env.GOOGLE_CLIENT_SECRET!)
-    .update(JSON.stringify(["doclens-library", owner, expires]))
-    .digest("hex");
+function hash(token: string) {
+  return createHash("sha256").update(token).digest("hex");
 }
 
-export function issueSession(owner: string) {
-  const expires = Date.now() + 3600000;
-  return { owner, expires, proof: proof(owner, expires) };
+function setCookie(response: NextResponse, token: string) {
+  response.cookies.set(name, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api",
+    maxAge: token ? lifetime : 0,
+  });
 }
 
-export function validSession(session: z.infer<typeof sessionSchema>) {
-  return (
-    session.expires > Date.now() &&
-    timingSafeEqual(
-      Buffer.from(session.proof),
-      Buffer.from(proof(session.owner, session.expires)),
-    )
-  );
+export async function currentAccount(request: NextRequest) {
+  const token = request.cookies.get(name)?.value;
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  const sql = neon(process.env.DATABASE_URL!);
+  const [account] =
+    await sql`SELECT owner_id, email, expires_at FROM doclens_sessions
+    WHERE token_hash=${hash(token)} AND expires_at > now()`;
+  return account ?? null;
+}
+
+export async function startSession(
+  request: NextRequest,
+  response: NextResponse,
+  owner: string,
+  email: string,
+) {
+  const sql = neon(process.env.DATABASE_URL!);
+  const token = randomBytes(32).toString("hex");
+  const old = request.cookies.get(name)?.value;
+  await sql.transaction([
+    sql`DELETE FROM doclens_sessions WHERE expires_at <= now() OR token_hash=${old ? hash(old) : null}`,
+    sql`INSERT INTO doclens_sessions(token_hash,owner_id,email) VALUES(${hash(token)},${owner},${email})`,
+  ]);
+  setCookie(response, token);
+}
+
+export async function endSession(request: NextRequest, response: NextResponse) {
+  const token = request.cookies.get(name)?.value;
+  if (token) {
+    const sql = neon(process.env.DATABASE_URL!);
+    await sql`DELETE FROM doclens_sessions WHERE token_hash=${hash(token)}`;
+  }
+  setCookie(response, "");
 }

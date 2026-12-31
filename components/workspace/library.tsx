@@ -1,62 +1,32 @@
-import { useState } from "react";
-import Script from "next/script";
+import { useState, useEffect } from "react";
 import { Cloud, Trash } from "iconsax-reactjs";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
-  DialogTitle,
   DialogDescription,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  authorize,
+  AccountActions,
+  LoadingStatus,
+  useAccount,
+} from "@/components/account";
+import {
   download,
   libraryRequest,
   upload,
-  type Library,
+  SessionExpired,
+  type SavedFile,
 } from "@/lib/library";
+import { PDF_LIMIT_BYTES, PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 
-export function CloudLibrary({
-  file,
-  choose,
-}: {
-  file?: File;
-  choose: (file: File) => void;
-}) {
+type Props = { file?: File; choose: (file: File) => void };
+
+export function CloudLibrary({ file, choose }: Props) {
   const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [library, setLibrary] = useState<Library>();
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  async function run(task: () => Promise<void>) {
-    setBusy(true);
-    setNotice("");
-    try {
-      if (library && library.session.expires <= Date.now()) {
-        setLibrary(undefined);
-        setNotice("Sign in again to continue.");
-        return;
-      }
-      await task();
-    } catch {
-      setNotice(
-        library
-          ? "Check your connection and storage, then try again."
-          : "Couldn’t connect. Check popup access and library setup.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function save() {
-    if (!file || !library) return;
-    const saved = await upload(file, library.session);
-    setLibrary({ ...library, files: [saved, ...library.files] });
-    setNotice("Encrypted copy saved.");
-  }
-
+  const { email } = useAccount();
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="plain" size="auto" />}>
@@ -65,112 +35,185 @@ export function CloudLibrary({
       <DialogContent className="sm:max-w-md">
         <DialogTitle className="pr-10">Cloud library</DialogTitle>
         <DialogDescription>
-          Your browser encrypts each PDF before uploading it to UploadThing.
-          Neon stores the key, file details and Google account ID. Chats stay in
-          this tab.
+          {email
+            ? "Your browser encrypts each PDF before upload. Neon stores the key and file details. Chats stay in this tab."
+            : "Sign in to save and reopen encrypted PDF copies. You can read and search locally as a guest."}
         </DialogDescription>
-        {!library ? (
-          <>
-            <Script
-              src="https://accounts.google.com/gsi/client"
-              onReady={() => setReady(true)}
-              onError={() => setNotice("Google sign-in failed to load.")}
-            />
-            <Button
-              disabled={!ready || busy}
-              onClick={() =>
-                run(async () => {
-                  const code = await authorize();
-                  setLibrary(await libraryRequest({ action: "connect", code }));
-                })
-              }
-            >
-              Sign in with Google
-            </Button>
-          </>
+        {email && open ? (
+          <SavedFiles
+            key={email}
+            file={file}
+            choose={(pdf) => {
+              choose(pdf);
+              setOpen(false);
+            }}
+          />
         ) : (
-          <>
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="flex-1 truncate">{library.email}</span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setLibrary(undefined);
-                  setNotice("");
-                }}
-              >
-                Disconnect
-              </Button>
-            </div>
-            {file ? (
+          <AccountActions />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SavedFiles({ file, choose }: Props) {
+  const account = useAccount();
+  const [files, setFiles] = useState<SavedFile[]>([]);
+  const [busy, setBusy] = useState("Loading saved PDFs…");
+  const [notice, setNotice] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    libraryRequest({ action: "list" })
+      .then((data) => {
+        if (active) setFiles(data.files);
+      })
+      .catch((error) => {
+        if (!active) return;
+        if (error instanceof SessionExpired) account.expire();
+        else setFailed(true);
+      })
+      .finally(() => {
+        if (active) setBusy("");
+      });
+    return () => {
+      active = false;
+    };
+  }, [account, attempt]);
+
+  async function run(label: string, task: () => Promise<void>) {
+    setBusy(label);
+    setNotice("");
+    try {
+      await task();
+    } catch (error) {
+      if (error instanceof SessionExpired) account.expire();
+      else
+        setNotice(
+          error instanceof RangeError
+            ? `Choose a PDF up to ${PDF_LIMIT_LABEL}.`
+            : "Couldn’t finish. Check your connection and storage, then try again.",
+        );
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return (
+    <>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="flex-1 truncate">{account.email}</span>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!!busy || !!account.pending}
+          onClick={account.signOut}
+        >
+          Sign out
+        </Button>
+      </div>
+      {account.error && <p role="alert">{account.error}</p>}
+      {failed ? (
+        <>
+          <p role="alert">Couldn’t load your saved PDFs.</p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setBusy("Loading saved PDFs…");
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            Retry
+          </Button>
+        </>
+      ) : (
+        <>
+          {file ? (
+            <div className="grid min-w-0 gap-2">
               <Button
                 variant="action"
-                disabled={busy}
+                disabled={
+                  !!busy || !!account.pending || file.size > PDF_LIMIT_BYTES
+                }
                 className="min-w-0"
-                onClick={() => run(save)}
+                onClick={() =>
+                  run("Preparing PDF…", async () => {
+                    const saved = await upload(file, setBusy);
+                    setFiles((old) => [saved, ...old]);
+                    setNotice("Encrypted copy saved.");
+                  })
+                }
               >
                 <span className="truncate">Save a copy of {file.name}</span>
               </Button>
-            ) : (
-              <p>Open your own PDF to save a copy here.</p>
-            )}
-            <div className="grid min-w-0 gap-2">
-              {!library.files.length && <p>No saved PDFs yet.</p>}
-              {library.files.map((item) => (
-                <div key={item.id} className="flex min-w-0 items-center gap-2">
-                  <Button
-                    variant="outline"
-                    disabled={busy}
-                    className="min-w-0 flex-1 justify-start"
-                    onClick={() =>
-                      run(async () => {
-                        choose(await download(item, library.session));
-                        setOpen(false);
-                      })
-                    }
-                  >
-                    <span className="truncate">{item.name}</span>
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    disabled={busy}
-                    aria-label={"Delete " + item.name}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          "Permanently delete “" +
-                            item.name +
-                            "” from your cloud library?",
-                        )
-                      )
-                        void run(async () => {
-                          await libraryRequest({
-                            action: "delete",
-                            session: library.session,
-                            id: item.id,
-                          });
-                          setLibrary({
-                            ...library,
-                            files: library.files.filter(
-                              (row) => row.id !== item.id,
-                            ),
-                          });
-                          setNotice("Removed from the library.");
-                        });
-                    }}
-                  >
-                    <Trash size={18} />
-                  </Button>
-                </div>
-              ))}
+              <p className="text-center text-xs text-muted-foreground">
+                {file.size < 1048576
+                  ? Math.ceil(file.size / 1024) + " KiB"
+                  : (file.size / 1048576).toFixed(2) + " MiB"}{" "}
+                · {PDF_LIMIT_LABEL} maximum per PDF
+              </p>
             </div>
-          </>
-        )}
-        <div role="status">{busy ? "Working…" : notice}</div>
-      </DialogContent>
-    </Dialog>
+          ) : (
+            <p>Open your own PDF up to {PDF_LIMIT_LABEL} to save a copy.</p>
+          )}
+          {busy || account.pending ? (
+            <LoadingStatus label={account.pending || busy} />
+          ) : (
+            <p role="status">
+              {notice}
+              {!files.length && (
+                <span className="block text-sm text-muted-foreground">
+                  No saved PDFs yet.
+                </span>
+              )}
+            </p>
+          )}
+          <div className="grid min-w-0 gap-2">
+            {files.map((item) => (
+              <div key={item.id} className="flex min-w-0 items-center gap-2">
+                <Button
+                  variant="outline"
+                  disabled={!!busy || !!account.pending}
+                  className="min-w-0 flex-1 justify-start"
+                  onClick={() =>
+                    run("Downloading PDF…", async () =>
+                      choose(await download(item, setBusy)),
+                    )
+                  }
+                >
+                  <span className="truncate">{item.name}</span>
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  disabled={!!busy || !!account.pending}
+                  aria-label={"Delete " + item.name}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Permanently delete “" +
+                          item.name +
+                          "” from your cloud library?",
+                      )
+                    )
+                      void run("Deleting saved PDF…", async () => {
+                        await libraryRequest({ action: "delete", id: item.id });
+                        setFiles((old) =>
+                          old.filter((row) => row.id !== item.id),
+                        );
+                        setNotice("Removed from the library.");
+                      });
+                  }}
+                >
+                  <Trash size={18} />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </>
   );
 }

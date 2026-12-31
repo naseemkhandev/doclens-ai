@@ -14,7 +14,9 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] Browse page thumbnails and jump directly to a page number
 - [x] Inspect searchable pages, word count and estimated reading time locally
 - [x] Highlight cited passages in the PDF reader
-- [x] Sign in with Google to save and reopen PDFs across sessions
+- [x] Keep guest reading and search available while checking account status
+- [x] Restore Google sign-in across reloads and revoke sessions on sign-out
+- [x] Show file size, the 20 MiB limit and progress during encryption, upload, download and deletion
 - [x] Encrypt PDFs in the browser, upload to UploadThing and store keys and file details in Neon Postgres
 - [x] Delete a cloud copy independently of the local session
 - [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests

@@ -1,16 +1,17 @@
+import type { UploadRouter } from "../app/api/uploadthing/route";
+import { PDF_LIMIT_BYTES, ENCRYPTION_OVERHEAD } from "./pdf-limit";
+
 export type SavedFile = { id: string; name: string; bytes: number };
-export type Library = {
-  session: { owner: string; proof: string; expires: number };
-  email: string;
-  files: SavedFile[];
-};
+export class SessionExpired extends Error {}
 
 export async function libraryRequest(body: object) {
   const response = await fetch("/api/library", {
     method: "POST",
+    signal: AbortSignal.timeout(20000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (response.status === 401) throw new SessionExpired();
   if (!response.ok) throw new Error("Library unavailable");
   return response.json();
 }
@@ -44,8 +45,6 @@ export function authorize() {
   });
 }
 
-import type { UploadRouter } from "../app/api/uploadthing/route";
-type Session = Library["session"];
 function getKey(key: string) {
   return crypto.subtle.importKey(
     "raw",
@@ -56,15 +55,16 @@ function getKey(key: string) {
   );
 }
 
-export async function upload(file: File, session: Session) {
+export async function upload(file: File, status: (label: string) => void) {
+  if (file.size > PDF_LIMIT_BYTES) throw new RangeError();
   const { genUploader } = await import("uploadthing/client");
   const { id, key } = await libraryRequest({
     action: "prepare",
-    session,
     name: file.name,
     bytes: file.size,
   });
   const iv = crypto.getRandomValues(new Uint8Array(12));
+  status("Encrypting PDF…");
   const data = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
     await getKey(key),
@@ -73,24 +73,36 @@ export async function upload(file: File, session: Session) {
   const encrypted = new File([iv, data], id + ".bin", {
     type: "application/octet-stream",
   });
+  status("Starting upload…");
   const [result] = await genUploader<UploadRouter>().uploadFiles("pdf", {
     files: [encrypted],
-    input: { session, id },
+    input: { id },
+    onUploadProgress: ({ progress }) =>
+      status(
+        progress >= 100
+          ? "Saving file details…"
+          : `Uploading… ${Math.round(progress)}%`,
+      ),
   });
   if (!result.serverData) throw new Error("Upload incomplete");
   return result.serverData;
 }
 
-export async function download(file: SavedFile, session: Session) {
+export async function download(
+  file: SavedFile,
+  status: (label: string) => void,
+) {
+  if (file.bytes > PDF_LIMIT_BYTES) throw new RangeError();
   const { url, key } = await libraryRequest({
     action: "open",
     id: file.id,
-    session,
   });
   const response = await fetch(url, { cache: "no-store", credentials: "omit" });
   if (!response.ok) throw new Error("Download unavailable");
   const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length !== file.bytes + 28) throw new Error("Invalid file size");
+  if (bytes.length !== file.bytes + ENCRYPTION_OVERHEAD)
+    throw new Error("Invalid file size");
+  status("Decrypting PDF…");
   const data = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: bytes.slice(0, 12) },
     await getKey(key),

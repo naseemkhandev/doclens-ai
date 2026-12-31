@@ -1,3 +1,4 @@
+import { AccountButton } from "@/components/account";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useDocuments } from "@/lib/documents";
@@ -36,6 +37,7 @@ export default function Settings() {
         </Link>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
+          <AccountButton />
           <Link
             className="return flex items-center gap-2.5 font-[550] text-[14px] py-[11px] px-4.5 [border:1px_solid_var(--edge)] rounded-[40px] hover:bg-[var(--tint)] max-[581px]:text-[12px] max-[581px]:p-2.5 max-[581px]:gap-[5px]"
             href={active ? "/workspace#upload" : "/workspace"}

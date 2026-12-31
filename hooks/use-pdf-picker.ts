@@ -1,3 +1,4 @@
+import { PDF_LIMIT_BYTES, PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 
@@ -6,10 +7,15 @@ export function usePdfPicker(onFile: (file: File) => void) {
   const dropzone = useDropzone({
     accept: { "application/pdf": [".pdf"] },
     multiple: false,
-    maxSize: 20 * 1024 * 1024,
+    maxSize: PDF_LIMIT_BYTES,
     noClick: true,
     noKeyboard: true,
-    onDropRejected: () => setError("Choose one PDF up to 20 MB."),
+    onDropRejected: (rejected) =>
+      setError(
+        rejected.some((item) => item.file.size > PDF_LIMIT_BYTES)
+          ? `This PDF is too large. Choose a file up to ${PDF_LIMIT_LABEL}.`
+          : `Choose one PDF up to ${PDF_LIMIT_LABEL}.`,
+      ),
     onDropAccepted: async ([pdf]) => {
       try {
         if (!(await pdf.slice(0, 1024).text()).includes("%PDF-"))
