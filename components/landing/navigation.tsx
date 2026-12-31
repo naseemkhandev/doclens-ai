@@ -4,12 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
-import {
-  ArrowRight,
-  CloseCircle,
-  ExportSquare,
-  HamburgerMenu,
-} from "iconsax-reactjs";
+import { CloseCircle, ExportSquare, HamburgerMenu } from "iconsax-reactjs";
 
 const links = [
   ["how", "How it works"],
@@ -26,7 +21,7 @@ function Brand() {
     </a>
   );
 }
-export function LandingHeader({ open }: { open: () => void }) {
+export function LandingHeader() {
   const [menu, setMenu] = useState(false);
 
   return (
@@ -51,22 +46,9 @@ export function LandingHeader({ open }: { open: () => void }) {
         ))}
       </nav>
       <div className="nav-actions flex items-center gap-2 max-[381px]:gap-0">
-        <GitHubStar />
         <ThemeToggle />
+        <GitHubStar />
         <AccountButton />
-        <Button
-          variant="plain"
-          size="auto"
-          className="group flex items-center rounded-full gap-[9px] justify-center font-[550] whitespace-nowrap bg-[#19181c] text-white py-3 px-[21px] text-[14px] dark:bg-[#efeafc] dark:text-[#21172e] hover:bg-[#413548] max-[761px]:text-[13px] max-[761px]:py-2.5 max-[761px]:px-3.5 max-[421px]:px-2.5"
-          onClick={open}
-        >
-          <span className="max-[421px]:sr-only">Get started</span>
-          <ArrowRight
-            className="min-[422px]:max-[491px]:hidden transition-transform group-hover:-translate-y-0.75"
-            aria-hidden="true"
-            size={18}
-          />
-        </Button>
         <Button
           variant="plain"
           size="auto"

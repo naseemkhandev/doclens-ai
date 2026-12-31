@@ -29,7 +29,7 @@ Open the bundled sample at [localhost:3000](http://localhost:3000). For wallet w
 
 Include Markdown updates in the same pull request whenever you add, change or remove a feature. Update the [README](README.md) with how to use it, the defaults and any setup or limitations. Keep the [roadmap](plan.md) current. Update [security guidance](SECURITY.md) when data handling or access changes, and this guide when development or testing changes. Verify links, UI labels and commands against the implementation.
 
-For authentication and library changes, test guest access, reload, sign-out and the 20 MiB boundary. Run the [mocked cloud library test](README.md#test-the-cloud-library) alongside the standard checks. Use synthetic PDFs and isolated test resources for any live checks. Keep credentials out of test output.
+For authentication and library changes, test guest access, redirects between `/sign-in` and `/dashboard`, reload, sign-out and the 20 MiB boundary. Run the [mocked cloud library test](README.md#test-the-cloud-library) alongside the standard checks. Use synthetic PDFs and isolated test resources for any live checks. Keep credentials out of test output.
 
 ## Review checklist
 

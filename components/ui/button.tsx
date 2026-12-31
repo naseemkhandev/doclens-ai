@@ -10,6 +10,8 @@ const buttonVariants = cva(
         plain: "disabled:cursor-default",
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         action: "bg-action text-action-foreground hover:bg-action-hover",
+        header:
+          "bg-[#19181c] text-white hover:bg-[#413548] dark:bg-[#efeafc] dark:text-[#21172e] dark:hover:bg-white",
         contrast: "bg-contrast text-white hover:bg-contrast-hover",
         secondary: "bg-secondary text-secondary-foreground hover:bg-primary/20",
         outline:

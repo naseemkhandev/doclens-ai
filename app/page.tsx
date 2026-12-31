@@ -28,7 +28,7 @@ export default function Landing() {
           aria-label="Opening document"
         />
       )}
-      <LandingHeader open={picker.open} />
+      <LandingHeader />
       <main>
         <UploadHero picker={picker} showSample={showSample} />
         <HowItWorks />

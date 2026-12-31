@@ -7,18 +7,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import Script from "next/script";
+
 import Link from "next/link";
-import { ProfileCircle, Refresh, Google } from "iconsax-reactjs";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-  DialogClose,
-} from "@/components/ui/dialog";
+import { ArrowRight, Refresh, ProfileCircle } from "iconsax-reactjs";
+import { buttonVariants } from "@/components/ui/button";
 import { authorize, libraryRequest } from "@/lib/library";
 
 type Account = {
@@ -38,7 +30,9 @@ export function useAccount() {
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
-  const [pending, setPending] = useState("Checking account…");
+  const [pending, setPending] = useState(
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? "Checking account…" : "",
+  );
   const [error, setError] = useState("");
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return;
@@ -113,110 +107,40 @@ export function LoadingStatus({ label }: { label: string }) {
   );
 }
 
-export function AccountActions() {
-  const { email, pending, error, signIn, signOut } = useAccount();
-  const [script, setScript] = useState<"loading" | "ready" | "failed">(
-    "loading",
-  );
-  return (
-    <>
-      {!email && (
-        <Script
-          src="https://accounts.google.com/gsi/client"
-          onReady={() => setScript("ready")}
-          onError={() => setScript("failed")}
-        />
-      )}
-      {pending ? (
-        <LoadingStatus label={pending} />
-      ) : email ? (
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="flex-1 truncate" title={email}>
-            {email}
-          </span>
-          <Button variant="secondary" size="sm" onClick={signOut}>
-            Sign out
-          </Button>
-        </div>
-      ) : (
-        <>
-          {script === "loading" ? (
-            <LoadingStatus label="Loading Google sign-in…" />
-          ) : script === "failed" ? (
-            <p role="alert">
-              Google sign-in is unavailable. Check your connection and reload.
-            </p>
-          ) : (
-            <Button onClick={signIn}>
-              <Google size={18} />
-              Sign in with Google
-            </Button>
-          )}
-          <DialogClose render={<Button variant="outline" />}>
-            Continue as guest
-          </DialogClose>
-        </>
-      )}
-      {error && (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      )}
-    </>
-  );
-}
-
-export function AccountButton({ workspace = false }: { workspace?: boolean }) {
+export function AccountButton({ compact = false }: { compact?: boolean }) {
   const { email, pending } = useAccount();
   if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return null;
-  const label = email ? "Account" : "Sign in";
+  const label = email ? "Dashboard" : "Sign in";
+  const className = buttonVariants({
+    variant: "header",
+    size: "auto",
+    className:
+      "group inline-flex shrink-0 items-center justify-center rounded-full gap-2 whitespace-nowrap px-[21px] py-3 text-sm font-[550] max-[761px]:px-3.5 max-[761px]:py-2.5 max-[761px]:text-[13px] " +
+      (compact ? "max-[960px]:size-9 max-[960px]:p-0" : "max-[381px]:px-3"),
+  });
+  if (pending)
+    return (
+      <span role="status" className={className}>
+        <Refresh aria-hidden size={18} className="motion-safe:animate-spin" />
+        <span className="sr-only">{pending}</span>
+      </span>
+    );
   return (
-    <Dialog>
-      <DialogTrigger
-        render={
-          <Button
-            variant={email ? "secondary" : "ghost"}
-            size="sm"
-            className="max-[960px]:size-9 max-[960px]:p-0"
-            aria-label={pending || label}
-            disabled={!!pending}
-          />
+    <Link href={email ? "/dashboard" : "/sign-in"} className={className}>
+      {compact && (
+        <ProfileCircle size={20} className="min-[961px]:hidden" aria-hidden />
+      )}
+      <span className={compact ? "max-[960px]:sr-only" : undefined}>
+        {label}
+      </span>
+      <ArrowRight
+        aria-hidden
+        size={18}
+        className={
+          "motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 " +
+          (compact ? "max-[960px]:hidden" : "max-[381px]:hidden")
         }
-      >
-        {pending ? (
-          <Refresh className="motion-safe:animate-spin" size={17} />
-        ) : (
-          <ProfileCircle variant={email ? "Bulk" : "Linear"} size={21} />
-        )}
-        <span className="max-[960px]:sr-only">{label}</span>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogTitle className="pr-8">
-          {email ? "Your account" : "Sign in to DocLens"}
-        </DialogTitle>
-        <DialogDescription>
-          {email
-            ? "Your cloud library is available on this device. Signing out leaves open PDFs and chats in this tab."
-            : "Save encrypted PDF copies and reopen them on other devices. Reading and searching PDFs are available to guests."}
-        </DialogDescription>
-        <AccountActions />
-        {email && !workspace && (
-          <DialogClose
-            render={
-              <Link
-                href="/workspace"
-                className={buttonVariants({
-                  variant: "action",
-                  className:
-                    "inline-flex items-center justify-center rounded-full font-semibold",
-                })}
-              />
-            }
-          >
-            Open workspace
-          </DialogClose>
-        )}
-      </DialogContent>
-    </Dialog>
+      />
+    </Link>
   );
 }

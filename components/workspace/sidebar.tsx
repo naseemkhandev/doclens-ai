@@ -1,8 +1,9 @@
-import { CloudLibrary } from "./library";
+import { useAccount } from "@/components/account";
 import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
 import { Kbd } from "@/components/ui/kbd";
 import {
+  Cloud,
   Keyboard,
   Add,
   DocumentText,
@@ -27,7 +28,7 @@ export function Sidebar({
   showGuide: () => void;
 }) {
   const { entries, active } = useDocuments();
-  const file = entries[active].file;
+  const { email } = useAccount();
   return (
     <>
       <Button
@@ -47,10 +48,12 @@ export function Sidebar({
           New document
         </Button>
         {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
-          <CloudLibrary
-            choose={choose}
-            file={!missing && typeof file !== "string" ? file : undefined}
-          />
+          <Link
+            href={email ? "/dashboard" : "/sign-in"}
+            className="mt-2 flex items-center gap-2.5 rounded-full p-3 font-medium hover:bg-accent hover:text-accent-foreground"
+          >
+            <Cloud size={20} /> Cloud library
+          </Link>
         )}
         <h2>Recent documents</h2>
         <div className="recents min-h-12 flex-1 overflow-auto">

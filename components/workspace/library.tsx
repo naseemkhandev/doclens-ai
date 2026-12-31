@@ -1,18 +1,7 @@
 import { useState, useEffect } from "react";
-import { Cloud, Trash } from "iconsax-reactjs";
+import { DocumentText, Trash } from "iconsax-reactjs";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  AccountActions,
-  LoadingStatus,
-  useAccount,
-} from "@/components/account";
+import { LoadingStatus, useAccount } from "@/components/account";
 import {
   download,
   libraryRequest,
@@ -24,39 +13,7 @@ import { PDF_LIMIT_BYTES, PDF_LIMIT_LABEL } from "@/lib/pdf-limit";
 
 type Props = { file?: File; choose: (file: File) => void };
 
-export function CloudLibrary({ file, choose }: Props) {
-  const [open, setOpen] = useState(false);
-  const { email } = useAccount();
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="plain" size="auto" />}>
-        <Cloud size={20} /> Cloud library
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogTitle className="pr-10">Cloud library</DialogTitle>
-        <DialogDescription>
-          {email
-            ? "Your browser encrypts each PDF before upload. Neon stores the key and file details. Chats stay in this tab."
-            : "Sign in to save and reopen encrypted PDF copies. You can read and search locally as a guest."}
-        </DialogDescription>
-        {email && open ? (
-          <SavedFiles
-            key={email}
-            file={file}
-            choose={(pdf) => {
-              choose(pdf);
-              setOpen(false);
-            }}
-          />
-        ) : (
-          <AccountActions />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function SavedFiles({ file, choose }: Props) {
+export function SavedFiles({ file, choose }: Props) {
   const account = useAccount();
   const [files, setFiles] = useState<SavedFile[]>([]);
   const [busy, setBusy] = useState("Loading saved PDFs…");
@@ -114,6 +71,7 @@ function SavedFiles({ file, choose }: Props) {
         </Button>
       </div>
       {account.error && <p role="alert">{account.error}</p>}
+      <h2 className="text-xl font-semibold tracking-tight">Cloud library</h2>
       {failed ? (
         <>
           <p role="alert">Couldn’t load your saved PDFs.</p>
@@ -170,7 +128,7 @@ function SavedFiles({ file, choose }: Props) {
               )}
             </p>
           )}
-          <div className="grid min-w-0 gap-2">
+          <div className="grid min-w-0 gap-2 empty:hidden">
             {files.map((item) => (
               <div key={item.id} className="flex min-w-0 items-center gap-2">
                 <Button
@@ -183,6 +141,7 @@ function SavedFiles({ file, choose }: Props) {
                     )
                   }
                 >
+                  <DocumentText size={19} className="text-primary" />
                   <span className="truncate">{item.name}</span>
                 </Button>
                 <Button

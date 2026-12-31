@@ -42,9 +42,9 @@ export function WorkspaceHeader({
         <strong>{title}</strong>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2 max-[761px]:gap-1">
-        <GitHubStar />
         <ThemeToggle />
-        <AccountButton workspace />
+        <GitHubStar />
+        <AccountButton compact />
         <Button
           variant="contrast"
           className="connect h-10.5 font-medium"

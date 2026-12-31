@@ -47,16 +47,16 @@ Open [localhost:3000](http://localhost:3000). You can read and search documents 
 
 ### Guests and signed-in users
 
-Open [the workspace](https://doclens.naseemkhan.dev/workspace) to read, search, browse pages and export a conversation as a guest. You can use a PDF up to **20 MiB (20,971,520 bytes)** with or without an account. Local tools remain available while DocLens checks your session. Choose **Continue as guest** to dismiss the sign-in prompt.
+Open [the workspace](https://doclens.naseemkhan.dev/workspace) to read, search, browse pages and export a conversation as a guest. You can use a PDF up to **20 MiB (20,971,520 bytes)** with or without an account. Local tools remain available while DocLens checks your session. On the [sign-in page](app/sign-in/page.tsx), **Continue as guest** returns you to the reader with the current document, or the sample if no PDF is open.
 
-Choose **Sign in → Sign in with Google** in the home, workspace or settings header to use cloud storage. On smaller screens, use the profile icon. The session lasts up to seven days in this browser and survives a reload. Google sign-in and AI Wallet access are independent.
+Select **Sign in** in the home, workspace or settings header. On narrow workspace and settings screens, use the profile icon. Choose **Sign in with Google** on `/sign-in`. After sign-in, DocLens opens your [dashboard](app/dashboard/page.tsx) at `/dashboard`. While signed in, the header shows **Dashboard** and visiting `/sign-in` takes you there automatically. Guests who visit `/dashboard` go to `/sign-in`. The session lasts up to seven days in this browser and survives a reload. Google sign-in and AI Wallet access are independent.
 
 1. Open your own PDF. Opening a document keeps it local, even when signed in.
-2. Choose **Cloud library → Save a copy**. The dialog shows file size, encryption, upload progress and confirmation. Wait for **Encrypted copy saved**.
-3. After reloading, choose **Cloud library** and select a filename. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
+2. Choose **Dashboard** in the header or **Cloud library** in the workspace sidebar, then **Save a copy**. The dashboard shows file size, encryption, upload progress and confirmation. Wait for **Encrypted copy saved**.
+3. On the dashboard, select a saved filename to reopen it or choose **Resume reading** to return to your current PDF. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
 4. To permanently delete a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
 
-**Account → Sign out** revokes the browser session. PDFs and chats already open in the tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
+**Dashboard → Sign out** revokes the browser session. PDFs and chats already open in the tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
 
 ### Configure the library
 
@@ -167,7 +167,7 @@ flowchart LR
 | Interface | [Next.js App Router](app), React, TypeScript, Tailwind CSS, Motion and Iconsax |
 | Reader and chat | [Workspace](components/workspace/workspace.tsx) and [Markdown rendering](components/chat/answer.tsx) |
 | Authentication | [Account controls](components/account.tsx) and [server sessions](lib/library-server.ts) |
-| Cloud library | [Sidebar dialog](components/workspace/library.tsx), [browser encryption](lib/library.ts), [library API](app/api/library/route.ts), [UploadThing route](app/api/uploadthing/route.ts) and [Neon schema](db/library.sql) |
+| Cloud library | [Dashboard](app/dashboard/page.tsx), [saved files](components/workspace/library.tsx), [browser encryption](lib/library.ts), [library API](app/api/library/route.ts), [UploadThing route](app/api/uploadthing/route.ts) and [Neon schema](db/library.sql) |
 | AI account access | [AI Connect integration](hooks/use-connection.ts) |
 | Retrieval | [Page sampling, ranking and citation handling](lib/document-chat.ts) |
 | Reader controls | [PDF viewer and toolbar](components/pdf) |
@@ -190,7 +190,7 @@ pnpm test:e2e
 
 ### Test the cloud library
 
-The default Playwright run checks the guest file limit and skips scenarios requiring mock Google sign-in. On macOS or Linux, use the mock client ID for both the build and the test. The scenario simulates Google and storage requests while exercising browser encryption, saving, reopening on mobile and deletion. The last command restores the normal build.
+The default Playwright run checks the guest file limit and skips scenarios requiring mock Google sign-in. On macOS or Linux, use the mock client ID for both the build and the test. These tests simulate Google and storage requests to check redirects, cancelled sign-in, guest access, browser encryption, saving, reopening on mobile and deletion. The last command restores the normal build.
 
 ```sh
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=doclens-test pnpm build
