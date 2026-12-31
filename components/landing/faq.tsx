@@ -7,7 +7,7 @@ const faqs = [
   ],
   [
     "Where does my document go?",
-    "The preview runs in your browser. Chats and open files stay in this tab. If you save a copy to Google Drive, the PDF and its library entry persist after you close the tab. AI chat shares your question, selected excerpts and recent AI turns with your connected provider.",
+    "The preview runs in your browser. Chats and open files stay in this tab. If you save a copy to the cloud library, the PDF and its library entry persist after you close the tab. AI chat shares your question, selected excerpts and recent AI turns with your connected provider.",
   ],
   [
     "Do I need an AI account?",

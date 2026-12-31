@@ -43,14 +43,13 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). You can read and search documents immediately. Local mode needs no database, provider credentials or environment file.
 
-## Optional Drive library
+## Optional cloud library
 
-1. Create a [Neon Free](https://neon.com/pricing) project and run [db/library.sql](db/library.sql) in its SQL Editor. Set `DATABASE_URL` in `.env.local` to the project's Postgres connection string with TLS enabled.
-2. Enable the Google Drive API in Google Cloud. Configure OAuth consent with the [drive.file scope](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) and add test users while in testing. Create a [web OAuth client](https://developers.google.com/identity/oauth2/web/guides/use-code-model) with authorized JavaScript origins for `http://localhost:3000` and your exact HTTPS deployment origin.
-3. Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and configure all three variables on your host. Keep the secret and database URL server-side. Restart development or rebuild for production. Leave the public ID blank to hide the library.
-4. Open a PDF, then choose **Drive library → Connect Google Drive → Save a copy**. Reconnect after a reload to reopen saved PDFs. The trash action moves the Drive copy to trash and removes the index entry. Changes made directly in Drive are not synced back to the index.
-
-Each user supplies their own [Google storage](https://support.google.com/drive/answer/9312312), shared with Gmail and Photos. Stay on Neon Free and the [standard Drive API tier](https://developers.google.com/workspace/drive/api/guides/quotas) for no-cost usage within quotas. Full storage or exhausted quotas can prevent saves. Hosting has separate limits.
+1. Run [db/library.sql](db/library.sql) in Neon. Set the pooled TLS connection string as `DATABASE_URL`. Existing Drive files and their index remain untouched.
+2. Create a [Google OAuth web client](https://developers.google.com/identity/oauth2/web/guides/use-code-model). Register `http://localhost:3000` and `https://doclens.naseemkhan.dev` as JavaScript origins, changing the production hostname for your own deployment. Popup sign-in uses `openid email`. Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+3. Copy the SDK v7 token from [UploadThing](https://uploadthing.com/dashboard) to `UPLOADTHING_TOKEN`. Only the client ID is public. Use a dedicated app when possible. The free storage quota is shared across users. Each PDF is encrypted with a new AES-GCM key before upload. Neon holds keys and metadata, so database administrators can decrypt files.
+4. Configure all four variables in `.env.local` and your production host before building. Restart development or redeploy. Allow UploadThing's signed callbacks at `/api/uploadthing`. Use `pnpm dev` for local uploads. A local production build needs a public callback URL for real uploads.
+5. Open a PDF, select **Cloud library → Sign in with Google → Save a copy**, reload, sign back in and reopen the file. Deleting a cloud copy is permanent. Local reset leaves cloud copies intact.
 
 ## Connect AI Wallet
 
@@ -97,7 +96,7 @@ Open **Settings** in the workspace sidebar or visit [local settings](http://loca
 | Action | Data flow |
 | --- | --- |
 | Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
-| Save a copy | The browser uploads directly to Google Drive. Neon stores the Drive account ID, file ID, name, size and save time. The server exchanges Google authorization codes and verifies file metadata. Access tokens live in tab memory. Disconnect clears the library session. Resetting local data leaves cloud copies intact. |
+| Save a copy | UploadThing stores encrypted bytes. Neon stores the key, Google subject ID, file details and storage reference. Google access tokens stay on the server during sign-in. Disconnect clears the tab session. |
 | Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |
 | Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |
 | Ask AI | Your provider receives the question, selected excerpts and up to two recent AI turns for that document and wallet session. |

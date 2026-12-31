@@ -1,4 +1,4 @@
-import { DriveLibrary } from "./library";
+import { CloudLibrary } from "./library";
 import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
 import { Kbd } from "@/components/ui/kbd";
@@ -47,7 +47,7 @@ export function Sidebar({
           New document
         </Button>
         {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
-          <DriveLibrary
+          <CloudLibrary
             choose={choose}
             file={!missing && typeof file !== "string" ? file : undefined}
           />

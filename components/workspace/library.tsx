@@ -15,9 +15,9 @@ import {
   libraryRequest,
   upload,
   type Library,
-} from "@/lib/drive";
+} from "@/lib/library";
 
-export function DriveLibrary({
+export function CloudLibrary({
   file,
   choose,
 }: {
@@ -35,14 +35,14 @@ export function DriveLibrary({
     try {
       if (library && library.session.expires <= Date.now()) {
         setLibrary(undefined);
-        setNotice("Reconnect to Google Drive to continue.");
+        setNotice("Sign in again to continue.");
         return;
       }
       await task();
     } catch {
       setNotice(
         library
-          ? "Check your Drive storage and connection, or disconnect and reconnect."
+          ? "Check your connection and storage, then try again."
           : "Couldn’t connect. Check popup access and library setup.",
       );
     } finally {
@@ -52,32 +52,22 @@ export function DriveLibrary({
 
   async function save() {
     if (!file || !library) return;
-    const id = await upload(file, library.session.token);
-    try {
-      const saved = await libraryRequest({
-        action: "save",
-        id,
-        session: library.session,
-      });
-      setLibrary({ ...library, files: [saved, ...library.files] });
-      setNotice("Copy saved to Google Drive.");
-    } catch {
-      setNotice(
-        "Uploaded to Drive, but the library couldn’t index it. You can find the PDF in My Drive.",
-      );
-    }
+    const saved = await upload(file, library.session);
+    setLibrary({ ...library, files: [saved, ...library.files] });
+    setNotice("Encrypted copy saved.");
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="plain" size="auto" />}>
-        <Cloud size={20} /> Drive library
+        <Cloud size={20} /> Cloud library
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
-        <DialogTitle className="pr-10">Drive library</DialogTitle>
+        <DialogTitle className="pr-10">Cloud library</DialogTitle>
         <DialogDescription>
-          Save a PDF copy to your Google Drive. Neon stores your Drive account
-          ID, file ID, name, size and save time. Chats stay in this tab.
+          Your browser encrypts each PDF before uploading it to UploadThing.
+          Neon stores the key, file details and Google account ID. Chats stay in
+          this tab.
         </DialogDescription>
         {!library ? (
           <>
@@ -95,7 +85,7 @@ export function DriveLibrary({
                 })
               }
             >
-              Connect Google Drive
+              Sign in with Google
             </Button>
           </>
         ) : (
@@ -136,7 +126,7 @@ export function DriveLibrary({
                     className="min-w-0 flex-1 justify-start"
                     onClick={() =>
                       run(async () => {
-                        choose(await download(item, library.session.token));
+                        choose(await download(item, library.session));
                         setOpen(false);
                       })
                     }
@@ -147,18 +137,18 @@ export function DriveLibrary({
                     variant="destructive"
                     size="icon"
                     disabled={busy}
-                    aria-label={"Move " + item.name + " to Drive trash"}
+                    aria-label={"Delete " + item.name}
                     onClick={() => {
                       if (
                         window.confirm(
-                          "Move “" +
+                          "Permanently delete “" +
                             item.name +
-                            "” to Google Drive trash and remove it from your library?",
+                            "” from your cloud library?",
                         )
                       )
                         void run(async () => {
                           await libraryRequest({
-                            action: "trash",
+                            action: "delete",
                             session: library.session,
                             id: item.id,
                           });

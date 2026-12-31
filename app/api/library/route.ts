@@ -1,40 +1,40 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
+import { UTApi } from "uploadthing/server";
 import { z } from "zod";
+import {
+  issueSession,
+  sessionSchema,
+  validSession,
+} from "../../../lib/library-server";
 
-const drive = "https://www.googleapis.com/drive/v3";
-const session = z.object({
-  owner: z.string().min(1),
-  token: z.string().min(1),
-  expires: z.number().int(),
-  proof: z.string().regex(/^[a-f0-9]{64}$/),
-});
 const requestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("connect"), code: z.string().min(1) }),
   z.object({
-    action: z.enum(["save", "trash"]),
-    session,
-    id: z.string().regex(/^[\w-]{1,256}$/),
+    action: z.literal("prepare"),
+    session: sessionSchema,
+    name: z.string().min(1).max(512),
+    bytes: z.number().int().min(5).max(20971520),
+  }),
+  z.object({
+    action: z.enum(["open", "delete"]),
+    session: sessionSchema,
+    id: z.uuid(),
   }),
 ]);
 
-function sign(
-  { owner, token, expires }: Omit<z.infer<typeof session>, "proof">,
-  secret: string,
-) {
-  return createHmac("sha256", secret)
-    .update(JSON.stringify(["doclens-drive", owner, token, expires]))
-    .digest("hex");
-}
-
 function fail(status: number) {
   return Response.json({ error: status }, { status });
+}
+function respond(data: unknown) {
+  return Response.json(data, {
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   const target = new URL(request.url);
-  // Next may construct request.url with the internal server hostname.
   const host = request.headers.get("host") ?? target.host;
   if (
     !origin ||
@@ -45,7 +45,8 @@ export async function POST(request: Request) {
   const client = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const secret = process.env.GOOGLE_CLIENT_SECRET;
   const url = process.env.DATABASE_URL;
-  if (!client || !secret || !url) return fail(503);
+  if (!client || !secret || !url || !process.env.UPLOADTHING_TOKEN)
+    return fail(503);
   const result = requestSchema.safeParse(
     await request.json().catch(() => null),
   );
@@ -65,80 +66,39 @@ export async function POST(request: Request) {
         }),
       });
       if (!exchange.ok) return fail(401);
-      const { access_token: token, expires_in } = await exchange.json();
-      const about = await fetch(
-        drive + "/about?fields=user(permissionId,emailAddress)",
+      const { access_token } = await exchange.json();
+      const profile = await fetch(
+        "https://openidconnect.googleapis.com/v1/userinfo",
         {
-          headers: { Authorization: "Bearer " + token },
+          headers: { Authorization: "Bearer " + access_token },
           cache: "no-store",
         },
       );
-      if (!about.ok) return fail(401);
-      const { user } = await about.json();
-      const owner = user.permissionId;
-      if (!owner) return fail(401);
-      const auth = { owner, token, expires: Date.now() + expires_in * 1000 };
+      if (!profile.ok) return fail(401);
+      const { sub: owner, email, email_verified } = await profile.json();
+      if (!owner || !email_verified || !email) return fail(401);
       const files =
-        await sql`SELECT drive_id AS id, name, bytes FROM doclens_files
-        WHERE owner_id = ${owner} ORDER BY saved_at DESC`;
-      return Response.json(
-        {
-          session: { ...auth, proof: sign(auth, secret) },
-          email: user.emailAddress,
-          files,
-        },
-        { headers: { "Cache-Control": "private, no-store" } },
-      );
+        await sql`SELECT id,name,bytes FROM doclens_uploads WHERE owner_id=${owner} AND file_key IS NOT NULL ORDER BY saved_at DESC`;
+      return respond({ session: issueSession(owner), email, files });
     }
-
-    const { session: auth, id } = input;
-    const { owner, token, expires, proof } = auth;
-    if (
-      expires <= Date.now() ||
-      !timingSafeEqual(Buffer.from(proof), Buffer.from(sign(auth, secret)))
-    )
-      return fail(401);
-    const headers = {
-      Authorization: "Bearer " + token,
-      "Content-Type": "application/json",
-    };
-    const endpoint = drive + "/files/" + id;
-    if (input.action === "trash") {
-      const rows =
-        await sql`SELECT 1 FROM doclens_files WHERE owner_id = ${owner} AND drive_id = ${id}`;
-      if (!rows.length) return fail(404);
-      const response = await fetch(endpoint, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({ trashed: true }),
-      });
-      if (!response.ok && response.status !== 404) return fail(response.status);
-      await sql`DELETE FROM doclens_files WHERE owner_id = ${owner} AND drive_id = ${id}`;
-      return Response.json({ id });
+    if (!validSession(input.session)) return fail(401);
+    const { owner } = input.session;
+    if (input.action === "prepare") {
+      const key = randomBytes(32).toString("base64");
+      await sql`DELETE FROM doclens_uploads WHERE file_key IS NULL AND saved_at < now()-interval '1 day'`;
+      const [row] =
+        await sql`INSERT INTO doclens_uploads(owner_id,name,bytes,encryption_key) VALUES(${owner},${input.name},${input.bytes},${key}) RETURNING id`;
+      return respond({ id: row.id, key });
     }
-    const metadata = await fetch(
-      endpoint + "?fields=name,size,mimeType,trashed,ownedByMe,appProperties",
-      { headers, cache: "no-store" },
-    );
-    if (!metadata.ok) return fail(metadata.status);
-    const file = await metadata.json();
-    const bytes = Number(file.size);
-    if (
-      !file.ownedByMe ||
-      file.trashed ||
-      file.appProperties?.doclens !== "pdf" ||
-      file.mimeType !== "application/pdf" ||
-      !file.name ||
-      file.name.length > 512 ||
-      !Number.isInteger(bytes) ||
-      bytes < 5 ||
-      bytes > 20 * 1024 * 1024
-    )
-      return fail(422);
-    await sql`INSERT INTO doclens_files (owner_id, drive_id, name, bytes)
-      VALUES (${owner}, ${id}, ${file.name}, ${bytes})
-      ON CONFLICT (owner_id, drive_id) DO UPDATE SET name = excluded.name, bytes = excluded.bytes`;
-    return Response.json({ id, name: file.name, bytes });
+    const [file] =
+      await sql`SELECT file_key,file_url,encryption_key FROM doclens_uploads WHERE owner_id=${owner} AND id=${input.id} AND file_key IS NOT NULL`;
+    if (!file) return fail(404);
+    if (input.action === "open")
+      return respond({ key: file.encryption_key, url: file.file_url });
+    const removed = await new UTApi().deleteFiles(file.file_key);
+    if (!removed.success) return fail(502);
+    await sql`DELETE FROM doclens_uploads WHERE owner_id=${owner} AND id=${input.id}`;
+    return respond({ id: input.id });
   } catch {
     return fail(502);
   }

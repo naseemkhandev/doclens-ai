@@ -18,7 +18,7 @@ export function PrivacySettings() {
   return (
     <>
       <p>
-        Resetting this tab clears open files and chats. Copies saved to Google Drive and their library entries remain.
+        Resetting this tab clears open files and chats. Copies saved to the cloud library and their library entries remain.
         Preferences are saved separately on this device.
       </p>
       <div className="pref-row flex items-center gap-4 [border-top:1px_solid_var(--edge)] py-6 px-0 max-[581px]:gap-2 max-[581px]:py-[19px] max-[581px]:px-0">

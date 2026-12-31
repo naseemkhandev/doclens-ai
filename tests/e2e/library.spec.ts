@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-test("save a PDF, reload and reopen a Drive copy on mobile", async ({
+test("save a PDF, reload and reopen a cloud copy on mobile", async ({
   page,
 }) => {
   test.skip(
@@ -22,29 +22,41 @@ test("save a PDF, reload and reopen a Drive copy on mobile", async ({
     if (action === "connect")
       return route.fulfill({
         json: {
-          session: { token: "test", expires: Date.now() + 60000 },
+          session: { expires: Date.now() + 60000 },
           email: "reader@example.org",
           files: saved ? [file] : [],
         },
       });
-    saved = action === "save";
-    return route.fulfill({ json: file });
-  });
-  await page.route("https://www.googleapis.com/**", (route) => {
-    const method = route.request().method();
-    if (method === "POST")
+    if (action === "prepare" || action === "open")
       return route.fulfill({
-        headers: {
-          Location: "https://www.googleapis.com/upload/session",
-          "Access-Control-Expose-Headers": "Location",
+        json: {
+          id: file.id,
+          key: Buffer.alloc(32, 3).toString("base64"),
+          url: "/test-download",
         },
       });
-    if (method === "PUT") {
-      expect(route.request().postDataBuffer()?.equals(pdf)).toBe(true);
-      return route.fulfill({ json: { id: file.id } });
-    }
-    return route.fulfill({ body: pdf, contentType: "application/pdf" });
+    saved = false;
+    return route.fulfill({ json: file });
   });
+  let encrypted: Buffer;
+  await page.route("**/api/uploadthing?**", (route) =>
+    route.fulfill({ json: [{ key: "mock", url: "/test-upload" }] }),
+  );
+  await page.route("**/test-upload", async (route) => {
+    const request = route.request();
+    if (request.method() === "HEAD") return route.fulfill({ status: 200 });
+    const form = await new Response(new Uint8Array(request.postDataBuffer()!), {
+      headers: { "content-type": request.headers()["content-type"] },
+    }).formData();
+    encrypted = Buffer.from(await (form.get("file") as File).arrayBuffer());
+    expect(encrypted.length).toBe(pdf.length + 28);
+    expect(encrypted.includes("%PDF-")).toBe(false);
+    saved = true;
+    return route.fulfill({ json: { serverData: file } });
+  });
+  await page.route("**/test-download", (route) =>
+    route.fulfill({ body: encrypted }),
+  );
   await page.goto("/workspace");
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
   await page
@@ -52,21 +64,21 @@ test("save a PDF, reload and reopen a Drive copy on mobile", async ({
     .setInputFiles("tests/fixtures/mixed.pdf");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await button("Drive library").click();
-  await button("Connect Google Drive").click();
+  await button("Cloud library").click();
+  await button("Sign in with Google").click();
   await button("Save a copy of mixed.pdf").click();
-  await expect(page.getByText("Copy saved to Google Drive.")).toBeVisible();
+  await expect(page.getByText("Encrypted copy saved.")).toBeVisible();
   await page.setViewportSize({ width: 375, height: 740 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
   await button("Toggle sidebar").click();
-  await button("Drive library").click();
-  await button("Connect Google Drive").click();
+  await button("Cloud library").click();
+  await button("Sign in with Google").click();
   await button("mixed.pdf").click();
   await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
   await button("Toggle sidebar").click();
-  await button("Drive library").click();
+  await button("Cloud library").click();
   page.once("dialog", (dialog) => dialog.accept());
-  await button("Move mixed.pdf to Drive trash").click();
+  await button("Delete mixed.pdf").click();
   await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
 });
