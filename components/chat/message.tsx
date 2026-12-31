@@ -1,0 +1,44 @@
+import { motion, useReducedMotion } from "motion/react";
+import { type Result } from "@/lib/documents";
+import { ArrowRight } from "iconsax-reactjs";
+import Answer from "./answer";
+
+export function ChatMessage({
+  turn,
+  pending,
+  go,
+}: {
+  turn: Result;
+  pending: boolean;
+  go: (n: number) => void;
+}) {
+  const { question, passages } = turn;
+  const reduced = useReducedMotion();
+
+  return (
+    <div className="turn">
+      <p>{question}</p>
+      {turn.provider ? (
+        <Answer turn={turn} go={go} pending={pending} />
+      ) : pending ? (
+        <span className="searching">Reading document…</span>
+      ) : passages.length === 0 ? (
+        "No matches found. Try another phrase."
+      ) : (
+        passages.map((passage, j) => (
+          <motion.blockquote
+            key={j}
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.23, delay: j * 0.065 }}
+          >
+            {passage.text}
+            <button onClick={() => go(passage.page)}>
+              Page {passage.page} <ArrowRight aria-hidden="true" size={14} />
+            </button>
+          </motion.blockquote>
+        ))
+      )}
+    </div>
+  );
+}

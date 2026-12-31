@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import "../workspace/workspace.css";
 import "./settings.css";
-const Settings = dynamic(() => import("./settings"), {
+const Settings = dynamic(() => import("@/components/settings/settings"), {
   ssr: false,
   loading: () => (
     <div className="opening" role="status">

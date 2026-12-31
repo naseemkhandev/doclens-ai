@@ -2,7 +2,7 @@
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import "./workspace.css";
-const Reader = dynamic(() => import("./reader"), {
+const Reader = dynamic(() => import("@/components/workspace/workspace"), {
   ssr: false,
   loading: () => (
     <div className="opening" role="status">

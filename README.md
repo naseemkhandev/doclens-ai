@@ -102,9 +102,12 @@ flowchart LR
 | Area | Implementation |
 | --- | --- |
 | Interface | [Next.js App Router](app), React, TypeScript, Tailwind CSS, Motion and Iconsax |
-| Reader and chat | [Workspace](app/workspace/reader.tsx) and [Markdown rendering](app/workspace/answer.tsx) |
-| Account access | [AI Connect integration](app/workspace/ai-connection.tsx) |
+| Reader and chat | [Workspace](components/workspace/workspace.tsx) and [Markdown rendering](components/chat/answer.tsx) |
+| Account access | [AI Connect integration](hooks/use-connection.ts) |
 | Retrieval | [Page sampling, ranking and citation handling](lib/document-chat.ts) |
+| Reader controls | [PDF viewer and toolbar](components/pdf) |
+| User preferences | [Settings panels](components/settings) |
+| Browser interactions | [Shared hooks](hooks) for uploads, wallet access and chat requests |
 | Session state | [Zustand document store](lib/documents.ts) |
 
 ## Test and build

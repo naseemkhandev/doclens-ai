@@ -1,0 +1,99 @@
+import { useState, useRef } from "react";
+import { useDocuments } from "@/lib/documents";
+import { CloseCircle, DocumentText, Messages2, Trash } from "iconsax-reactjs";
+
+export function PrivacySettings() {
+  const [action, setAction] = useState<"history" | "session" | null>(null);
+  const [notice, setNotice] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { entries, clear } = useDocuments();
+  const count = entries.reduce((sum, item) => sum + item.history.length, 0);
+  function show(next: NonNullable<typeof action>) {
+    setAction(next);
+    setNotice("");
+    dialog.current?.showModal();
+  }
+  const reset = action === "session";
+  return (
+    <>
+      <p>
+        Files and chats stay in memory until you reload or close this tab.
+        Preferences are saved separately on this device.
+      </p>
+      <div className="pref-row">
+        <Messages2 />
+        <div>
+          <h3>Chat history</h3>
+          <p>
+            {count} {count === 1 ? "question" : "questions"} across all
+            documents
+          </p>
+        </div>
+        <button
+          className="danger"
+          disabled={!count}
+          onClick={() => show("history")}
+        >
+          Clear chats
+        </button>
+      </div>
+      <div className="pref-row">
+        <DocumentText />
+        <div>
+          <h3>Current session</h3>
+          <p>
+            {entries.length - 1} uploaded{" "}
+            {entries.length === 2 ? "PDF" : "PDFs"} and the sample
+          </p>
+        </div>
+        <button className="danger" onClick={() => show("session")}>
+          Reset session
+        </button>
+      </div>
+      <p>
+        Clearing local data doesn’t disconnect your wallet or delete records
+        held by your provider.
+      </p>
+      <div role="status">{notice}</div>
+      <div className="ws pref-dialog">
+        <dialog
+          ref={dialog}
+          onClose={() => setAction(null)}
+          aria-label={reset ? "Reset session" : "Clear chats"}
+        >
+          <button aria-label="Close" onClick={() => dialog.current?.close()}>
+            <CloseCircle />
+          </button>
+          {action && (
+            <>
+              <Trash color="#b93948" size={30} />
+              <h2>{reset ? "Reset this session?" : "Clear all chats?"}</h2>
+              <p>
+                {reset
+                  ? "All uploaded PDFs and conversations will close. Only the sample will remain."
+                  : "All questions and answers will be removed. Your PDFs will stay open."}{" "}
+                This can’t be undone.
+              </p>
+              <div className="confirm-row">
+                <button onClick={() => dialog.current?.close()}>Cancel</button>
+                <button
+                  onClick={() => {
+                    clear(reset);
+                    dialog.current?.close();
+                    setNotice(
+                      reset
+                        ? "Session reset. Only the sample remains."
+                        : "Chat history cleared.",
+                    );
+                  }}
+                >
+                  {reset ? "Reset session" : "Clear chats"}
+                </button>
+              </div>
+            </>
+          )}
+        </dialog>
+      </div>
+    </>
+  );
+}
