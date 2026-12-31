@@ -1,6 +1,6 @@
 # DocLens AI
 
-A planned PDF assistant using TensorPass AI Connect. See [the development plan](plan.md) for scope and milestones. The current app is the Next.js starter.
+A planned PDF assistant using TensorPass AI Connect. See [the development plan](plan.md) for scope and milestones. The landing page supports local PDF preview and a guided sample. Live AI chat is still planned.
 
 ## Local development
 
