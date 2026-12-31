@@ -15,6 +15,13 @@ export function WorkspacePageHeader({
   return (
     <header className="pref-head flex h-19 items-center gap-4 border-b border-border bg-card px-[5%] max-sm:h-16 max-sm:gap-2 max-sm:px-3">
       <Link
+        href="/"
+        aria-label="DocLens AI home"
+        className="pref-brand flex items-center gap-[7px] text-[23px] max-sm:gap-1 max-sm:text-[18px] max-[350px]:[&_strong]:hidden"
+      >
+        <Wordmark size={34} />
+      </Link>
+      <Link
         className={buttonVariants({
           variant: "outline",
           className:
@@ -24,13 +31,6 @@ export function WorkspacePageHeader({
       >
         <ArrowLeft size={18} aria-hidden />
         <span className="max-md:sr-only">Back to workspace</span>
-      </Link>
-      <Link
-        href="/"
-        aria-label="DocLens AI home"
-        className="pref-brand flex items-center gap-[7px] text-[23px] max-sm:gap-1 max-sm:text-[18px] max-[350px]:[&_strong]:hidden"
-      >
-        <Wordmark size={34} />
       </Link>
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
