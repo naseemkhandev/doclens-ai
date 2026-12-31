@@ -30,7 +30,7 @@ export function WorkspaceHeader({
       </Button>
       <Link
         href="/"
-        className="ws-logo flex items-center gap-2 text-[22px] max-[761px]:text-[0px] max-[761px]:gap-0"
+        className="ws-logo flex shrink-0 items-center gap-2 text-[22px] max-[761px]:text-[0px] max-[761px]:gap-0"
         aria-label="DocLens AI home"
       >
         <Wordmark size={33} />
