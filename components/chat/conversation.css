@@ -1,194 +1,79 @@
-.conversation {
-  width: clamp(355px, 31vw, 540px);
-  border-left: 1px solid var(--line);
-}
-.chat-top {
-  padding: 0 25px;
-  height: 62px;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  border-bottom: 1px solid var(--line);
-  flex: none;
-}
+@reference "tailwindcss";
 .chat-top button {
-  margin-left: auto;
-  width: 36px;
-}
-.chat-log {
-  flex: 1;
-  overflow: auto;
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  overflow-wrap: anywhere;
-}
-.welcome {
-  margin: auto 0;
-  text-align: center;
-  padding: 8px 0 24px;
-}
-.magic {
-  margin: auto;
-  width: 76px;
-  height: 76px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(140deg, #f5f0ff, #e3d6ff);
-  border-radius: 26px;
-  color: #7446de;
-  transform: rotate(-7deg);
+  @apply ml-auto w-9;
 }
 .welcome h1 {
-  font: 550 clamp(25px, 2vw, 34px)/1.2 var(--font-geist-sans);
-  letter-spacing: -0.05em;
-  margin: 24px 0 9px;
+  @apply [font:550_clamp(25px,2vw,34px)/1.2_var(--font-geist-sans)] tracking-[-0.05em] m-[24px_0_9px];
 }
 .welcome p {
-  color: #6b6872;
-  max-width: 267px;
-  margin: auto;
-  font-size: 15px;
-}
-.prompts {
-  display: grid;
-  gap: 10px;
-  margin: 32px auto 0;
-  max-width: 380px;
+  @apply text-[#6b6872] max-w-[267px] m-auto text-[15px];
 }
 .prompts button {
-  background: #f6f6f2;
-  padding: 14px;
-  text-align: left;
-  justify-content: flex-start;
-  font-weight: 450;
-  letter-spacing: -0.015em;
-  border-radius: 18px;
+  @apply bg-[#f6f6f2] p-3.5 text-left justify-start font-[450] tracking-[-0.015em] rounded-[18px];
 }
 .prompts svg {
-  color: var(--violet);
+  @apply text-[var(--violet)];
 }
 .conversation form {
-  border: 1px solid #dfdce4;
-  box-shadow: 0 4px 16px #26103a0a;
-  border-radius: 24px;
-  margin: 0 20px;
-  padding: 16px 14px 12px 18px;
+  @apply [border:1px_solid_#dfdce4] shadow-[0_4px_16px_#26103a0a] rounded-[24px] my-0 mx-5 p-[16px_14px_12px_18px];
 }
 .conversation textarea {
-  width: 100%;
-  font-size: 15px;
-  resize: none;
-  outline: none;
-  height: 48px;
+  @apply w-full text-[15px] resize-none outline-none h-12;
 }
 .conversation form > div {
-  font-size: 12px;
-  gap: 6px;
-  color: #696470;
+  @apply text-[12px] gap-1.5 text-[#696470];
 }
 .ws form button {
-  margin-left: auto;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #ffd052;
-  color: black;
+  @apply ml-auto w-9.5 h-9.5 rounded-full bg-[#ffd052] text-black;
 }
 .ws form button:disabled {
-  color: #584318;
+  @apply text-[#584318];
 }
 .conversation small {
-  text-align: center;
-  font-size: 12px;
-  margin: 14px 0 20px;
-  color: #76727c;
-}
-.turn {
-  margin-bottom: 20px;
-  line-height: 1.65;
+  @apply text-center text-[12px] m-[14px_0_20px] text-[#76727c];
 }
 .turn > p {
-  background: #ede6ff;
-  border-radius: 18px;
-  padding: 10px 16px;
-  width: fit-content;
-  margin: 0 0 22px auto;
+  @apply bg-[#ede6ff] rounded-[18px] py-2.5 px-4 w-fit m-[0_0_22px_auto];
 }
 .turn blockquote {
-  margin-bottom: 18px;
+  @apply mb-4.5;
 }
 .turn button {
-  min-height: 30px;
-  padding: 0 11px;
-  font-size: 12px;
-  gap: 4px;
-  background: #f5f2fe;
-  color: var(--violet);
-  margin-top: 7px;
-}
-.chat-top {
-  height: 64px;
-}
-.conversation {
-  background: linear-gradient(#fff 12%, #fbf9ff 46%, white 84%);
-}
-.magic {
-  box-shadow:
-    0 0 0 8px #f5f0ff,
-    0 14px 30px #6442bf12;
-  animation: unfold 0.54s var(--settle);
+  @apply min-h-7.5 py-0 px-[11px] text-[12px] gap-1 bg-[#f5f2fe] text-[var(--violet)] mt-[7px];
 }
 .welcome:hover .magic svg {
-  transform: rotate(9deg);
+  @apply [transform:rotate(9deg)];
 }
 .prompts button {
-  background: #ffffffed;
-  border: 1px solid #e9e5ef;
-  box-shadow: 0 2px 4px #26103a05;
-  animation: arrive 0.4s var(--settle) 0.08s backwards;
+  @apply bg-[#ffffffed] [border:1px_solid_#e9e5ef] shadow-[0_2px_4px_#26103a05] animate-[arrive_0.4s_var(--settle)_0.08s_backwards];
 }
 .prompts button:nth-child(2) {
-  animation-delay: 0.14s;
+  @apply [animation-delay:0.14s];
 }
 .prompts button:nth-child(3) {
-  animation-delay: 0.2s;
+  @apply [animation-delay:0.2s];
 }
 .prompts button:hover:not(:disabled) {
-  background: #f4efff;
-  box-shadow: 0 3px 8px #371e7309;
+  @apply bg-[#f4efff] shadow-[0_3px_8px_#371e7309];
 }
 .prompts button:hover svg {
-  transform: scale(1.12);
+  @apply [transform:scale(1.12)];
 }
 .conversation form {
-  background: white;
-  transition:
-    border-color 0.18s,
-    box-shadow 0.18s;
+  @apply bg-white [transition:border-color_0.18s,box-shadow_0.18s];
 }
 .conversation form:has(textarea:focus) {
-  border-color: #805bdb;
-  box-shadow: 0 0 0 3px #805bdb18;
+  @apply border-[#805bdb] shadow-[0_0_0_3px_#805bdb18];
 }
 .conversation form button:not(:disabled):hover svg {
-  transform: translateY(-3px);
+  @apply [transform:translateY(-3px)];
 }
 .conversation small {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: #67636d;
+  @apply flex items-center justify-center gap-[5px] text-[#67636d];
 }
 .turn blockquote {
-  border-left: 3px solid #d6c7ff;
-  padding: 3px 0 3px 15px;
+  @apply [border-left:3px_solid_#d6c7ff] p-[3px_0_3px_15px];
 }
 .turn button:hover svg {
-  transform: translate(2px, -2px);
-}
-.searching {
-  color: #6942c1;
-  animation: fade-in 0.6s infinite alternate;
+  @apply [transform:translate(2px,-2px)];
 }

@@ -21,15 +21,25 @@ const faqs = [
 
 export function Faq() {
   return (
-    <section id="faq" className="block-section">
-      <h2>Frequently asked questions</h2>
+    <section
+      id="faq"
+      className="block-section w-[min(92%,800px)] m-auto py-23.5 px-0 scroll-mt-2.5 max-[761px]:py-15 max-[761px]:px-0"
+    >
+      <h2 className="section-title mb-10.5 text-center">
+        Frequently asked questions
+      </h2>
       {faqs.map(([q, a]) => (
-        <details key={q}>
-          <summary>
+        <details
+          className="group border-b border-[#dfdfe2] dark:border-(--stroke) [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:opacity-0 [&::details-content]:overflow-clip [&::details-content]:[transition:height_0.28s_var(--settle),opacity_0.24s,content-visibility_0.28s_allow-discrete] open:[&::details-content]:h-auto open:[&::details-content]:opacity-100 motion-reduce:[&::details-content]:transition-none"
+          key={q}
+        >
+          <summary className="flex items-center justify-between gap-4 py-[23px] text-[19px] max-[761px]:text-[17px] font-medium tracking-[-0.02em] [&::-webkit-details-marker]:hidden group-open:text-[#6442bf] dark:group-open:text-(--lavender)">
             {q}
-            <Add />
+            <Add className="flex-none transition-transform group-open:rotate-45" />
           </summary>
-          <p>{a}</p>
+          <p className="leading-[1.65] text-[#55515c] dark:text-(--subtle) pb-6">
+            {a}
+          </p>
         </details>
       ))}
     </section>

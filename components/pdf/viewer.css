@@ -1,85 +1,25 @@
-.viewer {
-  flex: 1;
-  background: #f5f5f1;
-}
-.tools {
-  justify-content: center;
-  gap: 6px;
-  height: 62px;
-  flex: none;
-  font-size: 13px;
-  font-weight: 500;
-}
+@reference "tailwindcss";
 .tools button {
-  width: 34px;
-  border-radius: 50%;
+  @apply w-8.5 rounded-full;
 }
 .tools button:hover:not(:disabled) {
-  background: white;
+  @apply bg-white;
 }
 .tools svg {
-  width: 19px;
+  @apply w-[19px];
 }
 .tools i {
-  height: 20px;
-  border-left: 1px solid #d9d8d5;
-  margin: 0 12px;
-}
-.sheet {
-  overflow: auto;
-  flex: 1;
-  padding: 0 clamp(20px, 3vw, 64px) 36px;
-  overscroll-behavior: contain;
+  @apply h-5 [border-left:1px_solid_#d9d8d5] my-0 mx-3;
 }
 .sheet .react-pdf__Page {
-  width: fit-content;
-  margin: auto;
-  box-shadow:
-    0 2px 14px #2513440b,
-    0 1px 3px #2014340d;
-}
-.viewer {
-  background: #f4f3f0;
-}
-.tools {
-  background: #fcfbfa;
-  font-variant-numeric: tabular-nums;
+  @apply w-fit m-auto shadow-[0_2px_14px_#2513440b,0_1px_3px_#2014340d];
 }
 .tools span {
-  text-align: center;
-  min-width: 44px;
-}
-.zoom-value {
-  animation: arrive 0.2s var(--settle);
-}
-.read-progress {
-  flex: none;
-  height: 2px;
-  background: #ebe9e5;
+  @apply text-center min-w-11;
 }
 .read-progress div {
-  height: 100%;
-  background: #aa90ee;
-  transform-origin: left;
-  transition: scale 0.32s var(--settle);
-}
-.sheet {
-  padding-top: 22px;
+  @apply h-full bg-[#aa90ee] [transform-origin:left] [transition:scale_0.32s_var(--settle)];
 }
 .sheet .react-pdf__Page {
-  animation: arrive 0.27s var(--settle);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow:
-    0 3px 16px #2d234110,
-    0 1px 2px #281c3814;
-}
-.loading-page {
-  background: white;
-  display: grid;
-  place-items: center;
-  min-height: 48vh;
-  color: #756e7e;
-  border-radius: 8px;
-  animation: fade-in 0.24s 0.15s backwards;
+  @apply animate-[arrive_0.27s_var(--settle)] rounded-[8px] overflow-hidden shadow-[0_3px_16px_#2d234110,0_1px_2px_#281c3814];
 }

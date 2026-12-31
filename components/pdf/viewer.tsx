@@ -53,7 +53,10 @@ export function PdfViewer({
   }, [page, paper]);
 
   return (
-    <section className="viewer" aria-label="PDF reader">
+    <section
+      className="viewer min-h-0 flex flex-col min-w-0 flex-1 bg-[#f4f3f0]"
+      aria-label="PDF reader"
+    >
       <PdfToolbar
         page={page}
         count={pdf?.numPages}
@@ -61,22 +64,31 @@ export function PdfViewer({
         go={go}
         setZoom={(value) => setZoom({ base: defaultZoom, value })}
       />
-      <div className="read-progress" aria-hidden="true">
+      <div
+        className="read-progress flex-none h-0.5 bg-[#ebe9e5]"
+        aria-hidden="true"
+      >
         <div
           style={{ scale: pdf ? String(page / pdf.numPages) + " 1" : "0 1" }}
         />
       </div>
-      <div className="sheet" ref={paper}>
+      <div
+        className="sheet overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
+        ref={paper}
+      >
         <Document
           file={file}
           loading={
-            <div className="loading-page" role="status">
+            <div
+              className="loading-page bg-white grid place-items-center min-h-[48vh] text-[#756e7e] rounded-[8px] animate-[fade-in_0.24s_0.15s_backwards]"
+              role="status"
+            >
               Opening PDF…
             </div>
           }
           onLoadSuccess={setPdf}
           error={
-            <div className="missing">
+            <div className="missing m-auto grid gap-3.5 text-center">
               Unable to open this PDF.
               <button onClick={open}>Choose another file</button>
             </div>
@@ -86,7 +98,10 @@ export function PdfViewer({
             <Page
               key={page}
               loading={
-                <div className="loading-page" role="status">
+                <div
+                  className="loading-page bg-white grid place-items-center min-h-[48vh] text-[#756e7e] rounded-[8px] animate-[fade-in_0.24s_0.15s_backwards]"
+                  role="status"
+                >
                   Loading page…
                 </div>
               }

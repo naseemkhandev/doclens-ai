@@ -25,13 +25,15 @@ export function ChatComposer({
   const { ask, query, setQuery, busy, ai, status, cancel } = controller;
   return (
     <>
-      
       {status && (
-        <div role="alert" className="chat-error">
+        <div
+          role="alert"
+          className="chat-error text-[13px] text-[#744312] py-2.5 px-[13px] bg-[#fff6e2] rounded-[14px] mb-3 my-1.5 mx-5"
+        >
           {status}
         </div>
       )}
-      <div className="chat-actions">
+      <div className="chat-actions flex items-center gap-[7px] m-[6px_20px_10px] flex-wrap">
         {linked && (
           <button
             disabled={busy}
@@ -88,7 +90,9 @@ export function ChatComposer({
           {ai ? (
             <>
               <MagicStar size={17} variant="Bulk" />
-              <span className="provider-name">{ai.providerName}</span>
+              <span className="provider-name whitespace-nowrap text-ellipsis overflow-hidden max-w-[45%]">
+                {ai.providerName}
+              </span>
             </>
           ) : (
             <>

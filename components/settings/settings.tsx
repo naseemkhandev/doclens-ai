@@ -23,28 +23,31 @@ export default function Settings() {
   const active = useDocuments((s) => s.active);
   const [title, , Panel] = sections[section];
   return (
-    <div className="preferences">
+    <div className="preferences [--card:white] [--edge:#e8e6ec] [--muted:#696473] [--purple:#6740c6] [--tint:#f1ebff] bg-[#fafaf8] min-h-dvh text-[#201b2c] text-[15px] tracking-[-0.015em] dark:[--card:var(--surface)] dark:[--edge:var(--stroke)] dark:[--tint:var(--shade)] dark:[--purple:var(--lavender)] dark:[--muted:var(--subtle)] dark:text-[var(--ink)] dark:bg-[var(--night)]">
       <title>Settings · DocLens AI</title>
-      <div className="pref-head">
-        <Link href="/" className="pref-brand">
+      <div className="pref-head flex items-center gap-2.5 h-19 bg-[var(--card)] [border-bottom:1px_solid_var(--edge)] justify-between p-[0_5%] max-[581px]:h-[65px]">
+        <Link
+          href="/"
+          className="pref-brand flex items-center gap-[7px] text-[23px] max-[581px]:text-[18px] max-[581px]:gap-1"
+        >
           <Wordmark size={34} />
         </Link>
         <Link
-          className="return"
+          className="return flex items-center gap-2.5 font-[550] text-[14px] py-[11px] px-4.5 [border:1px_solid_var(--edge)] rounded-[40px] hover:bg-[var(--tint)] max-[581px]:text-[12px] max-[581px]:p-2.5 max-[581px]:gap-[5px]"
           href={active ? "/workspace#upload" : "/workspace"}
         >
           <ArrowLeft size={18} />
           Back to workspace
         </Link>
       </div>
-      <main className="pref-main">
-        <div className="pref-banner">
+      <main className="pref-main w-[min(1080px,91%)] m-[38px_auto_72px] max-[851px]:mt-5">
+        <div className="pref-banner [background:linear-gradient(95deg,#e8e2fc_1%,#eeeaffed_23%,transparent_70%),url(/meadow.webp)_center_71%_/_cover] text-[#251e38] rounded-[28px] py-9 px-11 mb-8 animate-[arrive_0.35s_var(--settle)] max-[851px]:p-[25px] max-[851px]:mb-4.5 max-[581px]:[background-position:0,60%_73%] max-[581px]:[background-image:linear-gradient(90deg,#ece6ff_0%,#ece6ffda_37%,transparent),url(/meadow.webp)]">
           <h1>Settings</h1>
           <p>Make DocLens your own.</p>
         </div>
-        <div className="pref-grid">
+        <div className="pref-grid grid grid-cols-[232px_1fr] items-start gap-9 max-[851px]:grid-cols-1 max-[851px]:gap-4.5">
           <div
-            className="pref-menu"
+            className="pref-menu grid gap-1.5 max-[851px]:flex max-[851px]:justify-center"
             role="group"
             aria-label="Settings categories"
           >
@@ -70,7 +73,7 @@ export default function Settings() {
           </div>
           <section
             key={section}
-            className="pref-panel"
+            className="pref-panel animate-[arrive_0.25s_var(--settle)] p-[34px_38px_12px] bg-[var(--card)] [border:1px_solid_var(--edge)] rounded-[28px] shadow-[0_6px_26px_#39254f04] min-w-0 max-[851px]:p-[24px_20px_8px] max-[581px]:p-[22px_14px_5px] max-[581px]:rounded-[20px]"
             aria-label={title}
           >
             <h2>{title}</h2>

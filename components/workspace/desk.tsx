@@ -34,7 +34,10 @@ export function Desk({
     paper.current?.scrollTo(0, 0);
   }
   return (
-    <div className="desk" data-chat={chat}>
+    <div
+      className="desk flex items-stretch gap-0 animate-[arrive_0.32s_var(--settle)] flex-1 min-h-0 min-w-0 max-[761px]:flex-col"
+      data-chat={chat}
+    >
       <div className="switch">
         <button aria-pressed={!chat} onClick={() => setChat(false)}>
           {!chat && (

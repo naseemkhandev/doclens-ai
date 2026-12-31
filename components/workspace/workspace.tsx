@@ -40,7 +40,7 @@ export default function Workspace() {
   }
   const entry = entries[active];
   return (
-    <div className="ws">
+    <div className="ws [--line:#e9e7ea] [--violet:#6743bd] h-dvh flex flex-col text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
       <WorkspaceHeader
         title={missing ? "Open a PDF" : entry.name}
         side={side}
@@ -49,7 +49,10 @@ export default function Workspace() {
         showWallet={showWallet}
       />
       <input {...getInputProps()} />
-      <div className="ws-body" data-open={side}>
+      <div
+        className="ws-body flex items-stretch gap-0 flex-1 min-h-0 min-w-0 [--rail:clamp(214px,17vw,274px)] overflow-hidden max-[1051px]:relative max-[1051px]:[--rail:min(280px,85vw)]"
+        data-open={side}
+      >
         <Sidebar
           side={side}
           close={() => setSide(false)}
@@ -58,7 +61,7 @@ export default function Workspace() {
           missing={missing}
         />
         {missing ? (
-          <div className="missing">
+          <div className="missing m-auto grid gap-3.5 text-center">
             Your local file closed on reload.
             <button className="new" onClick={open}>
               Choose PDF

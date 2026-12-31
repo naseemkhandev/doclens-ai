@@ -18,8 +18,8 @@ export default function Answer({
   const [copy, setCopy] = useState("");
   const pages = [...new Set(turn.passages.map((p) => p.page))];
   return (
-    <div className="answer">
-      <div className="answer-by">
+    <div className="answer min-w-0">
+      <div className="answer-by flex items-center gap-[7px] text-[var(--violet)] font-semibold mb-2.5 min-h-8">
         <MagicStar variant="Bulk" size={19} />
         {turn.provider}
         {!pending && (
@@ -41,12 +41,12 @@ export default function Answer({
         )}
       </div>
       {turn.summary && turn.partial && (
-        <div className="coverage">
+        <div className="coverage text-[13px] text-[#744312] py-2.5 px-[13px] bg-[#fff6e2] rounded-[14px] mb-3">
           Partial summary · Excerpts from {pages.length}{" "}
           {pages.length === 1 ? "page" : "pages"}
         </div>
       )}
-      <div className="prose-answer">
+      <div className="prose-answer min-w-0 leading-[1.7] text-[15px]">
         <Markdown
           remarkPlugins={[gfm]}
           skipHtml
@@ -69,13 +69,15 @@ export default function Answer({
         </Markdown>
       </div>
       {pending ? (
-        <span className="searching">
+        <span className="searching text-[#6942c1] animate-[fade-in_0.6s_infinite_alternate]">
           {turn.answer ? "Writing…" : "Waiting for response…"}
         </span>
       ) : (
         <>
           {turn.truncated && (
-            <div className="coverage">Response ended early.</div>
+            <div className="coverage text-[13px] text-[#744312] py-2.5 px-[13px] bg-[#fff6e2] rounded-[14px] mb-3">
+              Response ended early.
+            </div>
           )}
           <details className="evidence">
             <summary>

@@ -20,7 +20,7 @@ export function PrivacySettings() {
         Files and chats stay in memory until you reload or close this tab.
         Preferences are saved separately on this device.
       </p>
-      <div className="pref-row">
+      <div className="pref-row flex items-center gap-4 [border-top:1px_solid_var(--edge)] py-6 px-0 max-[581px]:gap-2 max-[581px]:py-[19px] max-[581px]:px-0">
         <Messages2 />
         <div>
           <h3>Chat history</h3>
@@ -37,7 +37,7 @@ export function PrivacySettings() {
           Clear chats
         </button>
       </div>
-      <div className="pref-row">
+      <div className="pref-row flex items-center gap-4 [border-top:1px_solid_var(--edge)] py-6 px-0 max-[581px]:gap-2 max-[581px]:py-[19px] max-[581px]:px-0">
         <DocumentText />
         <div>
           <h3>Current session</h3>
@@ -55,7 +55,7 @@ export function PrivacySettings() {
         held by your provider.
       </p>
       <div role="status">{notice}</div>
-      <div className="ws pref-dialog">
+      <div className="ws pref-dialog [--line:#e9e7ea] [--violet:#6743bd] h-dvh flex flex-col text-[#1a1820] [font:14px/1.5_var(--font-geist-sans),sans-serif] tracking-[-0.015em] overflow-hidden">
         <dialog
           ref={dialog}
           onClose={() => setAction(null)}
@@ -74,7 +74,7 @@ export function PrivacySettings() {
                   : "All questions and answers will be removed. Your PDFs will stay open."}{" "}
                 This can’t be undone.
               </p>
-              <div className="confirm-row">
+              <div className="confirm-row flex items-center gap-2.5 justify-end">
                 <button onClick={() => dialog.current?.close()}>Cancel</button>
                 <button
                   onClick={() => {

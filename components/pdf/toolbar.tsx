@@ -20,7 +20,7 @@ export function PdfToolbar({
   setZoom: (n: number) => void;
 }) {
   return (
-    <div className="tools">
+    <div className="tools flex items-center gap-1.5 justify-center h-15.5 flex-none text-[13px] font-medium bg-[#fcfbfa] tabular-nums max-[761px]:gap-0.5 max-[761px]:h-13">
       <button
         aria-label="Previous page"
         disabled={page <= 1}
@@ -46,7 +46,10 @@ export function PdfToolbar({
       >
         <Minus />
       </button>
-      <span key={zoom} className="zoom-value">
+      <span
+        key={zoom}
+        className="zoom-value animate-[arrive_0.2s_var(--settle)]"
+      >
         {zoom}%
       </span>
       <button

@@ -16,12 +16,14 @@ export function ChatMessage({
   const reduced = useReducedMotion();
 
   return (
-    <div className="turn">
+    <div className="turn mb-5 leading-[1.65]">
       <p>{question}</p>
       {turn.provider ? (
         <Answer turn={turn} go={go} pending={pending} />
       ) : pending ? (
-        <span className="searching">Reading document…</span>
+        <span className="searching text-[#6942c1] animate-[fade-in_0.6s_infinite_alternate]">
+          Reading document…
+        </span>
       ) : passages.length === 0 ? (
         "No matches found. Try another phrase."
       ) : (

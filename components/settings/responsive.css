@@ -1,124 +1,56 @@
+@reference "tailwindcss";
 @media (max-width: 850px) {
-  .pref-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .pref-menu {
-    display: flex;
-    justify-content: center;
-  }
   .pref-menu button {
-    flex: 1;
-    justify-content: center;
-    padding: 12px 4px;
-    gap: 6px;
+    @apply flex-1 justify-center py-3 px-1 gap-1.5;
   }
   .pref-menu a {
-    display: none;
-  }
-  .pref-panel {
-    padding: 24px 20px 8px;
-  }
-  .pref-main {
-    margin-top: 20px;
-  }
-  .pref-banner {
-    padding: 25px;
-    margin-bottom: 18px;
+    @apply hidden;
   }
 }
 @media (max-width: 580px) {
-  .pref-head {
-    height: 65px;
-  }
-  .pref-brand {
-    font-size: 18px;
-    gap: 4px;
-  }
   .pref-brand img {
-    width: 28px;
-  }
-  .return {
-    font-size: 12px;
-    padding: 10px;
-    gap: 5px;
-  }
-  .pref-banner {
-    background-position:
-      0,
-      60% 73%;
-    background-image:
-      linear-gradient(90deg, #ece6ff 0%, #ece6ffda 37%, transparent),
-      url(/meadow.webp);
+    @apply w-7;
   }
   .pref-banner p {
-    font-size: 14px;
+    @apply text-[14px];
   }
   .pref-menu button {
-    font-size: 12px;
-    flex-direction: column;
-    letter-spacing: -0.02em;
-  }
-  .pref-panel {
-    padding: 22px 14px 5px;
-    border-radius: 20px;
+    @apply text-[12px] flex-col tracking-[-0.02em];
   }
   .pref-panel h2 {
-    font-size: 24px;
+    @apply text-[24px];
   }
   .pref-panel p,
   .preferences h3 {
-    font-size: 14px;
-  }
-  .theme-options {
-    gap: 7px;
-    margin-bottom: 20px;
+    @apply text-[14px];
   }
   .theme-options label {
-    padding: 3px;
-    border-radius: 12px;
+    @apply p-[3px] rounded-[12px];
   }
   .mini {
-    height: 65px;
-    padding: 9px 6px 0;
-    border-radius: 9px;
+    @apply h-[65px] p-[9px_6px_0] rounded-[9px];
   }
   .mini > span {
-    padding: 8px 4px;
+    @apply py-2 px-1;
   }
   .mini i {
-    height: 4px;
-    margin: 4px 0;
-  }
-  .theme-name {
-    font-size: 12px;
-    justify-content: center;
-    padding: 9px 0 6px;
-    gap: 4px;
+    @apply h-1 my-1 mx-0;
   }
   .theme-name svg {
-    width: 15px;
+    @apply w-[15px];
   }
   .theme-name svg + svg {
-    display: none;
-  }
-  .pref-row {
-    gap: 8px;
-    padding: 19px 0;
+    @apply hidden;
   }
   .pref-row > svg {
-    display: none;
+    @apply hidden;
   }
   .pref-row p,
   .zoom-select select,
   .pref-panel .danger {
-    font-size: 12px;
-  }
-  .wallet-box {
-    flex-wrap: wrap;
-    padding: 16px;
+    @apply text-[12px];
   }
   .wallet-box button {
-    width: 100%;
+    @apply w-full;
   }
 }

@@ -1,14 +1,12 @@
+@reference "tailwindcss";
 .dark .ws {
-  --line: var(--stroke);
-  --violet: var(--lavender);
-  color: var(--ink);
+  @apply [--line:var(--stroke)] [--violet:var(--lavender)] text-[var(--ink)];
 }
 .dark :is(.ws-head, .ws-side, .tools, .conversation, .ws dialog, .opening) {
-  background: var(--surface);
-  color: var(--ink);
+  @apply [background:var(--surface)] text-[var(--ink)];
 }
 .dark .viewer {
-  background: #121117;
+  @apply bg-[#121117];
 }
 .dark
   .ws
@@ -22,9 +20,7 @@
     .prose-answer pre,
     .prose-answer table
   ) {
-  background: var(--raised);
-  color: var(--ink);
-  border-color: var(--stroke);
+  @apply bg-[var(--raised)] text-[var(--ink)] border-[var(--stroke)];
 }
 .dark
   .ws
@@ -43,18 +39,16 @@
     .evidence summary,
     .answer-by button
   ) {
-  color: var(--subtle);
+  @apply text-[var(--subtle)];
 }
 .dark .ws .connect {
-  background: #46336c;
-  color: white;
+  @apply bg-[#46336c] text-white;
 }
 .dark
   .ws
   button:not(.new, .primary, .connect, .shade, .notice):hover:not(:disabled),
 .dark .ws .settings-link:hover {
-  background: var(--shade);
-  color: white;
+  @apply bg-[var(--shade)] text-white;
 }
 .dark .ws .recents button[aria-current="true"],
 .dark .ws .turn button,
@@ -62,39 +56,35 @@
 .dark .ws .summarize,
 .dark .ws .tab-fill,
 .dark .ws .ai-flow label:has(:checked) {
-  background: var(--shade);
-  color: var(--lavender);
-  border-color: #685693;
+  @apply bg-[var(--shade)] text-[var(--lavender)] border-[#685693];
 }
 .dark .ws .prose-answer :is(h1, h2, h3, h4, h5, h6) {
-  color: var(--ink);
+  @apply text-[var(--ink)];
 }
 .dark .ws .conversation form:has(textarea:focus) {
-  box-shadow: 0 0 0 3px #b49aff30;
-  border-color: var(--lavender);
+  @apply shadow-[0_0_0_3px_#b49aff30] border-[var(--lavender)];
 }
 .dark .ws .wallet-modal > button:first-child {
-  color: #282039;
+  @apply text-[#282039];
 }
 .dark .ws .ai-scene div {
-  color: #673abc;
-  border-color: var(--surface);
+  @apply text-[#673abc] border-[var(--surface)];
 }
 .dark .ws .read-progress {
-  background: var(--stroke);
+  @apply bg-[var(--stroke)];
 }
 .dark .ws .magic {
-  box-shadow: 0 0 0 8px #392c56;
+  @apply shadow-[0_0_0_8px_#392c56];
 }
 .dark .ws .ai-error {
-  color: #852e23;
+  @apply text-[#852e23];
 }
 .dark .ws .ws-title {
-  border-color: var(--stroke);
+  @apply border-[var(--stroke)];
 }
 .dark .ws .tools button:disabled {
-  color: #777283;
+  @apply text-[#777283];
 }
 .dark .ws .notice {
-  color: #822a26;
+  @apply text-[#822a26];
 }

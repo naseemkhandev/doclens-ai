@@ -22,7 +22,7 @@ export function ConnectedAccount({
           ? "You can reconnect later. Your open PDFs and local search history will stay in this tab."
           : "AI questions and summaries share selected PDF text and recent AI turns with your provider. Switch to local search anytime."}
       </p>
-      <div className="linked-account">
+      <div className="linked-account flex gap-3 items-center bg-[#f5f3fc] rounded-[18px] m-[0_0_20px] text-left p-4 wrap-anywhere">
         <TickCircle size={24} variant="Bulk" />
         <div>
           <strong>{state.providerName}</strong>

@@ -18,20 +18,22 @@ export function Sidebar({
   const { entries, active } = useDocuments();
   return (
     <>
-      
       <button
         className="shade"
         inert={!side}
         aria-label="Close sidebar"
         onClick={close}
       />
-      <aside className="ws-side" inert={!side}>
+      <aside
+        className="ws-side w-[var(--rail)] [border-right:1px_solid_var(--line)] py-5.5 px-[15px] flex flex-col flex-none [transition:margin-left_0.29s_var(--settle),opacity_0.22s,translate_0.29s_var(--settle),visibility_0.29s] max-[1051px]:absolute max-[1051px]:inset-[0_auto_0_0] max-[1051px]:bg-white max-[1051px]:w-[265px] max-[1051px]:z-6"
+        inert={!side}
+      >
         <button className="new" onClick={open}>
           <Add />
           New document
         </button>
         <h2>Recent documents</h2>
-        <div className="recents">
+        <div className="recents flex-1 overflow-auto">
           {entries
             .map((doc, i) => (
               <button
@@ -48,7 +50,7 @@ export function Sidebar({
             ))
             .reverse()}
         </div>
-        <div className="privacy">
+        <div className="privacy rounded-[18px] flex items-center py-4 px-3 gap-2.5 my-3 mx-0 bg-[#f6f5f1] text-[13px]">
           <ShieldTick variant="Bulk" size={23} />
           <div>
             <strong>Session storage</strong>

@@ -16,14 +16,18 @@ export function WorkspaceHeader({
   showWallet: () => void;
 }) {
   return (
-    <div className="ws-head">
+    <div className="ws-head flex items-center gap-3.5 animate-[arrive_0.32s_var(--settle)] h-18 flex-none p-[0_26px_0_18px] [border-bottom:1px_solid_var(--line)] max-[761px]:h-15.5 max-[761px]:py-0 max-[761px]:px-3 max-[761px]:gap-1.5">
       <button aria-label="Toggle sidebar" aria-expanded={side} onClick={toggle}>
         <SidebarLeft />
       </button>
-      <Link href="/" className="ws-logo" aria-label="DocLens AI home">
+      <Link
+        href="/"
+        className="ws-logo flex items-center gap-2 text-[22px] max-[761px]:text-[0px] max-[761px]:gap-0"
+        aria-label="DocLens AI home"
+      >
         <Wordmark size={33} />
       </Link>
-      <div className="ws-title">
+      <div className="ws-title flex items-center gap-2.5 [border-left:1px_solid_#dedce1] pl-[25px] ml-3.5 min-w-0 h-6.5 max-[761px]:ml-1 max-[761px]:pl-2.5 max-[761px]:text-[13px]">
         <DocumentText size={20} />
         <strong>{title}</strong>
       </div>

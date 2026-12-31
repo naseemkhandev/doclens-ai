@@ -1,17 +1,7 @@
-.wallet-box {
-  background: var(--tint);
-  padding: 22px;
-  border-radius: 19px;
-  gap: 16px;
-  margin-bottom: 28px;
-  overflow-wrap: anywhere;
-}
+@reference "tailwindcss";
 .preferences .action {
-  background: #ffd152;
-  color: #211929;
-  border: 0;
-  padding: 12px 22px;
+  @apply bg-[#ffd152] text-[#211929] [border:0] py-3 px-5.5;
 }
 .preferences .action:hover {
-  background: #ffc539;
+  @apply bg-[#ffc539];
 }

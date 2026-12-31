@@ -1,64 +1,43 @@
+@reference "tailwindcss";
 .ws dialog {
-  padding: 34px;
-  margin: auto;
-  border-radius: 28px;
-  width: min(420px, 92%);
+  @apply p-8.5 m-auto rounded-[28px] w-[min(420px,92%)];
 }
 .ws dialog::backdrop {
-  background: #19162355;
-  backdrop-filter: blur(6px);
+  @apply bg-[#19162355] backdrop-blur-[6px];
 }
 .ws dialog > button:first-child {
-  position: absolute;
-  top: 20px;
-  right: 20px;
+  @apply absolute top-5 right-5;
 }
 .ws dialog h2 {
-  text-align: left;
-  font-size: 25px;
-  letter-spacing: -0.04em;
-  font-weight: 560;
-  margin-top: 16px;
+  @apply text-left text-[25px] tracking-[-0.04em] font-[560] mt-4;
 }
 .ws dialog p {
-  margin: 14px 0 22px;
-  color: #65626d;
+  @apply m-[14px_0_22px] text-[#65626d];
 }
 .ws dialog a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--violet);
-  font-weight: 600;
+  @apply inline-flex items-center gap-[7px] text-[var(--violet)] font-semibold;
 }
 .ws dialog,
 .ws dialog::backdrop {
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    display 0.2s allow-discrete,
-    overlay 0.2s allow-discrete,
-    transform 0.24s var(--settle);
+  @apply opacity-0 [transition:opacity_0.2s,display_0.2s_allow-discrete,overlay_0.2s_allow-discrete,transform_0.24s_var(--settle)];
 }
 .ws dialog {
-  transform: translateY(10px) scale(0.98);
+  @apply [transform:translateY(10px)_scale(0.98)];
 }
 .ws dialog[open],
 .ws dialog[open]::backdrop {
-  opacity: 1;
-  transform: none;
+  @apply opacity-100 [transform:none];
 }
 @starting-style {
   .ws dialog[open] {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    @apply opacity-0 [transform:translateY(10px)_scale(0.98)];
   }
   .ws dialog[open]::backdrop {
-    opacity: 0;
+    @apply opacity-0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .ws dialog::backdrop {
-    transition: none;
+    @apply transition-none;
   }
 }

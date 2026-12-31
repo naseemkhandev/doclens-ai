@@ -1,133 +1,69 @@
-.theme-options {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 28px;
-}
+@reference "tailwindcss";
 .theme-options label {
-  border-radius: 18px;
-  padding: 5px;
-  border: 1px solid var(--edge);
-  position: relative;
-  transition:
-    box-shadow 0.2s,
-    border-color 0.2s;
+  @apply rounded-[18px] p-[5px] [border:1px_solid_var(--edge)] relative [transition:box-shadow_0.2s,border-color_0.2s];
 }
 .theme-options input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
+  @apply absolute inset-0 opacity-0 w-full h-full;
 }
 .theme-options label:hover {
-  border-color: #baa3f9;
+  @apply border-[#baa3f9];
 }
 .theme-options label:has(:checked) {
-  box-shadow: 0 0 0 1px var(--purple);
-  border-color: var(--purple);
-  color: var(--purple);
+  @apply shadow-[0_0_0_1px_var(--purple)] border-[var(--purple)] text-[var(--purple)];
 }
 .theme-options label:has(:focus-visible) {
-  outline: 3px solid #b69cfd;
-  outline-offset: 4px;
-}
-.theme-name {
-  font-size: 14px;
-  gap: 7px;
-  padding: 13px 9px 9px;
-  font-weight: 550;
+  @apply [outline:3px_solid_#b69cfd] [outline-offset:4px];
 }
 .theme-name svg + svg {
-  margin-left: auto;
-  animation: unfold 0.25s var(--settle);
+  @apply ml-auto animate-[unfold_0.25s_var(--settle)];
 }
 .mini {
-  height: 106px;
-  display: flex;
-  border-radius: 13px;
-  background: #ece9f3;
-  overflow: hidden;
-  padding: 16px 14px 0;
+  @apply h-26.5 flex rounded-[13px] bg-[#ece9f3] overflow-hidden p-[16px_14px_0];
 }
 .mini > span {
-  flex: 1;
-  background: #fff;
-  box-shadow: 0 3px 16px #35245211;
-  border-radius: 10px 0 0;
-  padding: 12px 9px;
+  @apply flex-1 bg-[#fff] shadow-[0_3px_16px_#35245211] rounded-[10px_0_0] py-3 px-[9px];
 }
 .mini > span + span {
-  border-radius: 0 10px 0 0;
-  border-left: 1px solid #9084ab24;
+  @apply rounded-[0_10px_0_0] [border-left:1px_solid_#9084ab24];
 }
 .mini i {
-  display: block;
-  height: 6px;
-  margin: 7px 0;
-  border-radius: 10px;
-  background: #e7e3ef;
+  @apply block h-1.5 my-[7px] mx-0 rounded-[10px] bg-[#e7e3ef];
 }
 .mini i:first-child {
-  width: 40%;
-  margin: 0 0 12px;
-  background: #9264ee;
+  @apply w-[40%] m-[0_0_12px] bg-[#9264ee];
 }
 .mini i:last-child {
-  width: 70%;
+  @apply w-[70%];
 }
 .mini span + span i:first-child {
-  background: #ffcd48;
-  margin-left: auto;
-  width: 68%;
-  height: 15px;
+  @apply bg-[#ffcd48] ml-auto w-[68%] h-[15px];
 }
 .dark-mini {
-  background: #393345;
+  @apply bg-[#393345];
 }
 .system-mini {
-  background: linear-gradient(90deg, #ece9f3 50%, #393345 50%);
+  @apply [background:linear-gradient(90deg,#ece9f3_50%,#393345_50%)];
 }
 .dark-mini span,
 .system-mini span + span {
-  background: #211e2b;
+  @apply bg-[#211e2b];
 }
 .dark-mini i:not(:first-child),
 .system-mini span + span i:not(:first-child) {
-  background: #494357;
-}
-.zoom-select {
-  position: relative;
+  @apply bg-[#494357];
 }
 .zoom-select select {
-  padding-right: 38px;
-  appearance: none;
+  @apply pr-9.5 [appearance:none];
 }
 .zoom-select svg {
-  position: absolute;
-  top: 50%;
-  right: 14px;
-  translate: 0 -50%;
-  pointer-events: none;
-}
-.toggle {
-  padding: 4px;
-  border-radius: 30px;
-  width: 46px;
-  background: #87828e;
-  transition: background 0.2s;
+  @apply absolute top-[50%] right-3.5 [translate:0_-50%] pointer-events-none;
 }
 .toggle span {
-  width: 18px;
-  height: 18px;
-  display: block;
-  border-radius: 50%;
-  background: white;
-  transition: translate 0.23s var(--settle);
+  @apply w-4.5 h-4.5 block rounded-full bg-white [transition:translate_0.23s_var(--settle)];
 }
 .toggle[aria-checked="true"] {
-  background: var(--purple);
+  @apply bg-[var(--purple)];
 }
 .toggle[aria-checked="true"] span {
-  translate: 20px 0;
+  @apply [translate:20px_0];
 }

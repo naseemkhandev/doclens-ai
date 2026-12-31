@@ -7,7 +7,6 @@ import { UploadHero } from "@/components/landing/upload-hero";
 import { HowItWorks, Features } from "@/components/landing/overview";
 import { Faq } from "@/components/landing/faq";
 import { usePdfPicker } from "@/hooks/use-pdf-picker";
-import "./landing.css";
 
 export default function Landing() {
   const router = useRouter();

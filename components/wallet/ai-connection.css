@@ -1,200 +1,72 @@
+@reference "tailwindcss";
 .ws dialog.wallet-modal {
-  padding: 0;
-  width: min(456px, 94vw);
-  max-height: 92dvh;
-  overflow-y: auto;
-  border-radius: 30px;
-  box-shadow: 0 24px 100px #21173433;
+  @apply p-0 w-[min(456px,94vw)] max-h-[92dvh] overflow-y-auto rounded-[30px] shadow-[0_24px_100px_#21173433];
 }
 .ws .wallet-modal > button:first-child {
-  background: #fffffff2;
-  border-radius: 50%;
-  width: 36px;
-  top: 15px;
-  right: 15px;
-  z-index: 1;
-}
-.ai-flow {
-  text-align: center;
-  padding: 8px 8px 22px;
-}
-.ai-scene {
-  height: 113px;
-  border-radius: 23px;
-  background: #ede6fc url(/meadow.webp) center 84% / cover;
-  display: grid;
-  justify-items: center;
-  align-items: end;
+  @apply bg-[#fffffff2] rounded-full w-9 top-[15px] right-[15px] z-1;
 }
 .ai-scene div {
-  width: 69px;
-  height: 69px;
-  display: grid;
-  place-items: center;
-  background: #f0eaff;
-  color: var(--violet);
-  margin-bottom: -25px;
-  border: 5px solid white;
-  border-radius: 24px;
-  box-shadow: 0 3px 14px #32125b14;
-}
-.ai-content {
-  padding: 42px 23px 0;
-  animation: arrive 0.26s var(--settle);
+  @apply w-[69px] h-[69px] grid place-items-center bg-[#f0eaff] text-[var(--violet)] mb-[-25px] [border:5px_solid_white] rounded-[24px] shadow-[0_3px_14px_#32125b14];
 }
 .ws .ai-flow h2 {
-  text-align: center;
-  letter-spacing: -0.05em;
-  font-size: 29px;
-  line-height: 1.2;
-  margin: 0;
+  @apply text-center tracking-[-0.05em] text-[29px] leading-[1.2] m-0;
 }
 .ws .ai-content p {
-  margin: 10px auto 22px;
-  max-width: 325px;
-  line-height: 1.55;
+  @apply m-[10px_auto_22px] max-w-[325px] leading-[1.55];
 }
 .ai-flow fieldset {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 20px;
+  @apply grid [grid-template-columns:1fr_1fr] gap-2.5 mb-5;
 }
 .ai-flow label {
-  position: relative;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  border: 1px solid #e5e3e8;
-  border-radius: 17px;
-  padding: 16px;
-  font-weight: 550;
-  transition:
-    border-color 0.2s,
-    background 0.2s;
+  @apply relative cursor-pointer flex items-center justify-between gap-1 [border:1px_solid_#e5e3e8] rounded-[17px] p-4 font-[550] [transition:border-color_0.2s,background_0.2s];
 }
 .ai-flow label input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  cursor: pointer;
+  @apply absolute opacity-0 inset-0 cursor-pointer;
 }
 .ai-flow label:has(:focus-visible) {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
+  @apply [outline:2px_solid_var(--violet)] [outline-offset:2px];
 }
 .ai-flow label span {
-  width: 18px;
-  height: 18px;
-  margin: 1px;
-  border: 1.5px solid #cfcbd5;
-  border-radius: 50%;
+  @apply w-4.5 h-4.5 m-[1px] [border:1.5px_solid_#cfcbd5] rounded-full;
 }
 .ai-flow label:hover {
-  background: #faf9f5;
+  @apply bg-[#faf9f5];
 }
 .ai-flow label:has(:checked) {
-  color: #633db8;
-  background: #f4efff;
-  border-color: #9d7fe9;
+  @apply text-[#633db8] bg-[#f4efff] border-[#9d7fe9];
 }
 .ai-flow label svg {
-  animation: unfold 0.22s var(--settle);
+  @apply animate-[unfold_0.22s_var(--settle)];
 }
 .ws .wallet-modal .primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  background: #ffd152;
-  color: #1e1910;
-  font-size: 15px;
-  font-weight: 600;
-  border-radius: 30px;
-  min-height: 50px;
-  gap: 10px;
+  @apply flex items-center justify-center w-full bg-[#ffd152] text-[#1e1910] text-[15px] font-semibold rounded-[30px] min-h-12.5 gap-2.5;
 }
 .ws .wallet-modal .primary:hover:not(:disabled) {
-  background: #ffc432;
+  @apply bg-[#ffc432];
 }
 .ws .wallet-modal .secondary {
-  margin: 10px auto 0;
-  font-size: 13px;
-  padding: 0 12px;
-}
-.ai-note,
-.linked-account,
-.ai-error {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-.ai-note {
-  font-size: 12px;
-  justify-content: center;
-  color: #655e70;
-  margin: 18px 0 0;
+  @apply m-[10px_auto_0] text-[13px] py-0 px-3;
 }
 .ws .wallet-modal .ai-credit {
-  font-size: 13px;
-  margin-top: 16px;
-}
-.linked-account,
-.ai-error {
-  background: #f5f3fc;
-  border-radius: 18px;
-  margin: 0 0 20px;
-  text-align: left;
-  padding: 16px;
-  gap: 12px;
-  overflow-wrap: anywhere;
+  @apply text-[13px] mt-4;
 }
 .linked-account svg {
-  color: #288362;
+  @apply text-[#288362];
 }
 .linked-account small {
-  display: block;
-  color: #645c74;
-}
-.ai-error {
-  background: #fff1e8;
-  color: #903709;
+  @apply block text-[#645c74];
 }
 .ws .ai-flow .hint {
-  font-size: 13px;
-  margin: 14px auto;
-}
-.wallet-meter {
-  height: 4px;
-  border-radius: 8px;
-  background: #efeafa;
-  overflow: hidden;
+  @apply text-[13px] my-3.5 mx-auto;
 }
 .wallet-meter:before {
-  content: "";
-  display: block;
-  width: 40%;
-  height: 100%;
-  background: #7957d6;
-  animation: sweep 1.2s ease-in-out infinite;
+  @apply [content:""] block w-[40%] h-full bg-[#7957d6] animate-[sweep_1.2s_ease-in-out_infinite];
 }
 @media (max-width: 480px) {
-  .ai-content {
-    padding-inline: 10px;
-  }
   .ai-flow label {
-    padding: 14px 10px;
-    font-size: 13px;
-  }
-  .ai-scene {
-    height: 94px;
+    @apply py-3.5 px-2.5 text-[13px];
   }
   .ws .ai-flow h2 {
-    font-size: 26px;
-  }
-  .ai-note {
-    font-size: 11px;
+    @apply text-[26px];
   }
 }
