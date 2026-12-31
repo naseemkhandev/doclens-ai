@@ -20,10 +20,10 @@
 .conversation form > div {
   @apply text-[12px] gap-1.5 text-[#696470];
 }
-.ws form button {
+.conversation form button {
   @apply ml-auto w-9.5 h-9.5 rounded-full bg-[#ffd052] text-black;
 }
-.ws form button:disabled {
+.conversation form button:disabled {
   @apply text-[#584318];
 }
 .conversation small {

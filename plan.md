@@ -15,7 +15,7 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 ## Next up
 
 - [ ] Verify the complete workflow on a deployed domain with a real AI Wallet. Test denial, disconnect, streaming and a provider that returns a single response.
-- [ ] Add test fixtures for scanned, password-protected and malformed PDFs. Use generated, non-sensitive examples.
+- [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests.
 - [x] Search any range of up to 100 pages and show the pages searched for each response.
 - [x] Add keyboard navigation tests for the sidebar, viewer and chat.
 - [x] Offer conversation export and response regeneration.

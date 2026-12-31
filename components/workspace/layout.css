@@ -9,7 +9,7 @@
 .ws-title svg {
   @apply text-[#80788a];
 }
-.ws form button:hover:not(:disabled) {
+.conversation form button:hover:not(:disabled) {
   @apply bg-[#ffc636];
 }
 .ws-side h2 {

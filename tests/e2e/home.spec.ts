@@ -16,7 +16,9 @@ test("sample references navigate between PDF pages", async ({ page }) => {
     .getByRole("button", { name: "Page 2", exact: true })
     .first()
     .click();
-  await expect(page.getByText("Walking gently")).toBeAttached();
+  await expect(
+    page.getByLabel("PDF reader").getByText("Walking gently", { exact: true }),
+  ).toBeAttached();
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect(page.getByText("125%")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

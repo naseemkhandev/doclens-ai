@@ -57,3 +57,6 @@ next-env.d.ts
 # Keep personal documents outside version control
 *.pdf
 !public/alpine-meadows.pdf
+!tests/fixtures/locked.pdf
+!tests/fixtures/mixed.pdf
+!tests/fixtures/broken.pdf

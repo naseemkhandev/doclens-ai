@@ -8,6 +8,8 @@ import { type PDFDocumentProxy } from "pdfjs-dist";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import type { RefObject } from "react";
+import { UnlockPdf } from "./unlock-pdf";
+import { Scan } from "iconsax-reactjs";
 import { PdfToolbar } from "./toolbar";
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -33,6 +35,10 @@ export function PdfViewer({
   open: () => void;
   paper: RefObject<HTMLDivElement | null>;
 }) {
+  const [challenge, setChallenge] = useState<{
+    respond: (password: string) => void;
+    incorrect: boolean;
+  }>();
   const { zoom: defaultZoom } = usePreferences();
   const [customZoom, setZoom] = useState<{ base: number; value: number }>();
   const zoom =
@@ -87,21 +93,24 @@ export function PdfViewer({
       className="viewer h-full overflow-hidden min-h-0 flex flex-col min-w-0 flex-1 bg-[#f4f3f0]"
       aria-label="PDF reader"
     >
-      <PdfToolbar
-        page={page}
-        count={pdf?.numPages}
-        zoom={zoom}
-        go={go}
-        setZoom={changeZoom}
-      />
-      <div
-        className="read-progress flex-none h-0.5 bg-[#ebe9e5]"
-        aria-hidden="true"
-      >
-        <div
-          style={{ scale: pdf ? String(page / pdf.numPages) + " 1" : "0 1" }}
-        />
-      </div>
+      {pdf && (
+        <>
+          {" "}
+          <PdfToolbar
+            page={page}
+            count={pdf.numPages}
+            zoom={zoom}
+            go={go}
+            setZoom={changeZoom}
+          />
+          <div
+            className="read-progress flex-none h-0.5 bg-[#ebe9e5]"
+            aria-hidden="true"
+          >
+            <div style={{ scale: String(page / pdf.numPages) + " 1" }} />
+          </div>
+        </>
+      )}
       <div
         className="sheet min-h-0 overflow-auto flex-1 p-[0_clamp(20px,3vw,64px)_36px] overscroll-contain pt-5.5 max-[1051px]:px-3.5 max-[761px]:pt-3.5"
         ref={paper}
@@ -110,36 +119,82 @@ export function PdfViewer({
         role="region"
       >
         <Document
+          className={pdf ? undefined : "grid min-h-full content-center"}
           file={file}
+          suspense={false}
+          onPassword={(respond, reason) =>
+            setChallenge({
+              respond,
+              incorrect: reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD,
+            })
+          }
           loading={
-            <div
-              className="loading-page bg-white grid place-items-center min-h-[48vh] text-[#756e7e] rounded-[8px] animate-[fade-in_0.24s_0.15s_backwards]"
-              role="status"
-            >
-              Opening PDF…
-            </div>
+            challenge ? (
+              <UnlockPdf
+                incorrect={challenge.incorrect}
+                open={open}
+                submit={(password) => {
+                  setChallenge(undefined);
+                  challenge.respond(password);
+                }}
+              />
+            ) : (
+              <ReaderLoading label="Opening PDF…" />
+            )
           }
           onLoadSuccess={setPdf}
           error={<DocumentEmpty open={open} />}
         >
           {width > 0 && (
-            <Page
+            <ReaderPage
               key={page}
-              loading={
-                <div
-                  className="loading-page bg-white grid place-items-center min-h-[48vh] text-[#756e7e] rounded-[8px] animate-[fade-in_0.24s_0.15s_backwards]"
-                  role="status"
-                >
-                  Loading page…
-                </div>
-              }
-              pageNumber={page}
+              page={page}
               width={(Math.min(width, 850) * zoom) / 100}
-              renderAnnotationLayer={false}
             />
           )}
         </Document>
       </div>
     </section>
+  );
+}
+
+function ReaderLoading({ label }: { label: string }) {
+  return (
+    <div
+      className="loading-page grid place-items-center min-h-[48vh] rounded-lg bg-card text-muted-foreground motion-safe:animate-[fade-in_0.24s_0.15s_backwards]"
+      role="status"
+    >
+      {label}
+    </div>
+  );
+}
+
+function ReaderPage({ page, width }: { page: number; width: number }) {
+  const [noText, setNoText] = useState(false);
+  return (
+    <>
+      {noText && (
+        <div
+          role="status"
+          className="mx-auto mb-3 flex max-w-[850px] items-center gap-3 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground motion-safe:animate-[fade-in_0.2s]"
+        >
+          <Scan size={21} className="shrink-0" aria-hidden />
+          <p>
+            No selectable text on this page. Run OCR on the PDF and reopen it to
+            search this page.
+          </p>
+        </div>
+      )}
+      <Page
+        suspense={false}
+        loading={<ReaderLoading label="Loading page…" />}
+        pageNumber={page}
+        width={width}
+        renderAnnotationLayer={false}
+        onGetTextSuccess={({ items }) =>
+          setNoText(!items.some((item) => "str" in item && item.str.trim()))
+        }
+      />
+    </>
   );
 }
