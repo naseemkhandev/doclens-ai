@@ -43,3 +43,17 @@ next-env.d.ts
 # Playwright
 /playwright-report/
 /test-results/
+
+# Publish the blank configuration template only
+!.env.example
+.pnpm-store/
+*.key
+*.p12
+*.pfx
+*.log
+/playwright/.auth/
+/blob-report/
+/.local/
+# Keep personal documents outside version control
+*.pdf
+!public/alpine-meadows.pdf

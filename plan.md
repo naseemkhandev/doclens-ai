@@ -1,0 +1,28 @@
+# DocLens AI roadmap
+
+This roadmap describes priorities, not release commitments. Check [open issues](https://github.com/naseemkhandev/doclens-ai/issues) before starting a larger change.
+
+## Available today
+
+- [x] Local PDF preview, text search, zoom and page navigation
+- [x] Responsive workspace with a bundled sample and reduced-motion support
+- [x] AI Wallet connection, disconnect and provider preference
+- [x] Streaming Markdown responses, summaries, source excerpts and page links
+- [x] In-memory document history, cancellation and local search controls
+
+## Next up
+
+- [ ] Verify the complete workflow on a deployed domain with a real AI Wallet. Test denial, disconnect, streaming and a provider that returns a single response.
+- [ ] Add test fixtures for scanned, password-protected and malformed PDFs. Use generated, non-sensitive examples.
+- [ ] Improve retrieval on longer documents and show which pages were searched.
+- [ ] Add keyboard navigation tests for the sidebar, viewer and chat.
+- [ ] Offer conversation export and response regeneration.
+
+## Ideas for discussion
+
+- Opt-in local history with clear retention controls and deletion
+- Document statistics, thumbnails and in-page highlighting
+- Theme preferences and a keyboard shortcut reference
+- Multi-document comparison with distinct citations for each source
+
+Keep local reading and search usable without a wallet. Discuss any new persistence, network requests or changes to provider context before implementing them.

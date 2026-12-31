@@ -7,9 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run tests/unit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -46,5 +47,15 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.14.0",
+  "description": "Search PDFs locally or use TensorPass AI Wallet for answers and summaries with page references.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naseemkhandev/doclens-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/naseemkhandev/doclens-ai/issues"
+  },
+  "homepage": "https://github.com/naseemkhandev/doclens-ai#readme"
 }

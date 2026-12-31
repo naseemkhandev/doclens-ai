@@ -1,31 +1,137 @@
-# DocLens AI
+<div align="center">
+  <img src="app/icon.svg" width="72" alt="">
+  <h1>DocLens AI</h1>
+  <p><strong>Ask a question. Open the page behind the answer.</strong></p>
+  <p>Search PDFs in your browser or connect your own AI account for answers and summaries.</p>
 
-A PDF assistant using TensorPass AI Connect. See [the development plan](plan.md) for scope and milestones. The landing page supports local PDF preview and a guided sample. Connect AI Wallet to ask questions or choose **Summarize PDF**.
+  [![CI](https://github.com/naseemkhandev/doclens-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/naseemkhandev/doclens-ai/actions/workflows/ci.yml)
+  [![License: MIT](https://img.shields.io/badge/license-MIT-7652cf)](LICENSE)
+  [![Node.js 26](https://img.shields.io/badge/Node.js-26-38764a)](.nvmrc)
+  [![pnpm 12.14.0](https://img.shields.io/badge/pnpm-12.14.0-f5bf42)](package.json)
 
-## Local development
+  [Quick start](#quick-start) · [AI Wallet](#connect-ai-wallet) · [Privacy](#where-your-data-goes) · [Deploy](#deploy-on-vercel) · [Contribute](CONTRIBUTING.md) · [Roadmap](plan.md)
+</div>
 
-Use pnpm from the project root.
+![DocLens workspace showing a question about fragile roots and the cited passage on page 2 of Alpine Meadows](docs/images/workspace.jpg)
+
+## Try it in a minute
+
+1. [Start the app](#quick-start) and select **Try a sample document**. The three-page [Alpine Meadows field guide](public/alpine-meadows.pdf) is included.
+2. Choose **How can I protect fragile roots?** Local search returns passages from the PDF without an account.
+3. Select **Page 2** to open *Walking gently*. On a phone, switch between **Document** and **Chat**.
+4. Optionally [connect a wallet](#connect-ai-wallet) to summarize the PDF, ask follow-up questions and compare an answer with its source excerpts.
+
+<details>
+<summary>Preview the landing page and wallet setup</summary>
+
+![DocLens upload area and sample document button](docs/images/home.jpg)
+
+<img src="docs/images/connect.png" alt="AI Wallet setup with provider choices" width="380">
+
+</details>
+
+## Quick start
+
+Use Node.js 26 and pnpm 12.14.0. The repository pins both versions in [.nvmrc](.nvmrc) and [package.json](package.json). If needed, [install pnpm](https://pnpm.io/installation) first.
 
 ```sh
+git clone https://github.com/naseemkhandev/doclens-ai.git
+cd doclens-ai
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). You can read and search documents immediately. Local mode needs no database, provider credentials or environment file.
 
-## Checks
+## Connect AI Wallet
 
-Run `pnpm lint`, `pnpm typecheck` and `pnpm build` before submitting changes.
-Use `pnpm test` for Vitest. Run `pnpm build` before `pnpm test:e2e` to test the production build with Playwright. Install the browser with `pnpm exec playwright install chromium`.
+DocLens uses [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is an independent community project.
 
-With Google Chrome already installed, use `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e` to skip the Chromium download.
+1. Copy [.env.example](.env.example) to `.env.local` and set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` to the **public site key** for your domain. Restart the dev server after changing it. Never use a provider secret here.
+2. In the workspace, choose **Connect AI**. If no wallet is detected, follow **Set up AI Wallet**. Some extensions need a page reload, so try the sample first.
+3. Pick a preferred provider if supported and approve in the wallet. Your wallet determines which accounts and models are available.
+4. Select **Summarize PDF** or send a question. Responses stream when supported. You can stop a request, copy a response, expand **Source excerpts** or switch back to **Local search**.
+5. Select **AI connected** to review or disconnect the account. Clearing documents does not revoke wallet access.
 
-## TensorPass AI Wallet
+Without a site key, the SDK may warn about missing configuration. Automated tests simulate wallet responses. Live access depends on your domain, wallet and provider. Provider limits and charges may apply.
 
-Open the sample in the workspace and choose **Connect AI**. DocLens loads AI Connect on demand. A compatible wallet lets you choose a preferred provider here. Other wallets handle account selection during approval. Select **AI connected** to review the linked account or disconnect.
+## Where your data goes
 
-Set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` in `.env.local` to the public site key for your domain, then restart Next.js. Never use a provider secret here. Without a site key, the SDK warns about the missing configuration. The connection tests use a simulated wallet and do not verify live provider access.
+| Action | Data flow |
+| --- | --- |
+| Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
+| Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |
+| Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |
+| Ask AI | Your provider receives the question, selected excerpts and up to two recent AI turns for that document and wallet session. |
+| Summarize | The provider receives sampled text from across the PDF and the summary request. A short document may fit in full. |
+| Clear session | **Settings → Clear session and open sample** resets local documents and history. Reloading also clears them. Provider records are separate. |
 
-AI mode sends the question, selected PDF text and up to two previous AI turns from this document and wallet session. Responses stream when supported. Select **Local search** to search without sending content. Clearing documents does not disconnect the wallet.
+Only use documents you have permission to share. Review your provider’s data practices before using AI mode. Keep private PDFs outside the project, especially the publicly served `public/` directory.
 
-Questions search the first 100 pages for up to eight excerpts. Summaries use a text budget of 16,000 characters across up to 16 evenly spaced pages. Partial summaries are labeled. Citation buttons only open pages included in the request. Check the underlying excerpts for accuracy.
+### Limits worth knowing
+
+- Open one PDF at a time, up to **20 MiB per file**. Multiple documents can stay open in the same tab. Scanned pages need OCR before text search will work.
+- Questions search the **first 100 pages**. Local search returns up to three matches. AI questions use up to eight excerpts.
+- Summaries sample up to **16 evenly spaced pages** with a 16,000-character text budget. The UI labels incomplete coverage.
+- Citation buttons link only to pages included in the request. Check the source yourself, since a valid page number does not guarantee a correct interpretation.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[PDF in browser] --> B[PDF.js text by page]
+  B --> C{Mode}
+  C -->|Local| D[Rank matching passages]
+  C -->|AI| E[Select excerpts]
+  E --> F[TensorPass AI Wallet]
+  F --> G[Connected provider]
+  G --> H[Markdown answer]
+  H --> I[Page references]
+  D --> I
+  I --> J[PDF viewer]
+```
+
+| Area | Implementation |
+| --- | --- |
+| Interface | [Next.js App Router](app), React, TypeScript, Tailwind CSS, Motion and Iconsax |
+| Reader and chat | [Workspace](app/workspace/reader.tsx) and [Markdown rendering](app/workspace/answer.tsx) |
+| Account access | [AI Connect integration](app/workspace/ai-connection.tsx) |
+| Retrieval | [Page sampling, ranking and citation handling](lib/document-chat.ts) |
+| Session state | [Zustand document store](lib/documents.ts) |
+
+## Test and build
+
+```sh
+pnpm check
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+`pnpm check` runs ESLint, TypeScript and Vitest. Playwright starts the production build on port 3187. With Chrome installed, macOS and Linux users can skip the Chromium download and run `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`. No wallet or live provider is needed for CI.
+
+**Troubleshooting** · If the PDF worker version differs from the renderer, reinstall with the committed lockfile. Update `react-pdf` and `pdfjs-dist` together. If a build fails while fetching Geist, check access to Google Fonts from the build environment.
+
+## Deploy on Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnaseemkhandev%2Fdoclens-ai)
+
+For an existing fork, [import the GitHub repository](https://vercel.com/new) and select the **Next.js** preset. Use the repository root and leave the build and output settings at their framework defaults.
+
+| Setting | Value |
+| --- | --- |
+| [Node.js version](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) | 26.x |
+| [Package manager](https://vercel.com/docs/package-managers) | Set `ENABLE_EXPERIMENTAL_COREPACK=1` for Preview and Production to use the exact pnpm version in package.json. |
+| [Environment variables](https://vercel.com/docs/environment-variables) | Add `NEXT_PUBLIC_TENSORPASS_SITE_KEY` for the production domain. Use a separate key for an authorized preview domain or test local mode there. |
+
+You can deploy local search first, then register the stable domain with TensorPass. Follow the [AI Connect domain verification instructions](https://github.com/tensorpass/aiconnect) and redeploy after changing public variables. Verify the sample, page links, wallet approval, a real answer and disconnect on the production URL.
+
+## Contribute
+
+Anyone can fork the project and open a pull request. Start with the [contribution guide](CONTRIBUTING.md), [roadmap](plan.md) or [open issues](https://github.com/naseemkhandev/doclens-ai/issues). Documentation, accessibility improvements and reproducible bug reports are welcome.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), never in a public issue.
+
+## License and credits
+
+[MIT](LICENSE) © 2026 Naseem Khan and DocLens AI contributors. Dependencies retain their own licenses. See the [TensorPass notice](NOTICE). The sample field guide and generated meadow artwork were created for this project.

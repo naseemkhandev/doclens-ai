@@ -1,0 +1,48 @@
+# Contributing to DocLens AI
+
+Anyone can open an issue or pull request. You can contribute without a wallet, paid subscription or access to the production deployment.
+
+## Pick a change
+
+- For small corrections and reproducible bugs, open a focused pull request directly.
+- For a new feature or a change to document storage, network access or AI context, open a [feature request](https://github.com/naseemkhandev/doclens-ai/issues/new/choose) first so we can discuss the trade-offs.
+- For a suspected vulnerability, follow [SECURITY.md](SECURITY.md). Do not post a public reproduction.
+
+Read the [code of conduct](CODE_OF_CONDUCT.md). The [roadmap](plan.md) lists useful starting points.
+
+## Work from a fork
+
+Fork the repository on GitHub and replace YOUR-USERNAME below with your handle. Use Node.js 26 and the pnpm version in package.json.
+
+```sh
+git clone https://github.com/YOUR-USERNAME/doclens-ai.git
+cd doclens-ai
+git remote add upstream https://github.com/naseemkhandev/doclens-ai.git
+git switch -c fix/keyboard-navigation
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the bundled sample at [localhost:3000](http://localhost:3000). For wallet work, start with the simulated provider in [the connection tests](tests/e2e/connection.spec.ts).
+
+## Review checklist
+
+- Keep the change scoped. Explain user-visible behavior and important trade-offs.
+- Use TypeScript, Iconsax components, keyboard-accessible controls and reduced-motion support. Check desktop and narrow screens.
+- Keep PDF processing local by default. Avoid logging document text, wallet data and conversation content.
+- Add a regression test where practical. Keep test inputs synthetic. Use pnpm and commit lockfile changes alongside intentional dependency updates.
+- Never commit private PDFs, environment files, credentials or personal screenshots. Review the staged diff before pushing.
+
+```sh
+pnpm check
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+git diff --check
+```
+
+## Submit
+
+Commit the intended files, push your branch to your fork and open a pull request targeting `main`. Describe what you tested, include screenshots for UI changes and note any checks you could not run. Documentation-only fixes can list the commands or links you checked.
+
+By submitting a contribution, you agree to license it under the project's [MIT license](LICENSE). Only submit material you have permission to share.
