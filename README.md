@@ -69,6 +69,8 @@ The optional flow uses a ten-minute HTTP-only cookie for authorization state and
 
 Select the page counter in the reader toolbar to open **Browse pages**. Choose a thumbnail or enter a page number and press Enter. Previews render locally in groups of six. Press Escape to return without changing pages.
 
+Select the chart icon in **Browse pages** to open **Document statistics**. DocLens checks every page locally and estimates reading time at 200 words per minute using selectable text. You can jump to the first page without text. Closing the statistics view stops an unfinished scan.
+
 ## Keyboard shortcuts
 
 Open **Shortcuts** in the workspace sidebar or press `?` outside a text field. Press `B` to toggle the sidebar, Left or Right to change pages, `+` or `-` to zoom, and `0` to fit the page width. Press `/` to focus the question box and Escape to return to the reader without losing your draft. The guide reflects your Enter-to-send preference.

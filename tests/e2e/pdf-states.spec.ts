@@ -46,9 +46,13 @@ test("choose a working file after a malformed PDF", async ({ page }) => {
   const reader = page.getByLabel("PDF reader");
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 740 });
-    await expect
-      .poll(() => reader.locator('[data-slot="empty"]').boundingBox())
-      .toEqual(await reader.boundingBox());
+    await expect(async () => {
+      const pane = await reader.boundingBox();
+      expect(pane).not.toBeNull();
+      expect(await reader.locator('[data-slot="empty"]').boundingBox()).toEqual(
+        pane,
+      );
+    }).toPass({ timeout: 5000 });
   }
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Choose another file" }).click();
