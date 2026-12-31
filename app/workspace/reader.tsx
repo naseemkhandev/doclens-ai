@@ -5,7 +5,7 @@ import type { ConnectedState } from "@tensorpass/aiconnect";
 import { generate, retrieve, summaryPrompt } from "@/lib/document-chat";
 import Answer from "./answer";
 import Link from "next/link";
-import Image from "next/image";
+import { Wordmark } from "@/components/wordmark";
 import { Document, Page, pdfjs } from "react-pdf";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -86,9 +86,8 @@ export default function Reader() {
         >
           <SidebarLeft />
         </button>
-        <Link href="/" className="ws-logo">
-          <Image src="/icon.svg" alt="" width={35} height={35} />
-          DocLens <span>AI</span>
+        <Link href="/" className="ws-logo" aria-label="DocLens AI home">
+          <Wordmark size={33} />
         </Link>
         <div className="ws-title">
           <DocumentText size={20} />

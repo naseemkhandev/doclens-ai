@@ -22,7 +22,7 @@ import {
 import { useDropzone } from "react-dropzone";
 import { useRouter } from "next/navigation";
 import { useDocuments } from "@/lib/documents";
-import Image from "next/image";
+import { Wordmark } from "@/components/wordmark";
 import "./landing.css";
 
 const links = [
@@ -69,8 +69,7 @@ const faqs = [
 function Brand() {
   return (
     <a className="brand" href="#top">
-      <Image src="/icon.svg" alt="" width={39} height={39} />
-      DocLens<span>AI</span>
+      <Wordmark size={37} />
     </a>
   );
 }

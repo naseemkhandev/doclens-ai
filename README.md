@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="app/icon.svg" width="72" alt="">
+  <img src="docs/images/doclens-mark.png" width="72" alt="">
   <h1>DocLens AI</h1>
   <p><strong>Ask a question. Open the page behind the answer.</strong></p>
   <p>Search PDFs in your browser or connect your own AI account for answers and summaries.</p>

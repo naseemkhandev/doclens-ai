@@ -44,14 +44,7 @@ footer {
 }
 .brand {
   font-size: 24px;
-  letter-spacing: -1.15px;
-  font-weight: 680;
   gap: 8px;
-}
-.brand span {
-  color: #7652df;
-  margin-left: -3px;
-  font-weight: 550;
 }
 nav {
   gap: 38px;
