@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("home page loads with a visible heading", async ({ page }) => {
@@ -26,7 +27,7 @@ test("sample references navigate between PDF pages", async ({ page }) => {
     );
   await expect.poll(highlighted).toContain("fragile roots");
   await page.getByRole("button", { name: "Zoom in" }).click();
-  await expect(page.getByText("125%")).toBeVisible();
+  await expect(page.getByLabel("PDF reader").getByText("125%")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Chat", exact: true }).click();
   await page
@@ -103,4 +104,54 @@ test("composer shows one focus treatment and external links use SVG icons", asyn
     exact: true,
   });
   await expect(link.locator("svg")).toBeVisible();
+});
+
+test("reader sections open a chapter, apply preferences and resume the same page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Reader", exact: true }).click();
+  await page.getByRole("button", { name: /Life among flowers/ }).click();
+  await expect(page.getByText("A race for nectar")).toBeVisible();
+  await page.getByLabel("Default zoom").selectOption("125");
+  await page.getByRole("switch", { name: "Enter to send" }).click();
+  await page.getByRole("button", { name: "Open page 3" }).click();
+  await expect(page.getByText("Page 3 of 3")).toBeVisible();
+  await expect(page.getByLabel("PDF reader").getByText("125%")).toBeVisible();
+  await page.getByRole("link", { name: "DocLens AI home" }).click();
+  const session = page.getByRole("region", { name: "Open in this tab" });
+  await session
+    .getByRole("button", { name: /Alpine meadows.pdf Page 3/ })
+    .click();
+  await expect(page.getByText("Page 3 of 3")).toBeVisible();
+  await page.goto("/settings");
+  await expect(page.getByLabel("Default zoom")).toHaveValue("125");
+  await expect(page.getByRole("switch")).not.toBeChecked();
+});
+
+test("mobile reader sections keep long filenames inside the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "report".repeat(20) + ".pdf",
+      mimeType: "application/pdf",
+      buffer: await readFile("public/alpine-meadows.pdf"),
+    });
+  await expect(page).toHaveURL(/dashboard#upload/);
+  await page.getByRole("link", { name: "DocLens AI home" }).click();
+  const file = page.getByRole("button", { name: /reportreport/ });
+  await expect(file).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+  await file.click();
+  await expect(page).toHaveURL(/dashboard#upload/);
+  await expect(page.locator(".ws-title")).toContainText("reportreport");
 });

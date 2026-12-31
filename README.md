@@ -30,6 +30,14 @@
 
 </details>
 
+## Reader tools on the homepage
+
+Select **Reader** in the main navigation to reach three tools. All three work without signing in.
+
+- **Explore the field guide** previews a passage from each chapter. Select **Open page** to jump to that page in the bundled PDF.
+- **Set up your reader** changes the default zoom and Enter-to-send preference for this browser. The same controls are available in Settings.
+- **Open in this tab** lists the sample and your open PDFs. Use the DocLens logo to return home, then select a document to resume its page and conversation. Reloading clears the tab’s documents and chats. Saved cloud copies remain accessible from the dashboard sidebar.
+
 ## Quick start
 
 Use Node.js 26 and pnpm 12.14.0. The repository pins both versions in [.nvmrc](.nvmrc) and [package.json](package.json). If needed, [install pnpm](https://pnpm.io/installation) first.

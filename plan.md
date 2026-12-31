@@ -4,6 +4,7 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 
 ## Available today
 
+- [x] Preview sample chapters, set reading preferences and resume open PDFs from the homepage
 - [x] Shared header spacing, panel styles and button states across light and dark themes
 - [x] Local PDF preview, text search, zoom and page navigation
 - [x] Responsive workspace with a bundled sample and reduced-motion support

@@ -9,6 +9,7 @@ import { CloseCircle, ExportSquare, HamburgerMenu } from "iconsax-reactjs";
 const links = [
   ["how", "How it works"],
   ["features", "Features"],
+  ["reader", "Reader"],
   ["faq", "FAQ"],
 ];
 function Brand() {
@@ -31,7 +32,7 @@ export function LandingHeader() {
     >
       <Brand />
       <nav
-        className={`max-[761px]:absolute max-[761px]:-translate-x-1/2 flex items-center gap-9.5 text-[15px] font-medium max-[921px]:gap-4.5 max-[761px]:left-1/2 ${menu ? "expanded animate-[arrive_0.22s_var(--settle)] max-[761px]:grid max-[761px]:top-[95%] max-[761px]:bg-white max-[761px]:w-full max-[761px]:p-6 max-[761px]:rounded-[16px] max-[761px]:shadow-[0_10px_30px_#38235a22] dark:max-[761px]:bg-(--surface)" : "max-[761px]:hidden"}`}
+        className={`max-[761px]:absolute max-[761px]:-translate-x-1/2 flex items-center gap-8 text-[15px] font-medium max-[1200px]:gap-4 max-[761px]:left-1/2 ${menu ? "expanded animate-[arrive_0.22s_var(--settle)] max-[761px]:grid max-[761px]:top-[95%] max-[761px]:bg-white max-[761px]:w-full max-[761px]:p-6 max-[761px]:rounded-[16px] max-[761px]:shadow-[0_10px_30px_#38235a22] dark:max-[761px]:bg-(--surface)" : "max-[761px]:hidden"}`}
         aria-label="Main"
       >
         {links.map(([id, text]) => (
