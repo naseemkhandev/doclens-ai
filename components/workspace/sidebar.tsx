@@ -6,7 +6,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
 import { Kbd } from "@/components/ui/kbd";
 import {
-  Cloud,
   Keyboard,
   Login,
   Logout,
@@ -54,21 +53,19 @@ export function Sidebar({
           <Add />
           New document
         </Button>
-        <div className="recents min-h-36 flex-1 overflow-y-auto overflow-x-hidden">
+        <section
+          aria-labelledby="recent-documents"
+          className="recents min-h-36 flex-1 overflow-y-auto overflow-x-hidden"
+        >
+          <h2 id="recent-documents">Recent documents</h2>
           {email && (
-            <section aria-label="Saved PDFs" className="grid min-w-0 gap-1">
-              <h2 className="flex items-center gap-2">
-                <Cloud size={17} aria-hidden /> Saved PDFs
-              </h2>
-              <SavedFiles
-                key={email}
-                file={!missing && typeof file !== "string" ? file : undefined}
-                choose={choose}
-                onListed={setListed}
-              />
-            </section>
+            <SavedFiles
+              key={email}
+              file={!missing && typeof file !== "string" ? file : undefined}
+              choose={choose}
+              onListed={setListed}
+            />
           )}
-          <h2>Recent documents</h2>
 
           {entries
             .map((doc, i) =>
@@ -79,6 +76,7 @@ export function Sidebar({
                   variant="plain"
                   size="auto"
                   key={i}
+                  title={doc.name}
                   aria-current={!missing && active === i}
                   onClick={() => choose(i)}
                 >
@@ -91,7 +89,7 @@ export function Sidebar({
               ),
             )
             .reverse()}
-        </div>
+        </section>
         <div className="privacy rounded-[18px] flex items-center py-4 px-3 gap-2.5 my-3 mx-0 bg-muted text-[13px]">
           <ShieldTick variant="Bulk" size={23} />
           <div>
@@ -128,11 +126,7 @@ export function Sidebar({
         )}
         {email && (
           <>
-            <Button
-              variant="account"
-              disabled={!!pending}
-              onClick={signOut}
-            >
+            <Button variant="account" disabled={!!pending} onClick={signOut}>
               <Logout size={20} aria-hidden />
               {pending || "Log out"}
             </Button>

@@ -62,7 +62,7 @@ Open [the workspace](https://doclens.naseemkhan.dev/dashboard) to read, search, 
 The [dashboard](app/dashboard/page.tsx) at `/dashboard` opens the PDF reader and chat directly for everyone. Older `/workspace` links open the same view. Use **New document** to choose a PDF. Sign out before choosing a file you want to keep local.
 
 1. Select the white **Sign in** button below **Settings** in the dashboard’s left sidebar. On a phone, select **Toggle sidebar** first. You can also sign in from the home or Settings header. Choose **Sign in with Google** on `/sign-in`. DocLens returns to the reader with your current PDF or the sample. Visiting `/sign-in` while signed in also opens the dashboard.
-2. While signed in, choose a PDF up to **20 MiB** on the home page or dashboard. It opens immediately while the browser encrypts and uploads it. Keep the tab open until the upload finishes. If it fails, select **Retry upload**. The filename appears under **Saved PDFs** in the sidebar once the upload completes. On mobile, select **Toggle sidebar** first. For a file you opened as a guest, choose **Save a copy** there to upload it.
+2. While signed in, choose a PDF up to **20 MiB** on the home page or dashboard. It opens immediately while the browser encrypts and uploads it. Keep the tab open until the upload finishes. If it fails, select **Retry upload**. The sidebar lists local files, cloud copies and the sample together under **Recent documents**. A cloud icon marks saved files. On mobile, select **Toggle sidebar** first. For a file you opened as a guest, choose **Save a copy** there to upload it.
 3. Select a saved filename to reopen it in the reader. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
 4. To permanently remove a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
 
@@ -91,7 +91,7 @@ Start with [.env.example](.env.example) if you need a new `.env.local`. Add thes
 
 Register `http://localhost:3000` and your exact production origin under **Authorized JavaScript origins**. The hosted DocLens origin is `https://doclens.naseemkhan.dev`. Google sign-in uses the popup flow with `openid email profile`. It requires no Google Drive access. AI Wallet setup is independent.
 
-Restart `pnpm dev` or rebuild the deployment after configuration changes. The sidebar hides **Saved PDFs** when the public client ID is absent. For production, make sure UploadThing can reach the signed callback at `/api/uploadthing`. A local production build also needs a publicly reachable callback for real uploads.
+Restart `pnpm dev` or rebuild the deployment after configuration changes. Without the public client ID, **Recent documents** shows only local files and the sample. For production, make sure UploadThing can reach the signed callback at `/api/uploadthing`. A local production build also needs a publicly reachable callback for real uploads.
 
 [UploadThing storage](https://uploadthing.com/) is shared across apps on the account. Local and deployed environments sharing the same Neon database and UploadThing app can reset each other’s saved PDFs. Use separate test resources to isolate production.
 

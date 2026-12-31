@@ -106,11 +106,19 @@ for (const mode of ["guest", "home", "dashboard"])
       if (mode === "dashboard") await button("Retry upload").click();
       await expect.poll(() => saved).toBe(true);
     }
+    const recent = page.getByRole("region", { name: "Recent documents" });
     await expect(
-      page
-        .getByRole("region", { name: "Saved PDFs" })
-        .getByRole("button", { name: "mixed.pdf", exact: true }),
+      recent.getByRole("button", { name: "Delete mixed.pdf" }),
     ).toBeVisible();
+    await expect(
+      recent.getByRole("button", { name: "mixed.pdf", exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      recent.getByRole("button", { name: "Alpine meadows.pdf" }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Saved PDFs" })).toHaveCount(
+      0,
+    );
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.setViewportSize({ width: 375, height: 740 });
     await page.emulateMedia({ colorScheme: "dark" });
@@ -140,14 +148,16 @@ for (const mode of ["guest", "home", "dashboard"])
     else await button("Toggle sidebar").click();
     page.once("dialog", (dialog) => dialog.accept());
     await button("Delete mixed.pdf").click();
-    await expect(
-      page.getByText("No saved PDFs yet.").filter({ visible: true }),
-    ).toBeVisible();
+    await expect(button("Delete mixed.pdf")).toHaveCount(0);
     if (mode === "home") {
+      await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
       await expect(page.locator("dd").first()).toHaveText("0");
       await page.getByRole("link", { name: "Back to workspace" }).click();
       await button("Toggle sidebar").click();
     }
+    await expect(
+      recent.getByRole("button", { name: "mixed.pdf", exact: true }),
+    ).toBeVisible();
     await button("Log out").click();
     await expect(page.getByRole("link", { name: "Profile" })).toHaveCount(0);
     await expect(page.getByRole("dialog")).toHaveCount(0);

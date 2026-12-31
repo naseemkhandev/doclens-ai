@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { DocumentText, Trash } from "iconsax-reactjs";
+import { Cloud, DocumentText, Trash } from "iconsax-reactjs";
 import { Button } from "@/components/ui/button";
 import { LoadingStatus, useAccount } from "@/components/account";
 import {
@@ -142,7 +142,7 @@ export function SavedFiles({
                 disabled={
                   !!busy || !!account.pending || file.size > PDF_LIMIT_BYTES
                 }
-                className="min-w-0"
+                className="mb-1 w-full min-w-0"
                 onClick={() => {
                   setNotice("");
                   if (account.email)
@@ -167,14 +167,20 @@ export function SavedFiles({
               className="px-2 text-xs text-muted-foreground empty:hidden"
             >
               {notice}
-              {!files.length && (
+              {profile && !files.length && (
                 <span className="block py-2 text-sm text-muted-foreground">
                   No saved PDFs yet.
                 </span>
               )}
             </p>
           )}
-          <div className="grid min-w-0 gap-2 empty:hidden">
+          <div
+            className={
+              profile
+                ? "grid min-w-0 gap-2 empty:hidden"
+                : "grid min-w-0 empty:hidden"
+            }
+          >
             {files.map((item) => (
               <div key={item.id} className="flex min-w-0 items-center gap-2">
                 <Button
@@ -183,6 +189,7 @@ export function SavedFiles({
                   aria-current={
                     cloud?.state === "saved" && cloud.id === item.id
                   }
+                  aria-description="Saved in cloud"
                   title={item.name}
                   disabled={!!busy || !!account.pending}
                   className="min-w-0 flex-1 justify-start"
@@ -202,14 +209,12 @@ export function SavedFiles({
                     })
                   }
                 >
-                  <DocumentText size={19} className="text-primary" />
-                  <span
-                    className={
-                      profile
-                        ? "truncate"
-                        : "line-clamp-2 text-left text-[13px] leading-snug whitespace-normal! [overflow-wrap:anywhere]"
-                    }
-                  >
+                  {profile ? (
+                    <DocumentText size={19} className="text-primary" />
+                  ) : (
+                    <Cloud size={20} aria-hidden className="text-primary" />
+                  )}
+                  <span className={profile ? "truncate" : "truncate text-left"}>
                     {item.name}
                   </span>
                   {profile && (
