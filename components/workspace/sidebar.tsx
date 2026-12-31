@@ -7,6 +7,8 @@ import { Kbd } from "@/components/ui/kbd";
 import {
   Cloud,
   Keyboard,
+  Logout,
+  ProfileCircle,
   Add,
   DocumentText,
   Setting2,
@@ -30,7 +32,7 @@ export function Sidebar({
   showGuide: () => void;
 }) {
   const { entries, active } = useDocuments();
-  const { email, pending } = useAccount();
+  const { email, pending, error, signOut } = useAccount();
   const file = entries[active].file;
   return (
     <>
@@ -90,7 +92,7 @@ export function Sidebar({
             <strong>{email ? "Cloud autosave" : "Session storage"}</strong>
             <p>
               {email || pending
-                ? "New PDFs save to the cloud when signed in."
+                ? "New PDFs autosave when signed in. All cloud copies expire when storage fills up."
                 : "PDFs open locally."}{" "}
               Up to {PDF_LIMIT_LABEL}.
             </p>
@@ -105,10 +107,41 @@ export function Sidebar({
         >
           <Keyboard size={20} /> Shortcuts <Kbd className="ml-auto">?</Kbd>
         </Button>
+        {email && (
+          <Link
+            className="settings-link"
+            href="/profile"
+            onClick={() => {
+              if (window.innerWidth <= 1050) close();
+            }}
+          >
+            <ProfileCircle size={20} aria-hidden />
+            Profile
+          </Link>
+        )}
         <Link className="settings-link" href="/settings">
           <Setting2 size={20} />
           Settings
         </Link>
+        {email && (
+          <>
+            <Button
+              variant="plain"
+              size="auto"
+              className="shrink-0 text-destructive hover:bg-destructive/10 disabled:opacity-60"
+              disabled={!!pending}
+              onClick={signOut}
+            >
+              <Logout size={20} aria-hidden />
+              {pending || "Log out"}
+            </Button>
+            {error && (
+              <p role="alert" className="p-2 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+          </>
+        )}
       </aside>
     </>
   );

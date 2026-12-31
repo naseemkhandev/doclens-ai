@@ -45,6 +45,8 @@ Open [localhost:3000](http://localhost:3000). You can read and search documents 
 
 ## Optional cloud library
 
+> **Keep your original PDFs.** Cloud storage is temporary. If the next encrypted PDF cannot fit in the shared free allowance, DocLens permanently deletes **all users’ completed DocLens cloud copies** to make room. This can happen before the new upload finishes. Open files in your tab remain available until you close or reload it.
+
 ### Guests and signed-in users
 
 Open [the workspace](https://doclens.naseemkhan.dev/dashboard) to read, search, browse pages and export a conversation as a guest. You can use a PDF up to **20 MiB (20,971,520 bytes)** with or without an account. Local tools remain available while DocLens checks your session. On the [sign-in page](app/sign-in/page.tsx), **Continue as guest** returns you to the reader with the current document, or the sample if no PDF is open.
@@ -56,7 +58,13 @@ The [dashboard](app/dashboard/page.tsx) at `/dashboard` opens the PDF reader and
 3. Select a saved filename to reopen it in the reader. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
 4. To permanently remove a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
 
-Google sign-in and AI Wallet access are independent. The Google session lasts up to seven days in this browser. **Cloud library → Sign out** revokes it and keeps the dashboard open in guest mode. PDFs and chats already open in this tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
+Google sign-in and AI Wallet access are independent. The Google session lasts up to seven days in this browser. **Log out** in the left sidebar or **Cloud library → Sign out** revokes it and keeps the dashboard open in guest mode. PDFs and chats already open in this tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
+
+### Profile
+
+Select **Profile** in the signed-in dashboard sidebar or the Settings header to open [your profile](app/profile/page.tsx) at `/profile`. On a phone, open **Toggle sidebar** first. Your profile shows the email verified by Google, the number of saved PDFs and their combined original size. Select a filename to reopen it in the reader, or confirm deletion with the trash button.
+
+Use **Back to workspace** at the left of the Profile or Settings header to return to the current PDF. **Log out** on Profile clears the account view and leaves a sign-in link. Guests can return to the workspace without signing in.
 
 ### Configure the library
 
@@ -75,7 +83,11 @@ Register `http://localhost:3000` and your exact production origin under **Author
 
 Restart `pnpm dev` or rebuild the deployment after configuration changes. The sidebar hides **Cloud library** when the public client ID is absent. For production, make sure UploadThing can reach the signed callback at `/api/uploadthing`. A local production build also needs a publicly reachable callback for real uploads.
 
-Storage quota is shared by all users and environments using the same UploadThing app. Picking the same file again from your device creates another copy. Opening the sample, a recent document or a cloud copy never starts an upload. See [security guidance](SECURITY.md#cloud-library) for how encryption keys and access are managed.
+[UploadThing storage](https://uploadthing.com/) is shared across apps on the account. Local and deployed environments sharing the same Neon database and UploadThing app can reset each other’s saved PDFs. Use separate test resources to isolate production.
+
+The [capacity check](lib/storage-capacity.ts) runs when a signed-in user prepares an upload. It includes the 28 encryption bytes and checks the shared 2 GiB free allowance twice before deletion. It leaves unrelated objects, pending uploads and sessions alone. If clearing DocLens cannot free enough space, the PDF stays local and **Retry upload** remains available. Review the quota check before changing storage plans.
+
+Picking the same file again from your device creates another copy. Opening the sample, a recent document or a cloud copy never starts an upload. See [security guidance](SECURITY.md#cloud-library) for how encryption keys and access are managed.
 
 ## Connect AI Wallet
 
@@ -171,7 +183,7 @@ flowchart LR
 | AI account access | [AI Connect integration](hooks/use-connection.ts) |
 | Retrieval | [Page sampling, ranking and citation handling](lib/document-chat.ts) |
 | Reader controls | [PDF viewer and toolbar](components/pdf) |
-| User preferences | [Settings panels](components/settings) |
+| Profile and preferences | [Profile](app/profile/page.tsx), [Settings panels](components/settings) |
 | Browser interactions | [Shared hooks](hooks) for uploads, wallet access and chat requests |
 | Session state | [Zustand document store](lib/documents.ts) |
 

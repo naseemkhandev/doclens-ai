@@ -119,7 +119,7 @@ export function LoadingStatus({ label }: { label: string }) {
 export function AccountButton({ compact = false }: { compact?: boolean }) {
   const { email, pending } = useAccount();
   if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return null;
-  const label = email ? "Dashboard" : "Sign in";
+  const label = email ? (compact ? "Profile" : "Dashboard") : "Sign in";
   const className = buttonVariants({
     variant: "header",
     size: "auto",
@@ -135,7 +135,10 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
       </span>
     );
   return (
-    <Link href={email ? "/dashboard" : "/sign-in"} className={className}>
+    <Link
+      href={email ? (compact ? "/profile" : "/dashboard") : "/sign-in"}
+      className={className}
+    >
       {compact && (
         <ProfileCircle size={20} className="min-[961px]:hidden" aria-hidden />
       )}

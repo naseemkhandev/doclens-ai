@@ -115,16 +115,34 @@ for (const mode of ["guest", "home", "dashboard"])
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText("Page 1 of 3")).toBeVisible();
     await button("Toggle sidebar").click();
-    await button("Cloud library").click();
+    if (mode === "home") {
+      await page.getByRole("link", { name: "Profile" }).click();
+      await expect(page).toHaveURL(/\/profile$/);
+      await expect(page.getByText("Saved PDFs", { exact: true })).toBeVisible();
+      await expect(page.locator("dd").first()).toHaveText("1");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    } else await button("Cloud library").click();
     await expect(page.getByText("reader@example.org")).toBeVisible();
     await button("mixed.pdf").click();
     await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
     await button("Toggle sidebar").click();
-    await button("Cloud library").click();
+    if (mode === "home")
+      await page.getByRole("link", { name: "Profile" }).click();
+    else await button("Cloud library").click();
     page.once("dialog", (dialog) => dialog.accept());
     await button("Delete mixed.pdf").click();
     await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
-    await button("Sign out").click();
+    if (mode === "home") {
+      await expect(page.locator("dd").first()).toHaveText("0");
+      await page.getByRole("link", { name: "Back to workspace" }).click();
+      await button("Toggle sidebar").click();
+      await button("Log out").click();
+      await expect(page.getByRole("link", { name: "Profile" })).toHaveCount(0);
+    } else await button("Sign out").click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).toHaveURL(/\/dashboard#upload$/);
     await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
@@ -228,4 +246,27 @@ test("an expired session keeps the selected PDF open and reports the failed save
   ).toBeVisible();
   await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("a shared quota that cannot be reclaimed leaves the PDF usable locally", async ({
+  page,
+}) => {
+  test.skip(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID !== "doclens-test");
+  await page.route("**/api/library", (route) =>
+    route.request().postDataJSON().action === "session"
+      ? route.fulfill({ json: { email: "reader@example.org" } })
+      : route.fulfill({ status: 507 }),
+  );
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("button", { name: "Cloud library" }),
+  ).toBeVisible();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("tests/fixtures/mixed.pdf");
+  await expect(page.getByText(/Cloud storage is full/)).toBeVisible();
+  await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+  await expect(
+    page.getByRole("button", { name: "Retry upload" }),
+  ).toBeEnabled();
 });

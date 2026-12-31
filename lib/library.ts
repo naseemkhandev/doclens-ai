@@ -2,6 +2,7 @@ import type { UploadRouter } from "../app/api/uploadthing/route";
 import { PDF_LIMIT_BYTES, ENCRYPTION_OVERHEAD } from "./pdf-limit";
 
 export type SavedFile = { id: string; name: string; bytes: number };
+export class StorageFull extends Error {}
 export class SessionExpired extends Error {}
 
 export async function libraryRequest(body: object) {
@@ -12,6 +13,7 @@ export async function libraryRequest(body: object) {
     body: JSON.stringify(body),
   });
   if (response.status === 401) throw new SessionExpired();
+  if (response.status === 507) throw new StorageFull();
   if (!response.ok) throw new Error("Library unavailable");
   return response.json();
 }

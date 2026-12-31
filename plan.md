@@ -16,10 +16,12 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] Highlight cited passages in the PDF reader
 - [x] Keep guest reading and search available while checking account status
 - [x] Open the full reader and chat directly on the dashboard for guests and signed-in users, with cloud controls in the sidebar
+- [x] Show Google account details and saved PDF totals on Profile, open and remove cloud copies, and log out from Profile or the dashboard sidebar
 - [x] Restore Google sign-in across reloads and revoke sessions on sign-out
 - [x] Show file size, the 20 MiB limit and progress during encryption, upload, download and deletion
 - [x] Automatically save new PDFs up to 20 MiB while signed in, support manual retries and keep guest files local until explicitly saved
 - [x] Encrypt PDFs in the browser, upload to UploadThing and store keys and file details in Neon Postgres
+- [x] Warn users about shared storage resets, recheck quota under a database lock and clear completed DocLens copies when a new PDF cannot fit
 - [x] Delete a cloud copy independently of the local session
 - [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests
 - [x] Search any range of up to 100 pages and show the pages searched for each response

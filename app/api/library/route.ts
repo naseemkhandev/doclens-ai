@@ -8,6 +8,7 @@ import {
   startSession,
   endSession,
 } from "../../../lib/library-server";
+import { hasUploadSpace } from "../../../lib/storage-capacity";
 import { PDF_LIMIT_BYTES } from "../../../lib/pdf-limit";
 
 const requestSchema = z.discriminatedUnion("action", [
@@ -104,6 +105,7 @@ export async function POST(request: NextRequest) {
     if (input.action === "prepare") {
       // Another tab may have switched the session since this file was picked.
       if (input.email !== account.email) return fail(401);
+      if (!(await hasUploadSpace(input.bytes))) return fail(507);
       const key = randomBytes(32).toString("base64");
       await sql`DELETE FROM doclens_uploads WHERE file_key IS NULL AND saved_at < now()-interval '1 day'`;
       const [row] =

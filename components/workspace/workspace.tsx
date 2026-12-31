@@ -38,9 +38,10 @@ export default function Workspace() {
   const { connection, show: showWallet } = wallet;
   const { open, error, clearError, getInputProps } = usePdfPicker(choose);
   const linked = connection.state.status === "connected";
-  const [missing, setMissing] = useState(
+  const [needsFile, setMissing] = useState(
     () => location.hash === "#upload" && entries.length === 1,
   );
+  const missing = needsFile && entries.length === 1;
   function choose(index: number | File) {
     select(index);
     setMissing(false);
@@ -72,7 +73,9 @@ export default function Workspace() {
         {cloud?.state === "saving" && <LoadingStatus label={cloud.label} />}
         {cloud?.state === "failed" && email && (
           <div role="alert">
-            Cloud save failed. Your PDF is still open.{" "}
+            {cloud.full
+              ? "Cloud storage is full. This PDF is open locally."
+              : "Cloud save failed. Your PDF is still open."}{" "}
             <Button
               variant="secondary"
               size="sm"

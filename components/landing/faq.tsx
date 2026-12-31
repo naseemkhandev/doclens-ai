@@ -8,7 +8,7 @@ const faqs = [
   ],
   [
     "Where does my document go?",
-    "The preview runs in your browser. Chats and open files stay in this tab. Guest files stay local. When signed in, new PDFs are encrypted and saved automatically to your cloud library. AI chat shares your question, selected excerpts and recent AI turns with your connected provider.",
+    "The preview runs in your browser. Chats and open files stay in this tab. Guest files stay local. When signed in, new PDFs are encrypted and saved automatically to your cloud library. When storage fills up, all cloud copies are permanently deleted. Keep your originals. AI chat shares your question, selected excerpts and recent AI turns with your connected provider.",
   ],
   [
     "Do I need an AI account?",

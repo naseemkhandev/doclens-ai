@@ -1,10 +1,10 @@
 import { useDocuments } from "./documents";
-import { SessionExpired, upload } from "./library";
+import { SessionExpired, StorageFull, upload } from "./library";
 
 export type CloudSave = { email: string } & (
   | { state: "saving"; label: string }
   | { state: "saved"; id: string }
-  | { state: "failed" }
+  | { state: "failed"; full: boolean }
 );
 
 export function markSaved(file: File, email: string, id: string) {
@@ -36,7 +36,9 @@ export async function savePdf(file: File, email: string, expire: () => void) {
     const saved = await upload(file, email, progress);
     markSaved(file, email, saved.id);
   } catch (error) {
-    update(entry, { cloud: { email, state: "failed" } });
+    update(entry, {
+      cloud: { email, state: "failed", full: error instanceof StorageFull },
+    });
     if (error instanceof SessionExpired) expire();
   }
 }

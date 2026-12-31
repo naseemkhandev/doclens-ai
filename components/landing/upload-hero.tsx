@@ -79,7 +79,8 @@ export function UploadHero({
       </p>
       {(email || pending) && (
         <p className="mb-3 text-sm">
-          New PDFs save automatically to your cloud library when signed in.
+          Signed-in PDFs autosave. Keep your originals. All cloud copies are
+          deleted when storage fills up.
         </p>
       )}
       {error && (

@@ -40,7 +40,9 @@ export default function SignIn() {
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground">
               After sign-in, new PDFs are encrypted and saved automatically to
-              your cloud library. Files already open stay local.
+              your cloud library. Files already open stay local. Keep your
+              originals because all cloud copies are deleted when storage fills
+              up.
             </p>
           </div>
           {configured && !email && (

@@ -4,9 +4,11 @@ import { POST } from "../../app/api/library/route";
 
 const sql = vi.hoisted(() => Object.assign(vi.fn(), { transaction: vi.fn() }));
 vi.mock("@neondatabase/serverless", () => ({ neon: () => sql }));
+const usage = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
 vi.mock("uploadthing/server", () => ({
   UTApi: class {
+    getUsageInfo = usage;
     deleteFiles = remove;
   },
 }));
@@ -29,6 +31,11 @@ beforeEach(() => {
   vi.stubEnv("UPLOADTHING_TOKEN", "test");
   vi.stubEnv("DATABASE_URL", "postgres://test");
   vi.stubGlobal("fetch", provider);
+  usage.mockResolvedValue({
+    totalBytes: 2147483648 - 20971548,
+    appTotalBytes: 0,
+    limitBytes: 20971548,
+  });
   cookie = "";
   sql.mockImplementation((parts: TemplateStringsArray) =>
     parts[0].includes("SELECT owner_id")
