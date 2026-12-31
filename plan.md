@@ -28,7 +28,8 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] Automatically save new PDFs up to 20 MiB while signed in, support manual retries and keep guest files local until explicitly saved
 - [x] Encrypt PDFs in the browser, upload to UploadThing and store keys and file details in Neon Postgres
 - [x] Warn users about shared storage resets, recheck quota under a database lock and clear completed DocLens copies when a new PDF cannot fit
-- [x] Delete a cloud copy independently of the local session
+- [x] Delete a saved PDF and its matching tab entry and chat in one action
+- [x] Reuse open files and cache encrypted cloud PDFs for faster reopening after reload
 - [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests
 - [x] Search any range of up to 100 pages and show the pages searched for each response
 - [x] Add keyboard navigation tests for the sidebar, viewer and chat

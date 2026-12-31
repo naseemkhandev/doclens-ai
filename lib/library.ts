@@ -1,3 +1,4 @@
+import { cachePdf, cachedPdf, clearPdfCache } from "./pdf-cache";
 import type { UploadRouter } from "../app/api/uploadthing/route";
 import { PDF_LIMIT_BYTES, ENCRYPTION_OVERHEAD } from "./pdf-limit";
 
@@ -92,31 +93,41 @@ export async function upload(
       ),
   });
   if (!result.serverData) throw new Error("Upload incomplete");
+  await cachePdf(id, encrypted);
   return result.serverData;
 }
 
-export async function download(
-  file: SavedFile,
-  status: (label: string) => void,
-) {
+export async function openSavedPdf(file: SavedFile) {
   if (file.bytes > PDF_LIMIT_BYTES) throw new RangeError();
-  const { url, key } = await libraryRequest({
-    action: "open",
-    id: file.id,
-  });
+  const [{ url, key }, cached] = await Promise.all([
+    libraryRequest({ action: "open", id: file.id }),
+    cachedPdf(file.id),
+  ]);
+  const secret = await getKey(key);
+  async function decrypt(bytes: Uint8Array<ArrayBuffer>) {
+    if (bytes.length !== file.bytes + ENCRYPTION_OVERHEAD)
+      throw new Error("Invalid file size");
+    const data = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: bytes.subarray(0, 12) },
+      secret,
+      bytes.subarray(12),
+    );
+    const pdf = new File([data], file.name, { type: "application/pdf" });
+    if (!(await pdf.slice(0, 1024).text()).includes("%PDF-"))
+      throw new Error("Invalid PDF");
+    return pdf;
+  }
+  if (cached) {
+    try {
+      return await decrypt(cached);
+    } catch {
+      await clearPdfCache(file.id);
+    }
+  }
   const response = await fetch(url, { cache: "no-store", credentials: "omit" });
-  if (!response.ok) throw new Error("Download unavailable");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length !== file.bytes + ENCRYPTION_OVERHEAD)
-    throw new Error("Invalid file size");
-  status("Decrypting PDF…");
-  const data = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: bytes.slice(0, 12) },
-    await getKey(key),
-    bytes.slice(12),
-  );
-  const pdf = new File([data], file.name, { type: "application/pdf" });
-  if (!(await pdf.slice(0, 1024).text()).includes("%PDF-"))
-    throw new Error("Invalid PDF");
+  if (!response.ok) throw new Error("PDF unavailable");
+  const bytes = await response.arrayBuffer();
+  const pdf = await decrypt(new Uint8Array(bytes));
+  void cachePdf(file.id, bytes);
   return pdf;
 }

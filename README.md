@@ -63,8 +63,8 @@ The [dashboard](app/dashboard/page.tsx) at `/dashboard` opens the PDF reader and
 
 1. Select the white **Sign in** button below **Settings** in the dashboard’s left sidebar. On a phone, select **Toggle sidebar** first. You can also sign in from the home or Settings header. Choose **Sign in with Google** on `/sign-in`. DocLens returns to the reader with your current PDF or the sample. Visiting `/sign-in` while signed in also opens the dashboard.
 2. While signed in, choose a PDF up to **20 MiB** on the home page or dashboard. It opens immediately while the browser encrypts and uploads it. Keep the tab open until the upload finishes. If it fails, select **Retry upload**. The sidebar lists local files, cloud copies and the sample together under **Recent documents**. A cloud icon marks saved files. On mobile, select **Toggle sidebar** first. For a file you opened as a guest, choose **Save a copy** there to upload it.
-3. Select a saved filename to reopen it in the reader. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
-4. To permanently remove a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.
+3. Select a saved filename to reopen it in the reader. Open PDFs switch immediately. After a reload, DocLens checks your access and uses encrypted browser data when available. A cache miss requires fetching the encrypted PDF from storage. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
+4. **The trash button permanently deletes the saved PDF without a confirmation prompt.** It also closes the matching PDF and chat in this tab. If it was active, the sample opens. Your original file on disk is unchanged. Resetting the local session leaves saved copies intact.
 
 Google sign-in and AI Wallet access are independent. The Google session lasts up to seven days in this browser. **Log out** in the left sidebar revokes it and keeps the dashboard open in guest mode. PDFs and chats already open in this tab remain visible. On shared devices, also use **Settings → Data & privacy → Reset session**.
 
@@ -72,7 +72,7 @@ Google sign-in and AI Wallet access are independent. The Google session lasts up
 
 Select your photo or initial in the dashboard header, or **Profile** in the Settings header, to open [your profile](app/profile/page.tsx) at `/profile`. Edit **Display name**, choose whether to show your Google photo and select **Save changes**. Clear the name to restore the default. These preferences follow your DocLens account across devices. If you signed in before photo support was added, log out and sign back in to refresh your Google details.
 
-Select **Settings** in the profile header for appearance, reader controls, AI connection and privacy options. Your profile shows the email verified by Google, the number of saved PDFs and their combined original size. Select a filename to reopen it in the reader, or confirm deletion with the trash button.
+Select **Settings** in the profile header for appearance, reader controls, AI connection and privacy options. Your profile shows the email verified by Google, the number of saved PDFs and their combined original size. Select a filename to reopen it in the reader, or use the trash button to delete it immediately.
 
 Use **Back to workspace** at the left of the Profile or Settings header to return to the current PDF. **Log out** on Profile returns you to sign-in. Guests visiting `/profile` go to `/sign-in`. The dashboard and local settings stay available to guests. Guests can return to the workspace without signing in.
 
@@ -145,7 +145,7 @@ Open **Settings** in the workspace sidebar or visit [local settings](http://loca
 
 | Action | Data flow |
 | --- | --- |
-| Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
+| Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. The browser can also cache up to five encrypted cloud PDFs. Logging out clears this cache. |
 | Sign in to the library | Google verifies your account. DocLens stores a session token in an HTTP-only cookie. Neon stores its hash, your Google subject ID, email and expiry. Neon also stores your Google name and photo URL, display name and photo visibility setting. The dashboard and profile fetch your saved filenames and sizes. The dashboard can display a cached initial while verifying your session. Only that initial and its expiry are stored in localStorage for account display. |
 | Choose a PDF while signed in or select **Save a copy** | Your browser encrypts the PDF and sends it to UploadThing. Neon stores the key, Google subject ID, filename, size, save time and storage reference. Database administrators with access to these records can decrypt saved files. |
 | Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |

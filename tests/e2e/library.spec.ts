@@ -12,6 +12,8 @@ for (const mode of ["guest", "home", "dashboard"])
     const pdf = readFileSync("tests/fixtures/mixed.pdf");
     const file = { id: "saved", name: "mixed.pdf", bytes: pdf.length };
     let saved = false;
+    let transfers = 0;
+    let opens = 0;
     let signedIn = mode !== "guest";
     let attempts = 0;
     await page.route("https://accounts.google.com/gsi/client", (route) =>
@@ -36,6 +38,7 @@ for (const mode of ["guest", "home", "dashboard"])
         if (mode === "dashboard" && attempts === 1)
           return route.fulfill({ status: 503 });
       }
+      if (action === "open") opens++;
       if (action === "prepare" || action === "open")
         return route.fulfill({
           json: {
@@ -66,9 +69,10 @@ for (const mode of ["guest", "home", "dashboard"])
       saved = true;
       return route.fulfill({ json: { serverData: file } });
     });
-    await page.route("**/test-download", (route) =>
-      route.fulfill({ body: encrypted }),
-    );
+    await page.route("**/test-download", (route) => {
+      transfers++;
+      return route.fulfill({ body: encrypted });
+    });
     await page.goto(mode === "home" ? "/" : "/workspace");
     if (mode !== "home")
       await expect(page.getByText("Page 1 of 3")).toBeVisible();
@@ -120,6 +124,10 @@ for (const mode of ["guest", "home", "dashboard"])
       0,
     );
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    await button("mixed.pdf").click();
+    expect(opens).toBe(0);
+    if (mode === "dashboard")
+      await page.evaluate(() => caches.delete("doclens.encrypted-pdfs.v1"));
     await page.setViewportSize({ width: 375, height: 740 });
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/sign-in");
@@ -146,7 +154,8 @@ for (const mode of ["guest", "home", "dashboard"])
     if (mode === "home")
       await page.getByRole("link", { name: "Profile" }).click();
     else await button("Toggle sidebar").click();
-    page.once("dialog", (dialog) => dialog.accept());
+    expect(opens).toBe(1);
+    expect(transfers).toBe(mode === "dashboard" ? 1 : 0);
     await button("Delete mixed.pdf").click();
     await expect(button("Delete mixed.pdf")).toHaveCount(0);
     if (mode === "home") {
@@ -155,14 +164,22 @@ for (const mode of ["guest", "home", "dashboard"])
       await page.getByRole("link", { name: "Back to workspace" }).click();
       await button("Toggle sidebar").click();
     }
-    await expect(
-      recent.getByRole("button", { name: "mixed.pdf", exact: true }),
-    ).toBeVisible();
+    await expect(recent.getByText(/mixed\.pdf/)).toHaveCount(0);
+    await expect(page.getByText(/Save a copy of/)).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        async () =>
+          (await (await caches.open("doclens.encrypted-pdfs.v1")).keys())
+            .length,
+      ),
+    ).toBe(0);
     await button("Log out").click();
     await expect(page.getByRole("link", { name: "Profile" })).toHaveCount(0);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page).toHaveURL(/\/dashboard#upload$/);
-    await expect(page.locator(".ws-title strong")).toHaveText("mixed.pdf");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.locator(".ws-title strong")).toHaveText(
+      "Alpine meadows.pdf",
+    );
     expect(signedIn).toBe(false);
     expect(attempts).toBe(mode === "dashboard" ? 2 : 1);
   });

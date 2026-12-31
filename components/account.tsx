@@ -1,5 +1,6 @@
 "use client";
 
+import { clearPdfCache } from "@/lib/pdf-cache";
 import {
   createContext,
   useContext,
@@ -54,6 +55,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [initial, setInitial] = useState("");
   const revision = useRef(0);
   function applyProfile(next: Profile | null) {
+    if (!next) void clearPdfCache();
     setProfile(next);
     cacheInitial(
       next?.displayName || next?.googleName || next?.email || "",

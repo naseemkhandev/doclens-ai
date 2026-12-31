@@ -32,6 +32,7 @@ export const useDocuments = create<{
   revision: number;
   clear: (all: boolean) => void;
   active: number;
+  removeSaved: (id: string) => void;
   select: (source: File | "sample" | number) => void;
   update: (entry: Entry, patch: Partial<Entry>) => void;
 }>((set) => ({
@@ -46,6 +47,20 @@ export const useDocuments = create<{
         : state.entries.map((entry) => ({ ...entry, history: [] })),
     })),
   active: 0,
+  removeSaved: (id) =>
+    set((state) => {
+      const current = state.entries[state.active];
+      const entries = state.entries.filter(
+        ({ cloud }) => cloud?.state !== "saved" || cloud.id !== id,
+      );
+      if (entries.length === state.entries.length) return state;
+      const index = entries.indexOf(current);
+      return {
+        entries,
+        active: Math.max(0, index),
+        revision: state.revision + (index < 0 ? 1 : 0),
+      };
+    }),
   select: (source) =>
     set((state) =>
       typeof source === "number" || source === "sample"

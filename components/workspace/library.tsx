@@ -1,9 +1,10 @@
+import { clearPdfCache } from "@/lib/pdf-cache";
 import { useState, useEffect, useRef } from "react";
 import { Cloud, DocumentText, Trash } from "iconsax-reactjs";
 import { Button } from "@/components/ui/button";
 import { LoadingStatus, useAccount } from "@/components/account";
 import {
-  download,
+  openSavedPdf,
   libraryRequest,
   SessionExpired,
   type SavedFile,
@@ -193,21 +194,21 @@ export function SavedFiles({
                   title={item.name}
                   disabled={!!busy || !!account.pending}
                   className="min-w-0 flex-1 justify-start"
-                  onClick={() =>
-                    run("Downloading PDF…", async () => {
-                      const index = entries.findIndex(
-                        ({ cloud }) =>
-                          cloud?.state === "saved" &&
-                          cloud.email === account.email &&
-                          cloud.id === item.id,
-                      );
-                      if (index >= 0) return choose(index);
-                      const pdf = await download(item, setBusy);
+                  onClick={() => {
+                    const index = entries.findIndex(
+                      ({ cloud }) =>
+                        cloud?.state === "saved" &&
+                        cloud.email === account.email &&
+                        cloud.id === item.id,
+                    );
+                    if (index >= 0) return choose(index);
+                    void run("Opening PDF…", async () => {
+                      const pdf = await openSavedPdf(item);
                       if (!mounted.current) return;
                       choose(pdf);
                       if (account.email) markSaved(pdf, account.email, item.id);
-                    })
-                  }
+                    });
+                  }}
                 >
                   {profile ? (
                     <DocumentText size={19} className="text-primary" />
@@ -232,23 +233,25 @@ export function SavedFiles({
                       : "size-8 bg-transparent text-muted-foreground hover:text-destructive"
                   }
                   disabled={!!busy || !!account.pending}
+                  title="Permanently delete PDF and close its chat"
                   aria-label={"Delete " + item.name}
                   onClick={() => {
-                    if (
-                      window.confirm(
-                        "Permanently delete “" +
-                          item.name +
-                          "” from your cloud library?",
-                      )
-                    )
-                      void run("Deleting saved PDF…", async () => {
-                        await libraryRequest({ action: "delete", id: item.id });
-                        forgetSaved(item.id);
-                        setFiles((old) =>
-                          old.filter((row) => row.id !== item.id),
-                        );
-                        setNotice("Removed from the library.");
-                      });
+                    void run("Deleting PDF…", async () => {
+                      await libraryRequest({ action: "delete", id: item.id });
+                      useDocuments.getState().removeSaved(item.id);
+                      if (
+                        location.pathname === "/dashboard" &&
+                        useDocuments.getState().active === 0 &&
+                        location.hash === "#upload"
+                      ) {
+                        window.history.replaceState(null, "", "/dashboard");
+                      }
+                      await clearPdfCache(item.id);
+                      setFiles((old) =>
+                        old.filter((row) => row.id !== item.id),
+                      );
+                      setNotice("PDF deleted.");
+                    });
                   }}
                 >
                   <Trash size={18} />
