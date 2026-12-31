@@ -1,0 +1,45 @@
+import { create } from "zustand";
+
+export type Result = {
+  question: string;
+  passages: { text: string; page: number }[];
+};
+export type Entry = {
+  name: string;
+  file: File | string;
+  page: number;
+  history: Result[];
+};
+const sample: Entry = {
+  name: "Alpine meadows.pdf",
+  file: "/alpine-meadows.pdf",
+  page: 1,
+  history: [],
+};
+export const useDocuments = create<{
+  entries: Entry[];
+  active: number;
+  select: (source: File | "sample" | number) => void;
+  update: (entry: Entry, patch: Partial<Entry>) => void;
+}>((set) => ({
+  entries: [sample],
+  active: 0,
+  select: (source) =>
+    set((state) =>
+      typeof source === "number" || source === "sample"
+        ? { active: source === "sample" ? 0 : source }
+        : {
+            entries: [
+              ...state.entries,
+              { name: source.name, file: source, page: 1, history: [] },
+            ],
+            active: state.entries.length,
+          },
+    ),
+  update: (entry, patch) =>
+    set((state) => ({
+      entries: state.entries.map((item) =>
+        item.file === entry.file ? { ...item, ...patch } : item,
+      ),
+    })),
+}));

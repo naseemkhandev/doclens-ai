@@ -14,10 +14,6 @@ summary {
     color 0.2s,
     transform 0.2s;
 }
-:focus-visible {
-  outline: 3px dotted #6546db;
-  outline-offset: 4px;
-}
 header,
 footer,
 .brand,
@@ -28,8 +24,6 @@ nav,
 .drop,
 .sample,
 .nav-actions,
-.toolbar,
-.pager,
 summary,
 footer > a,
 #features p,
@@ -345,71 +339,6 @@ footer {
   height: 115px;
   font-size: 14px;
 }
-dialog {
-  margin: auto;
-  width: min(680px, 94%);
-  border-radius: 24px;
-  padding: 20px;
-  max-height: 90dvh;
-}
-dialog::backdrop {
-  background: #140f235e;
-  backdrop-filter: blur(8px);
-}
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-.toolbar,
-.pager {
-  gap: 12px;
-}
-.toolbar strong {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.toolbar button {
-  margin-left: auto;
-}
-.pager {
-  justify-content: center;
-  margin-top: 10px;
-}
-dialog button {
-  padding: 8px;
-  border-radius: 16px;
-}
-dialog button:hover,
-dialog button[aria-pressed="true"] {
-  background: #eee8ff;
-}
-dialog button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.paper {
-  overflow: auto;
-  background: #f3f2f5;
-  max-height: 60dvh;
-  margin-top: 12px;
-}
-.react-pdf__Page {
-  width: fit-content;
-  margin: auto;
-}
-.answers {
-  display: grid;
-  gap: 6px;
-  margin: 12px 0;
-  font-size: 14px;
-}
-.answers button {
-  text-align: left;
-  padding: 12px;
-}
-.answers b {
-  color: #6546bc;
-}
 @media (max-width: 920px) {
   nav {
     gap: 18px;
@@ -553,5 +482,131 @@ dialog button:disabled {
   }
   * {
     transition: none !important;
+  }
+}
+
+nav a {
+  position: relative;
+}
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 2px;
+  background: #805ddb;
+  border-radius: 9px;
+  scale: 0 1;
+  transition: scale 0.24s var(--settle);
+}
+nav a:hover::after {
+  scale: 1;
+}
+.hero {
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  border-radius: inherit;
+  animation: landscape 1.2s var(--settle) both;
+}
+@keyframes landscape {
+  from {
+    transform: scale(1.035);
+  }
+}
+.hero > :is(.powered, h1, p, .drop, .sample),
+#top,
+.drag {
+  animation: arrive 0.55s var(--settle) backwards;
+}
+.hero h1 {
+  animation-delay: 0.05s;
+}
+.hero > p {
+  animation-delay: 0.11s;
+}
+.hero .drop {
+  animation-delay: 0.16s;
+  transition: box-shadow 0.25s;
+}
+.hero .sample {
+  animation-delay: 0.21s;
+}
+.drop:focus-within,
+.drop:hover {
+  box-shadow:
+    0 12px 36px #38206729,
+    0 0 0 7px #ffffff99;
+}
+.drop .upload-icon,
+.pill svg,
+.sample svg,
+.art svg,
+summary svg,
+.brand img,
+.example button svg {
+  transition: transform 0.28s var(--settle);
+}
+.drop:hover .upload-icon,
+.brand:hover img {
+  transform: rotate(-9deg);
+}
+.pill:hover svg,
+.example button:hover svg {
+  transform: translateY(-3px);
+}
+.sample:hover svg:last-child {
+  transform: translateX(3px);
+}
+.art svg {
+  background: #ffffffa8;
+  border-radius: 19px;
+  padding: 12px;
+  width: 64px;
+  height: 64px;
+}
+.steps article:hover svg {
+  transform: translateY(-5px) rotate(-6deg);
+}
+.steps article:nth-child(2) svg {
+  color: #6739c0;
+}
+.steps article:nth-child(3) svg {
+  color: #965209;
+}
+#features {
+  background:
+    radial-gradient(ellipse at 85% 15%, #fff5dc, transparent 50%), #ebe3fa;
+}
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height 0.28s var(--settle),
+    opacity 0.24s,
+    content-visibility 0.28s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+details[open] summary {
+  color: #6442bf;
+}
+nav.expanded {
+  animation: arrive 0.22s var(--settle);
+}
+@media (prefers-reduced-motion: reduce) {
+  details::details-content {
+    transition: none;
   }
 }

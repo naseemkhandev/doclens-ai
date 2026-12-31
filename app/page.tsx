@@ -1,8 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState, useTransition } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowUp,
+  ArrowRight,
+  ExportSquare,
   Book1,
   ExportCurve,
   DocumentText,
@@ -13,19 +16,15 @@ import {
   ShieldTick,
   Messages2,
   Scan,
-  Wallet,
   QuoteUp,
   ArrowRight2,
 } from "iconsax-reactjs";
 import { useDropzone } from "react-dropzone";
-import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { useDocuments } from "@/lib/documents";
 import Image from "next/image";
 import "./landing.css";
 
-const Preview = dynamic(() => import("./preview"), {
-  ssr: false,
-  loading: () => <p role="status">Opening PDF…</p>,
-});
 const links = [
   ["how", "How it works"],
   ["features", "Features"],
@@ -38,14 +37,14 @@ const steps = [
     "Choose a report, paper or book from your device, or open the sample to explore.",
   ],
   [
-    Wallet,
-    "Connect your AI",
-    "Use TensorPass AI Connect to choose an AI account you already use.",
-  ],
-  [
     Messages2,
     "Ask a question",
-    "Get a summary or dig into a detail. Follow page references to check the source.",
+    "Type a question or choose a prompt to search your PDF privately in this tab.",
+  ],
+  [
+    QuoteUp,
+    "Check the source",
+    "Select a page reference to read the passage in its original context.",
   ],
 ] as const;
 const faqs = [
@@ -55,7 +54,7 @@ const faqs = [
   ],
   [
     "Where does my document go?",
-    "The preview runs in your browser. Closing it releases the file. The planned chat will share your question and relevant excerpts with your connected AI provider.",
+    "The preview runs in your browser. Files and conversations stay in this tab until you reload or close it. The planned chat will share your question and relevant excerpts with your connected AI provider.",
   ],
   [
     "Do I need an AI account?",
@@ -63,7 +62,7 @@ const faqs = [
   ],
   [
     "Can I check an answer against the PDF?",
-    "Yes, in the sample you can select a page reference to see the passage behind each example answer.",
+    "Select the page number below any excerpt to open its source in the reader.",
   ],
 ];
 
@@ -79,12 +78,20 @@ function Brand() {
 export default function Landing() {
   const [menu, setMenu] = useState(false);
   const [error, setError] = useState("");
-  const [file, setFile] = useState<File | "sample" | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const reduce = useReducedMotion();
+  const reveal = (delay = 0) => ({
+    initial: false as const,
+    whileInView: reduce ? undefined : { opacity: [0, 1], y: [18, 0] },
+    viewport: { once: true, amount: 0.12 },
+    transition: { duration: 0.48, delay, ease: "easeOut" as const },
+  });
   function show(source: File | "sample") {
-    setError("");
-    setFile(source);
-    dialog.current?.showModal();
+    useDocuments.getState().select(source);
+    startTransition(() =>
+      router.push(source === "sample" ? "/workspace" : "/workspace#upload"),
+    );
   }
   const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
     accept: { "application/pdf": [".pdf"] },
@@ -105,6 +112,13 @@ export default function Landing() {
   });
   return (
     <>
+      {pending && (
+        <div
+          className="progress-line"
+          role="status"
+          aria-label="Opening document"
+        />
+      )}
       <header id="top">
         <Brand />
         <nav className={menu ? "expanded" : ""} aria-label="Main">
@@ -116,7 +130,7 @@ export default function Landing() {
         </nav>
         <div className="nav-actions">
           <button className="pill black" onClick={open}>
-            Get started <ArrowUp className="rotate-45" size={18} />
+            Get started <ArrowRight aria-hidden="true" size={18} />
           </button>
           <button
             className="hamburger"
@@ -138,7 +152,7 @@ export default function Landing() {
             rel="noreferrer"
           >
             <MagicStar size={17} variant="Bold" color="#7556c9" />
-            Powered by TensorPass
+            TensorPass AI · Coming soon
           </a>
           <h1>
             Your documents have answers.
@@ -146,8 +160,8 @@ export default function Landing() {
             <em>Just ask.</em>
           </h1>
           <p>
-            Upload a PDF, connect your AI account, and get answers,
-            <br className="wide" /> summaries, and page references in seconds.
+            Ask a question, find relevant passages, and jump
+            <br className="wide" /> straight to the source in your PDF.
           </p>
           <div className="drop">
             <div className="upload-icon">
@@ -167,20 +181,20 @@ export default function Landing() {
             Try a sample document
             <ArrowRight2 size={16} />
           </button>
-          {isDragActive && <div className="drag">Drop a PDF to preview</div>}
+          {isDragActive && <div className="drag">Release to open your PDF</div>}
         </section>
         <section className="block-section" id="how">
           <h2>How it works</h2>
           <div className="steps">
             {steps.map(([Icon, title, body], i) => (
-              <article key={title}>
+              <motion.article key={title} {...reveal(i * 0.075)}>
                 <div className="art">
                   <span>0{i + 1}</span>
                   <Icon size={41} variant="TwoTone" />
                 </div>
                 <h3>{title}</h3>
                 <p>{body}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </section>
@@ -193,7 +207,7 @@ export default function Landing() {
             </h2>
             <p>
               <Scan />
-              Summaries of the key points
+              Search across pages
             </p>
             <p>
               <QuoteUp />
@@ -204,7 +218,7 @@ export default function Landing() {
               Local PDF previews
             </p>
           </div>
-          <div className="example">
+          <motion.div {...reveal()} className="example">
             <small>
               <DocumentText size={17} /> Alpine meadows.pdf
             </small>
@@ -214,9 +228,9 @@ export default function Landing() {
               flower in the same few weeks after snowmelt.
             </div>
             <button onClick={() => show("sample")}>
-              View sample · Page 1 <ArrowUp className="rotate-45" size={16} />
+              View sample · Page 1 <ArrowRight aria-hidden="true" size={16} />
             </button>
-          </div>
+          </motion.div>
         </section>
         <section id="faq" className="block-section">
           <h2>Frequently asked questions</h2>
@@ -234,28 +248,9 @@ export default function Landing() {
       <footer>
         <Brand />
         <a href="https://github.com/tensorpass/aiconnect">
-          TensorPass on GitHub <ArrowUp className="rotate-45" size={16} />
+          TensorPass on GitHub <ExportSquare aria-hidden="true" size={16} />
         </a>
       </footer>
-      <dialog
-        ref={dialog}
-        onClose={() => setFile(null)}
-        aria-label="PDF preview"
-      >
-        <div className="toolbar">
-          <DocumentText />
-          <strong>
-            {file === "sample" ? "Alpine meadows.pdf" : file?.name}
-          </strong>
-          <button
-            aria-label="Close preview"
-            onClick={() => dialog.current?.close()}
-          >
-            <CloseCircle />
-          </button>
-        </div>
-        {file && <Preview file={file} />}
-      </dialog>
     </>
   );
 }
