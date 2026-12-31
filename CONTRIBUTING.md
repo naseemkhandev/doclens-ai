@@ -25,6 +25,12 @@ pnpm dev
 
 Open the bundled sample at [localhost:3000](http://localhost:3000). For wallet work, start with the simulated provider in [the connection tests](tests/e2e/connection.spec.ts).
 
+## Document feature changes
+
+Include Markdown updates in the same pull request whenever you add, change or remove a feature. Update the [README](README.md) with how to use it, the defaults and any setup or limitations. Keep the [roadmap](plan.md) current. Update [security guidance](SECURITY.md) when data handling or access changes, and this guide when development or testing changes. Verify links, UI labels and commands against the implementation.
+
+For library changes, run the [mocked cloud library test](README.md#test-the-cloud-library) alongside the standard checks. Use synthetic PDFs and isolated test resources for any live checks. Keep credentials out of test output.
+
 ## Review checklist
 
 - Keep the change scoped. Explain user-visible behavior and important trade-offs.

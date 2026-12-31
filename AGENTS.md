@@ -16,6 +16,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## Feature documentation
+
+Whenever you add, change or remove a feature, update the relevant Markdown files in the same change. Document the current behavior in `README.md` and keep `plan.md` aligned with what has shipped. Update `SECURITY.md` for changes to authentication, data handling or trust boundaries and `CONTRIBUTING.md` for changes to development or testing. Keep configuration examples in sync with `.env.example` and use placeholders for secrets.
+
+Before finishing, check the instructions against the implementation, verify local links and heading anchors, and remove obsolete guidance. Mention the documentation updates in the handoff.
+
 ## Interface icons
 
 Use named Iconsax components from `iconsax-reactjs` for UI icons, including in generated components. Use ExportSquare for external links and directional arrow components for navigation. Avoid text glyphs, emoji and rotated substitutes for icons.

@@ -1,6 +1,6 @@
 # DocLens AI roadmap
 
-This roadmap describes priorities, not release commitments. Check [open issues](https://github.com/naseemkhandev/doclens-ai/issues) before starting a larger change.
+This roadmap tracks current priorities. Check [open issues](https://github.com/naseemkhandev/doclens-ai/issues) before starting a larger change.
 
 ## Available today
 
@@ -14,18 +14,21 @@ This roadmap describes priorities, not release commitments. Check [open issues](
 - [x] Browse page thumbnails and jump directly to a page number
 - [x] Inspect searchable pages, word count and estimated reading time locally
 - [x] Highlight cited passages in the PDF reader
+- [x] Sign in with Google to save and reopen PDFs across sessions
+- [x] Encrypt PDFs in the browser, upload to UploadThing and store keys and file details in Neon Postgres
+- [x] Delete a cloud copy independently of the local session
+- [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests
+- [x] Search any range of up to 100 pages and show the pages searched for each response
+- [x] Add keyboard navigation tests for the sidebar, viewer and chat
+- [x] Offer conversation export and response regeneration
 
 ## Next up
 
 - [ ] Verify the complete workflow on a deployed domain with a real AI Wallet. Test denial, disconnect, streaming and a provider that returns a single response.
-- [x] Handle password prompts, image-only pages and malformed files with generated PDF fixtures and browser tests.
-- [x] Search any range of up to 100 pages and show the pages searched for each response.
-- [x] Add keyboard navigation tests for the sidebar, viewer and chat.
-- [x] Offer conversation export and response regeneration.
 
 ## Ideas for discussion
 
 - Opt-in local history with clear retention controls and deletion
 - Multi-document comparison with distinct citations for each source
 
-Keep local reading and search usable without a wallet. Discuss any new persistence, network requests or changes to provider context before implementing them.
+Keep local reading and search usable without Google sign-in, a wallet or cloud credentials. Discuss any new persistence, network requests or changes to provider context before implementing them.

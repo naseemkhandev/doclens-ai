@@ -9,7 +9,7 @@
   [![Node.js 26](https://img.shields.io/badge/Node.js-26-38764a)](.nvmrc)
   [![pnpm 12.14.0](https://img.shields.io/badge/pnpm-12.14.0-f5bf42)](package.json)
 
-  [Quick start](#quick-start) · [AI Wallet](#connect-ai-wallet) · [Privacy](#where-your-data-goes) · [Deploy](#deploy-on-vercel) · [Contribute](CONTRIBUTING.md) · [Roadmap](plan.md)
+  [Quick start](#quick-start) · [Cloud library](#optional-cloud-library) · [AI Wallet](#connect-ai-wallet) · [Privacy](#where-your-data-goes) · [Deploy](#deploy-on-vercel) · [Contribute](CONTRIBUTING.md) · [Roadmap](plan.md)
 </div>
 
 ![DocLens workspace showing a question about fragile roots and the cited passage on page 2 of Alpine Meadows](docs/images/workspace.jpg)
@@ -45,17 +45,32 @@ Open [localhost:3000](http://localhost:3000). You can read and search documents 
 
 ## Optional cloud library
 
-1. Run [db/library.sql](db/library.sql) in Neon. Set the pooled TLS connection string as `DATABASE_URL`. Existing Drive files and their index remain untouched.
-2. Create a [Google OAuth web client](https://developers.google.com/identity/oauth2/web/guides/use-code-model). Register `http://localhost:3000` and `https://doclens.naseemkhan.dev` as JavaScript origins, changing the production hostname for your own deployment. Popup sign-in uses `openid email`. Set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-3. Copy the SDK v7 token from [UploadThing](https://uploadthing.com/dashboard) to `UPLOADTHING_TOKEN`. Only the client ID is public. Use a dedicated app when possible. The free storage quota is shared across users. Each PDF is encrypted with a new AES-GCM key before upload. Neon holds keys and metadata, so database administrators can decrypt files.
-4. Configure all four variables in `.env.local` and your production host before building. Restart development or redeploy. Allow UploadThing's signed callbacks at `/api/uploadthing`. Use `pnpm dev` for local uploads. A local production build needs a public callback URL for real uploads.
-5. Open a PDF, select **Cloud library → Sign in with Google → Save a copy**, reload, sign back in and reopen the file. Deleting a cloud copy is permanent. Local reset leaves cloud copies intact.
+Open [the workspace](https://doclens.naseemkhan.dev/workspace) and choose your own PDF. Opening it keeps it local. To keep a copy across sessions, select **Cloud library → Sign in with Google → Save a copy**. Wait for **Encrypted copy saved** before closing the tab. The bundled sample is for local use.
+
+Sign in with the same Google account after reloading or on another device, then select a filename to reopen it. Chats and reading position stay in the tab. **Disconnect** ends local library access. To permanently remove a saved copy, select its trash button and confirm. Resetting your local session leaves saved copies intact.
+
+### Configure the library
+
+Start with [.env.example](.env.example) if you need a new `.env.local`. Add these values to your local file and to the deployment environment that will serve the library.
+
+| Variable | Where to get it | Visibility |
+| --- | --- | --- |
+| `DATABASE_URL` | Run [db/library.sql](db/library.sql) in your Neon database and copy its pooled TLS connection string. | Server only |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Create a [Google OAuth web client](https://developers.google.com/identity/oauth2/web/guides/use-code-model) and copy the client ID. | Public at build time |
+| `GOOGLE_CLIENT_SECRET` | Use the secret from the same Google web client. | Server only |
+| `UPLOADTHING_TOKEN` | Copy the SDK v7 token from the [UploadThing dashboard](https://uploadthing.com/dashboard). The SDK uses this token alone. | Server only |
+
+Register `http://localhost:3000` and your exact production origin under **Authorized JavaScript origins**. The hosted DocLens origin is `https://doclens.naseemkhan.dev`. Google sign-in uses the popup flow with `openid email`. It requires no Google Drive access. AI Wallet setup is independent.
+
+Restart `pnpm dev` or rebuild the deployment after configuration changes. The sidebar hides **Cloud library** when the public client ID is absent. For production, make sure UploadThing can reach the signed callback at `/api/uploadthing`. A local production build also needs a publicly reachable callback for real uploads.
+
+Storage quota is shared by all users and environments using the same UploadThing app. Each save creates another copy. See [security guidance](SECURITY.md#cloud-library) for how encryption keys and access are managed.
 
 ## Connect AI Wallet
 
 DocLens uses [TensorPass AI Connect](https://github.com/tensorpass/aiconnect). This is an independent community project.
 
-1. Copy [.env.example](.env.example) to `.env.local` and set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` to the **public site key** for your domain. Restart the dev server after changing it. Never use a provider secret here.
+1. In `.env.local`, set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` to the **public site key** for your domain. Restart the dev server after changing it. Never use a provider secret here.
 2. In the workspace, choose **Connect AI**. If no wallet is detected, follow **Set up AI Wallet**. Some extensions need a page reload, so try the sample first.
 3. Pick a preferred provider if supported and approve in the wallet. Your wallet determines which accounts and models are available.
 4. Select **Summarize PDF** or send a question. Responses stream when supported. You can stop a request, copy a response, expand **Source excerpts** or switch back to **Local search**.
@@ -96,12 +111,13 @@ Open **Settings** in the workspace sidebar or visit [local settings](http://loca
 | Action | Data flow |
 | --- | --- |
 | Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
-| Save a copy | UploadThing stores encrypted bytes. Neon stores the key, Google subject ID, file details and storage reference. Google access tokens stay on the server during sign-in. Disconnect clears the tab session. |
+| Sign in to the library | Google verifies your account. The server exchanges the authorization code and returns a signed one-hour session, your email and your library list. |
+| Save a copy | Your browser encrypts the PDF and sends it to UploadThing. Neon stores the key, Google subject ID, filename, size, save time and storage reference. Database administrators with access to these records can decrypt saved files. |
 | Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |
 | Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |
 | Ask AI | Your provider receives the question, selected excerpts and up to two recent AI turns for that document and wallet session. |
 | Summarize | The provider receives sampled text from across the PDF and the summary request. A short document may fit in full. |
-| Clear session | **Settings → Data & privacy → Reset session** resets local documents and history. Reloading also clears them. Provider records are separate. |
+| Clear session | **Settings → Data & privacy → Reset session** resets local documents and history. Reloading also clears them. Cloud copies and provider records remain. |
 
 Only use documents you have permission to share. Review your provider’s data practices before using AI mode. Keep private PDFs outside the project, especially the publicly served `public/` directory.
 
@@ -119,6 +135,11 @@ Only use documents you have permission to share. Review your provider’s data p
 ```mermaid
 flowchart LR
   A[PDF in browser] --> B[PDF.js text by page]
+  A -->|Save a copy| K[Browser encryption]
+  L[Google sign-in] --> M[Library API]
+  M --> N[Neon keys and file details]
+  M -->|Key| K
+  K --> O[UploadThing encrypted files]
   B --> C{Mode}
   C -->|Local| D[Rank matching passages]
   C -->|AI| E[Select excerpts]
@@ -134,7 +155,8 @@ flowchart LR
 | --- | --- |
 | Interface | [Next.js App Router](app), React, TypeScript, Tailwind CSS, Motion and Iconsax |
 | Reader and chat | [Workspace](components/workspace/workspace.tsx) and [Markdown rendering](components/chat/answer.tsx) |
-| Account access | [AI Connect integration](hooks/use-connection.ts) |
+| Cloud library | [Sidebar dialog](components/workspace/library.tsx), [browser encryption](lib/library.ts), [library API](app/api/library/route.ts), [UploadThing route](app/api/uploadthing/route.ts) and [Neon schema](db/library.sql) |
+| AI account access | [AI Connect integration](hooks/use-connection.ts) |
 | Retrieval | [Page sampling, ranking and citation handling](lib/document-chat.ts) |
 | Reader controls | [PDF viewer and toolbar](components/pdf) |
 | User preferences | [Settings panels](components/settings) |
@@ -154,6 +176,18 @@ pnpm test:e2e
 
 **Troubleshooting** · If the PDF worker version differs from the renderer, reinstall with the committed lockfile. Update `react-pdf` and `pdfjs-dist` together. If a build fails while fetching Geist, check access to Google Fonts from the build environment.
 
+### Test the cloud library
+
+The default Playwright run skips the library scenario. On macOS or Linux, use the mock client ID for both the build and the test. The scenario simulates Google and storage requests while exercising browser encryption, saving, reopening on mobile and deletion. The last command restores the normal build.
+
+```sh
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=doclens-test pnpm build
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=doclens-test pnpm exec playwright test library.spec.ts
+pnpm build
+```
+
+For a live check, use a disposable PDF on [localhost](http://localhost:3000/workspace) or your deployed workspace. Save it, reload, sign in again and verify the contents. Delete the test copy and confirm it stays absent after signing in again.
+
 ## Deploy on Vercel
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fnaseemkhandev%2Fdoclens-ai)
@@ -164,7 +198,8 @@ For an existing fork, [import the GitHub repository](https://vercel.com/new) and
 | --- | --- |
 | [Node.js version](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) | 26.x |
 | [Package manager](https://vercel.com/docs/package-managers) | Set `ENABLE_EXPERIMENTAL_COREPACK=1` for Preview and Production to use the exact pnpm version in package.json. |
-| [Environment variables](https://vercel.com/docs/environment-variables) | Add `NEXT_PUBLIC_TENSORPASS_SITE_KEY` for the production domain. Use a separate key for an authorized preview domain or test local mode there. |
+| [Cloud library variables](https://vercel.com/docs/environment-variables) | Set the [four library variables](#configure-the-library) for Production and redeploy. For previews, use isolated credentials and register the exact preview origin with Google. |
+| AI Wallet | Add `NEXT_PUBLIC_TENSORPASS_SITE_KEY` for the production domain. Use a separate key for an authorized preview domain or test local mode there. |
 
 You can deploy local search first, then register the stable domain with TensorPass. Follow the [AI Connect domain verification instructions](https://github.com/tensorpass/aiconnect) and redeploy after changing public variables. Verify the sample, page links, wallet approval, a real answer and disconnect on the production URL.
 
