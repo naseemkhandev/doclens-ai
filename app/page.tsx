@@ -152,7 +152,7 @@ export default function Landing() {
             rel="noreferrer"
           >
             <MagicStar size={17} variant="Bold" color="#7556c9" />
-            TensorPass AI · Coming soon
+            TensorPass AI Connect
           </a>
           <h1>
             Your documents have answers.

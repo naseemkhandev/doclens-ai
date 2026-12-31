@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { ConnectionPanel, useConnection } from "./ai-connection";
 import Link from "next/link";
 import Image from "next/image";
 import { Document, Page, pdfjs } from "react-pdf";
@@ -10,7 +11,7 @@ import {
   ArrowRight2,
   ArrowUp,
   ArrowRight,
-  ExportSquare,
+  TickCircle,
   Add,
   Minus,
   DocumentText,
@@ -43,6 +44,9 @@ export default function Reader() {
     return () => media.removeEventListener("change", change);
   }, []);
   const [panel, setPanel] = useState<"settings" | "wallet">("settings");
+  const [walletOpen, setWalletOpen] = useState(false);
+  const connection = useConnection(walletOpen);
+  const linked = connection.state.status === "connected";
   const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
@@ -62,6 +66,7 @@ export default function Reader() {
   }
   function show(topic: "wallet" | "settings") {
     setPanel(topic);
+    setWalletOpen(topic === "wallet");
     modal.current?.showModal();
   }
   const entry = entries[active];
@@ -84,8 +89,17 @@ export default function Reader() {
           <strong>{missing ? "Open a PDF" : entry.name}</strong>
         </div>
         <button className="connect" onClick={() => show("wallet")}>
-          <Wallet size={19} />
-          Connect AI
+          {linked ? (
+            <>
+              <TickCircle variant="Bulk" size={20} color="#b7f4bd" />
+              AI connected
+            </>
+          ) : (
+            <>
+              <Wallet size={19} />
+              Connect AI
+            </>
+          )}
         </button>
       </div>
       <input
@@ -175,23 +189,20 @@ export default function Reader() {
       )}
       <dialog
         ref={modal}
+        className={panel === "wallet" ? "wallet-modal" : undefined}
+        onClose={() => setWalletOpen(false)}
         aria-label={panel === "wallet" ? "Connect AI" : "Settings"}
       >
         <button aria-label="Close" onClick={() => modal.current?.close()}>
           <CloseCircle />
         </button>
         {panel === "wallet" ? (
-          <>
-            <Wallet size={38} color="#7045c9" />
-            <h2>Connect with TensorPass</h2>
-            <p>
-              Live AI chat isn’t available yet. You can search the PDF for
-              relevant passages without an account. Your file stays in this tab.
-            </p>
-            <a href="https://tensorpass.app/" target="_blank" rel="noreferrer">
-              Explore TensorPass <ExportSquare size={17} aria-hidden="true" />
-            </a>
-          </>
+          walletOpen && (
+            <ConnectionPanel
+              connection={connection}
+              close={() => modal.current?.close()}
+            />
+          )
         ) : (
           <>
             <ShieldTick size={38} color="#7045c9" />
