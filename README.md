@@ -53,7 +53,7 @@ Open [the workspace](https://doclens.naseemkhan.dev/dashboard) to read, search, 
 
 The [dashboard](app/dashboard/page.tsx) at `/dashboard` opens the PDF reader and chat directly for everyone. Older `/workspace` links open the same view. Use **New document** to choose a PDF. Sign out before choosing a file you want to keep local.
 
-1. Select **Sign in** in the home, reader or settings header. On narrow reader and settings screens, use the profile icon. Choose **Sign in with Google** on `/sign-in`. DocLens returns to the reader with your current PDF or the sample. Visiting `/sign-in` while signed in also opens the dashboard.
+1. Select **Sign in** below **Settings** in the dashboard’s left sidebar. On a phone, select **Toggle sidebar** first. You can also sign in from the home or Settings header. Choose **Sign in with Google** on `/sign-in`. DocLens returns to the reader with your current PDF or the sample. Visiting `/sign-in` while signed in also opens the dashboard.
 2. While signed in, choose a PDF up to **20 MiB** on the home page or dashboard. It opens immediately while the browser encrypts and uploads it. Keep the tab open until the upload finishes. If it fails, select **Retry upload**. Open **Cloud library** in the sidebar to check for **Encrypted copy saved**. On mobile, select **Toggle sidebar** first. For a file you opened as a guest, choose **Save a copy** there to upload it.
 3. Select a saved filename to reopen it in the reader. On another device, sign in with the same Google account first. Chats and reading position stay in the original tab.
 4. To permanently remove a saved copy, select its trash button and confirm. Resetting the local session leaves saved copies intact.

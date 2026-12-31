@@ -186,7 +186,13 @@ test("guest access stays available during account loading", async ({
   await page.getByRole("button", { name: "Try a sample document" }).click();
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
   release();
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.locator(".ws-head").getByRole("link", { name: "Sign in" }),
+  ).toHaveCount(0);
+  await page
+    .locator(".ws-side")
+    .getByRole("link", { name: "Sign in", exact: true })
+    .click();
   await page.getByRole("link", { name: "Continue as guest" }).click();
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
@@ -212,7 +218,10 @@ test("guests can use the dashboard after cancelling sign-in", async ({
   );
   await header.getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
-  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  const google = page.getByRole("button", { name: "Sign in with Google" });
+  await expect(google.locator("img")).toHaveAttribute("src", "/google-g.png");
+  await expect(page.getByRole("button", { name: /GitHub/ })).toHaveCount(0);
+  await google.click();
   await expect(
     page.getByRole("alert").filter({ hasText: "Sign-in didn’t finish" }),
   ).toBeVisible();

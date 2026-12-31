@@ -18,11 +18,11 @@ test("settings and profile have a left back link, and logout clears account deta
     });
   });
   await page.goto("/settings");
-  const first = page.locator("header.pref-head:visible > :first-child");
-  await expect(first).toHaveAccessibleName("Back to workspace");
+  const back = page.locator("header.pref-head:visible > .pref-brand + a");
+  await expect(back).toHaveAccessibleName("Back to workspace");
   await page.getByRole("link", { name: "Profile" }).click();
   await expect(page.getByText("reader@example.org")).toBeVisible();
-  await expect(first).toHaveAccessibleName("Back to workspace");
+  await expect(back).toHaveAccessibleName("Back to workspace");
   await expect(page.getByText("No saved PDFs yet.")).toBeVisible();
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page.getByText("You’re signed out")).toBeVisible();
@@ -34,7 +34,7 @@ test("settings and profile have a left back link, and logout clears account deta
     "/sign-in",
   );
   expect(lists).toBe(previous);
-  await first.click();
+  await back.click();
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
   await expect(page.getByRole("button", { name: "Log out" })).toHaveCount(0);
 });

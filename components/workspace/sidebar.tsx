@@ -7,6 +7,7 @@ import { Kbd } from "@/components/ui/kbd";
 import {
   Cloud,
   Keyboard,
+  Login,
   Logout,
   ProfileCircle,
   Add,
@@ -123,6 +124,12 @@ export function Sidebar({
           <Setting2 size={20} />
           Settings
         </Link>
+        {!email && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && !pending && (
+          <Link href="/sign-in" className="settings-link text-primary">
+            <Login size={20} aria-hidden />
+            Sign in
+          </Link>
+        )}
         {email && (
           <>
             <Button

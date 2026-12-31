@@ -31,6 +31,8 @@ Include Markdown updates in the same pull request whenever you add, change or re
 
 Run the [profile tests](tests/e2e/profile.spec.ts) with the mock Google client to check guest access, navigation and logout. The mobile library tests cover profile downloads, deletion and sidebar logout.
 
+Check that guests see **Sign in** below **Settings** in the dashboard sidebar and signed-in users see **Log out** in the same spot. Verify that the [Google logo](public/google-g.png) renders on the sign-in page in both themes and that guests can continue even when the Google script fails.
+
 For authentication and library changes, test guest access, direct access to the reader at `/dashboard`, the redirect from `/sign-in` after login, reload, sign-out and the 20 MiB boundary. Verify automatic uploads from home and dashboard, retry after failure, and that signing in with a guest PDF or reopening a saved copy triggers no upload. Run the [mocked cloud library test](README.md#test-the-cloud-library) alongside the standard checks. Use synthetic PDFs and isolated test resources for any live checks. Keep credentials out of test output. Use the [mocked capacity tests](tests/unit/storage-capacity.test.ts) for shared storage resets. Never fill a shared live account to test cleanup.
 
 ## Review checklist

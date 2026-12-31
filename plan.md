@@ -17,6 +17,7 @@ This roadmap tracks current priorities. Check [open issues](https://github.com/n
 - [x] Keep guest reading and search available while checking account status
 - [x] Open the full reader and chat directly on the dashboard for guests and signed-in users, with cloud controls in the sidebar
 - [x] Show Google account details and saved PDF totals on Profile, open and remove cloud copies, and log out from Profile or the dashboard sidebar
+- [x] Show Sign in or Log out in the dashboard sidebar and offer Google sign-in and guest access on a dedicated page
 - [x] Restore Google sign-in across reloads and revoke sessions on sign-out
 - [x] Show file size, the 20 MiB limit and progress during encryption, upload, download and deletion
 - [x] Automatically save new PDFs up to 20 MiB while signed in, support manual retries and keep guest files local until explicitly saved
