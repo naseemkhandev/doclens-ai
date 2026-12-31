@@ -20,3 +20,22 @@ test("GitHub star opens separately and keeps the mobile reader open", async ({
   await expect(tab).toHaveURL(repository);
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
+
+for (const stars of [10, 11, 33, null]) {
+  test(`GitHub star threshold with ${stars} stars`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.route("**/api/github/stars", (route) =>
+      route.fulfill({ json: { stars } }),
+    );
+    const loaded = page.waitForResponse("**/api/github/stars");
+    await page.goto("/");
+    await loaded;
+    const link = page.getByRole("link", { name: /Star DocLens AI/ });
+    await expect(link).toHaveText(
+      stars && stars > 10 ? "Star on GitHub" + stars : "Star on GitHub",
+    );
+    await expect(page.getByLabel("Toggle navigation")).toBeInViewport({
+      ratio: 1,
+    });
+  });
+}
