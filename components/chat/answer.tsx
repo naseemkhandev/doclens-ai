@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ArrowDown2 } from "iconsax-reactjs";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
@@ -23,7 +24,9 @@ export default function Answer({
         <MagicStar variant="Bulk" size={19} />
         {turn.provider}
         {!pending && (
-          <button
+          <Button
+            variant="plain"
+            size="auto"
             aria-label="Copy answer"
             onClick={async () => {
               try {
@@ -37,7 +40,7 @@ export default function Answer({
           >
             {copy === "Copied" ? <TickCircle size={16} /> : <Copy size={16} />}{" "}
             {copy}
-          </button>
+          </Button>
         )}
       </div>
       {turn.summary && turn.partial && (
@@ -55,10 +58,15 @@ export default function Answer({
             a: ({ href, children }) => {
               const n = Number(href?.match(/^#page-(\d+)$/)?.[1]);
               return pages.includes(n) ? (
-                <button className="citation" onClick={() => go(n)}>
+                <Button
+                  variant="plain"
+                  size="auto"
+                  className="citation"
+                  onClick={() => go(n)}
+                >
                   Page {n}
                   <ArrowRight size={12} />
-                </button>
+                </Button>
               ) : (
                 <>{children}</>
               );
@@ -88,10 +96,10 @@ export default function Answer({
             {turn.passages.map(({ page, text }, i) => (
               <blockquote key={i}>
                 {text}
-                <button onClick={() => go(page)}>
+                <Button variant="plain" size="auto" onClick={() => go(page)}>
                   Page {page}
                   <ArrowRight size={14} />
-                </button>
+                </Button>
               </blockquote>
             ))}
           </details>

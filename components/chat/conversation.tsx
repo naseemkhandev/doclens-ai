@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef } from "react";
 import { type Entry } from "@/lib/documents";
 import { type ConnectedState } from "@tensorpass/aiconnect";
@@ -46,13 +47,15 @@ export function Conversation({
         <Messages2 size={22} color="var(--violet)" variant="Bulk" />
         Document chat
         {history.length > 0 && (
-          <button
+          <Button
+            variant="plain"
+            size="auto"
             aria-label="Clear conversation"
             disabled={busy}
             onClick={controller.clear}
           >
             <Trash size={19} />
-          </button>
+          </Button>
         )}
       </div>
       <div

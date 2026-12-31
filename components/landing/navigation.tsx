@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
@@ -49,7 +50,9 @@ export function LandingHeader({ open }: { open: () => void }) {
       </nav>
       <div className="nav-actions flex items-center gap-2 max-[381px]:gap-0">
         <ThemeToggle />
-        <button
+        <Button
+          variant="plain"
+          size="auto"
           className="group flex items-center rounded-full gap-[9px] justify-center font-[550] whitespace-nowrap bg-[#19181c] text-white py-3 px-[21px] text-[14px] dark:bg-[#efeafc] dark:text-[#21172e] hover:bg-[#413548] max-[761px]:text-[13px] max-[761px]:py-2.5 max-[761px]:px-3.5"
           onClick={open}
         >
@@ -59,15 +62,17 @@ export function LandingHeader({ open }: { open: () => void }) {
             aria-hidden="true"
             size={18}
           />
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="auto"
           className="hamburger hidden max-[761px]:block max-[761px]:ml-1"
           aria-label="Toggle navigation"
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
           {menu ? <CloseCircle /> : <HamburgerMenu />}
-        </button>
+        </Button>
       </div>
     </header>
   );

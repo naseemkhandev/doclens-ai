@@ -1,7 +1,12 @@
+import { Label } from "@/components/ui/label";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import { usePreferences } from "@/lib/preferences";
 import { useTheme } from "next-themes";
 import {
-  ArrowDown2,
   Keyboard,
   Monitor,
   Moon,
@@ -22,7 +27,7 @@ export function ThemePicker() {
     <fieldset className="theme-options grid grid-cols-3 gap-4 mb-7 max-[581px]:gap-[7px] max-[581px]:mb-5">
       <legend className="sr-only">Theme</legend>
       {themes.map(([id, label, Icon]) => (
-        <label key={id}>
+        <Label className="block leading-normal" key={id}>
           <input
             type="radio"
             name="theme"
@@ -47,7 +52,7 @@ export function ThemePicker() {
             {label}
             {theme === id && <TickCircle size={19} variant="Bold" />}
           </span>
-        </label>
+        </Label>
       ))}
     </fieldset>
   );
@@ -57,7 +62,10 @@ export function Appearance() {
 
   return (
     <>
-      <p>Choose how DocLens looks on this device.</p>
+      <p>
+        DocLens follows your device theme by default. Choose Light or Dark to
+        override it on this device.
+      </p>
       <ThemePicker />
       <div className="pref-row flex items-center gap-4 [border-top:1px_solid_var(--edge)] py-6 px-0 max-[581px]:gap-2 max-[581px]:py-[19px] max-[581px]:px-0">
         <SearchZoomIn />
@@ -65,24 +73,22 @@ export function Appearance() {
           <h3>Default zoom</h3>
           <p>Starting size for the PDF reader.</p>
         </div>
-        <label className="zoom-select relative">
-          <select
-            aria-label="Default zoom"
-            value={zoom}
-            onChange={(e) =>
-              usePreferences.setState({
-                zoom: Number(e.target.value),
-              })
-            }
-          >
-            {[75, 100, 125, 150, 175, 200].map((n) => (
-              <option value={n} key={n}>
-                {n === 100 ? "Fit width" : n + "%"}
-              </option>
-            ))}
-          </select>
-          <ArrowDown2 size={15} />
-        </label>
+        <NativeSelect
+          className="zoom-select"
+          aria-label="Default zoom"
+          value={zoom}
+          onChange={(e) =>
+            usePreferences.setState({
+              zoom: Number(e.target.value),
+            })
+          }
+        >
+          {[75, 100, 125, 150, 175, 200].map((n) => (
+            <NativeSelectOption value={n} key={n}>
+              {n === 100 ? "Fit width" : n + "%"}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
       </div>
       <div className="pref-row flex items-center gap-4 [border-top:1px_solid_var(--edge)] py-6 px-0 max-[581px]:gap-2 max-[581px]:py-[19px] max-[581px]:px-0">
         <Keyboard />
@@ -94,15 +100,13 @@ export function Appearance() {
               : "Use Ctrl or ⌘ + Enter to send."}
           </p>
         </div>
-        <button
-          className="toggle p-1 rounded-[30px] w-11.5 bg-[#87828e] [transition:background_0.2s]"
-          role="switch"
+        <Switch
           aria-label="Enter to send"
-          aria-checked={enterToSend}
-          onClick={() => usePreferences.setState({ enterToSend: !enterToSend })}
-        >
-          <span />
-        </button>
+          checked={enterToSend}
+          onCheckedChange={(checked) =>
+            usePreferences.setState({ enterToSend: checked })
+          }
+        />
       </div>
     </>
   );

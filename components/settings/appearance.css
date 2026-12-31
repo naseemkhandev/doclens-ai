@@ -55,15 +55,3 @@
 .zoom-select select {
   @apply pr-9.5 [appearance:none];
 }
-.zoom-select svg {
-  @apply absolute top-[50%] right-3.5 [translate:0_-50%] pointer-events-none;
-}
-.toggle span {
-  @apply w-4.5 h-4.5 block rounded-full bg-white [transition:translate_0.23s_var(--settle)];
-}
-.toggle[aria-checked="true"] {
-  @apply bg-[var(--purple)];
-}
-.toggle[aria-checked="true"] span {
-  @apply [translate:20px_0];
-}

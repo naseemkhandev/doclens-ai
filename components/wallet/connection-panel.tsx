@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useWalletFlow } from "@/hooks/use-wallet-flow";
 import {
   ArrowLeft,
@@ -56,10 +57,15 @@ export function ConnectionPanel({
           <>
             <h2>Connection unavailable</h2>
             <p role="alert">{failure}</p>
-            <button className="primary" onClick={retry}>
+            <Button
+              variant="plain"
+              size="auto"
+              className="primary"
+              onClick={retry}
+            >
               <Refresh size={18} />
               Try again
-            </button>
+            </Button>
           </>
         ) : busy || state.status === "checking" ? (
           <div role="status">
@@ -76,9 +82,14 @@ export function ConnectionPanel({
                 : "Checking your TensorPass connection."}
             </p>
             <div className="wallet-meter h-1 rounded-[8px] bg-[#efeafa] overflow-hidden" />
-            <button className="secondary" onClick={close}>
+            <Button
+              variant="plain"
+              size="auto"
+              className="secondary"
+              onClick={close}
+            >
               Back to document
-            </button>
+            </Button>
           </div>
         ) : connected ? (
           <ConnectedAccount
@@ -107,10 +118,15 @@ export function ConnectionPanel({
               If the extension needs a refresh, save your work first. Reloading
               clears the PDFs in this tab.
             </p>
-            <button className="secondary" onClick={() => setSetup(false)}>
+            <Button
+              variant="plain"
+              size="auto"
+              className="secondary"
+              onClick={() => setSetup(false)}
+            >
               <ArrowLeft size={17} />
               Back to providers
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -133,7 +149,9 @@ export function ConnectionPanel({
                   "Connection declined. Try again when you’re ready."}
               </div>
             )}
-            <button
+            <Button
+              variant="plain"
+              size="auto"
               className="primary"
               onClick={() => (unavailable ? setSetup(true) : request())}
             >
@@ -145,9 +163,11 @@ export function ConnectionPanel({
                     ? "Continue with " + name
                     : "Open AI Wallet"}
               <ArrowRight size={20} />
-            </button>
+            </Button>
             {choose && provider && !unavailable && (
-              <button
+              <Button
+                variant="plain"
+                size="auto"
                 className="secondary"
                 onClick={() => {
                   setProvider("");
@@ -155,7 +175,7 @@ export function ConnectionPanel({
                 }}
               >
                 Choose another provider in wallet
-              </button>
+              </Button>
             )}
           </>
         )}

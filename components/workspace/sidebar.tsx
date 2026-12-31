@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useDocuments } from "@/lib/documents";
 import { Add, DocumentText, Setting2, ShieldTick } from "iconsax-reactjs";
 import Link from "next/link";
@@ -18,7 +19,9 @@ export function Sidebar({
   const { entries, active } = useDocuments();
   return (
     <>
-      <button
+      <Button
+        variant="plain"
+        size="auto"
         className="shade"
         inert={!side}
         aria-label="Close sidebar"
@@ -28,15 +31,17 @@ export function Sidebar({
         className="ws-side h-full min-h-0 overflow-y-auto w-[var(--rail)] [border-right:1px_solid_var(--line)] py-5.5 px-[15px] flex flex-col flex-none [transition:margin-left_0.29s_var(--settle),opacity_0.22s,translate_0.29s_var(--settle),visibility_0.29s] max-[1051px]:absolute max-[1051px]:inset-[0_auto_0_0] max-[1051px]:bg-white max-[1051px]:w-[265px] max-[1051px]:z-6"
         inert={!side}
       >
-        <button className="new" onClick={open}>
+        <Button variant="action" size="lg" className="new" onClick={open}>
           <Add />
           New document
-        </button>
+        </Button>
         <h2>Recent documents</h2>
         <div className="recents flex-1 overflow-auto">
           {entries
             .map((doc, i) => (
-              <button
+              <Button
+                variant="plain"
+                size="auto"
                 key={i}
                 aria-current={!missing && active === i}
                 onClick={() => choose(i)}
@@ -46,7 +51,7 @@ export function Sidebar({
                   variant={i === active ? "Bulk" : "Linear"}
                 />
                 <span>{doc.name}</span>
-              </button>
+              </Button>
             ))
             .reverse()}
         </div>

@@ -24,7 +24,7 @@
   @apply text-[var(--purple)] bg-[var(--tint)];
 }
 .pref-menu a {
-  @apply text-[14px] text-[var(--muted)] mt-3;
+  @apply text-[14px] text-[var(--muted-foreground)] mt-3;
 }
 .pref-menu a:hover {
   @apply text-[var(--purple)];
@@ -33,7 +33,7 @@
   @apply text-[29px];
 }
 .pref-panel p {
-  @apply text-[var(--muted)] leading-[1.55] text-[14px] mt-1.5;
+  @apply text-[var(--muted-foreground)] leading-[1.55] text-[14px] mt-1.5;
 }
 .pref-panel > p {
   @apply mb-6 text-[15px];

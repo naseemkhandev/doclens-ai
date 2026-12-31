@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "motion/react";
 import { type Result } from "@/lib/documents";
 import { ArrowRight } from "iconsax-reactjs";
@@ -35,9 +36,13 @@ export function ChatMessage({
             transition={{ duration: 0.23, delay: j * 0.065 }}
           >
             {passage.text}
-            <button onClick={() => go(passage.page)}>
+            <Button
+              variant="plain"
+              size="auto"
+              onClick={() => go(passage.page)}
+            >
               Page {passage.page} <ArrowRight aria-hidden="true" size={14} />
-            </button>
+            </Button>
           </motion.blockquote>
         ))
       )}

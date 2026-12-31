@@ -1,3 +1,5 @@
+import { DocumentEmpty } from "@/components/pdf/document-empty";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { useDocuments } from "@/lib/documents";
 import { CloseCircle } from "iconsax-reactjs";
@@ -61,13 +63,7 @@ export default function Workspace() {
           missing={missing}
         />
         {missing ? (
-          <div className="missing m-auto grid gap-3.5 text-center">
-            Your local file closed on reload.
-            <button className="new" onClick={open}>
-              Choose PDF
-            </button>
-            <button onClick={() => choose(0)}>Open sample</button>
-          </div>
+          <DocumentEmpty open={open} openSample={() => choose(0)} />
         ) : (
           <Desk
             key={active + "-" + revision}
@@ -85,10 +81,16 @@ export default function Workspace() {
         )}
       </div>
       {error && (
-        <button className="notice" role="alert" onClick={clearError}>
+        <Button
+          variant="plain"
+          size="auto"
+          className="notice"
+          role="alert"
+          onClick={clearError}
+        >
           {error}
           <CloseCircle />
-        </button>
+        </Button>
       )}
       <WalletDialog wallet={wallet} />
     </div>

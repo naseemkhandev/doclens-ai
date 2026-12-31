@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { usePreferences } from "@/lib/preferences";
 import { summaryPrompt } from "@/lib/document-chat";
 import {
@@ -35,7 +37,9 @@ export function ChatComposer({
       )}
       <div className="chat-actions flex items-center gap-[7px] m-[6px_20px_10px] flex-wrap">
         {linked && (
-          <button
+          <Button
+            variant="plain"
+            size="auto"
             disabled={busy}
             title={
               ai ? "Switch to private local search" : "Switch to connected AI"
@@ -44,17 +48,19 @@ export function ChatComposer({
           >
             {ai ? <SearchNormal1 size={16} /> : <MagicStar size={16} />}
             {ai ? "Local search" : "Use AI"}
-          </button>
+          </Button>
         )}
         {(!local || !linked) && (
-          <button
+          <Button
+            variant="plain"
+            size="auto"
             className="summarize"
             disabled={!count || busy}
             onClick={() => ask(summaryPrompt, true)}
           >
             <MagicStar variant="Bulk" size={18} />
             {ai ? "Summarize PDF" : "Connect AI to summarize"}
-          </button>
+          </Button>
         )}
       </div>
       <form
@@ -63,7 +69,8 @@ export function ChatComposer({
           ask(query);
         }}
       >
-        <textarea
+        <Textarea
+          className="min-h-0 field-sizing-fixed rounded-none border-0 p-0 focus-visible:ring-0 dark:bg-transparent"
           readOnly={busy}
           maxLength={3000}
           placeholder={
@@ -102,16 +109,25 @@ export function ChatComposer({
           )}
           {count && count > 100 ? " · First 100 pages" : ""}
           {busy ? (
-            <button type="button" aria-label="Stop response" onClick={cancel}>
+            <Button
+              variant="plain"
+              size="auto"
+              type="button"
+              aria-label="Stop response"
+              onClick={cancel}
+            >
               <StopCircle size={23} />
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              variant="plain"
+              size="auto"
+              type="submit"
               aria-label="Send question"
               disabled={busy || !count || !query.trim()}
             >
               <ArrowUp size={21} />
-            </button>
+            </Button>
           )}
         </div>
       </form>

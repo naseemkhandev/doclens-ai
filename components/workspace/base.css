@@ -2,17 +2,17 @@
 .ws :is(button, a) {
   @apply cursor-pointer [transition:background_0.18s];
 }
-.ws button,
+.ws button:where([data-variant="plain"]),
 .conversation form > div {
   @apply flex items-center gap-2.5;
 }
 .ws svg {
   @apply flex-none;
 }
-.ws button {
+.ws button:where([data-variant="plain"]) {
   @apply justify-center min-h-9 rounded-[14px] font-medium;
 }
-.ws button:hover:not(:disabled) {
+.ws button:where([data-variant="plain"]):hover:not(:disabled) {
   @apply bg-[#f4f1fa];
 }
 .ws button:disabled {

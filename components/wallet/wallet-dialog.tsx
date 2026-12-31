@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { CloseCircle } from "iconsax-reactjs";
 import type { useWalletDialog } from "@/hooks/use-connection";
 import { ConnectionPanel } from "./connection-panel";
@@ -15,9 +16,14 @@ export function WalletDialog({
       onClose={() => wallet.onClose()}
       aria-label="Connect AI"
     >
-      <button aria-label="Close" onClick={() => modal.current?.close()}>
+      <Button
+        variant="plain"
+        size="auto"
+        aria-label="Close"
+        onClick={() => modal.current?.close()}
+      >
         <CloseCircle />
-      </button>
+      </Button>
       {open && (
         <ConnectionPanel
           connection={connection}

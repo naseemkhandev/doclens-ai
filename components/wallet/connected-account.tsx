@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { type ConnectedState } from "@tensorpass/aiconnect";
 import { Logout, TickCircle } from "iconsax-reactjs";
 
@@ -29,13 +30,23 @@ export function ConnectedAccount({
           <small>{state.model || "TensorPass AI Wallet"}</small>
         </div>
       </div>
-      <button className="primary" onClick={confirm ? () => request() : close}>
+      <Button
+        variant="plain"
+        size="auto"
+        className="primary"
+        onClick={confirm ? () => request() : close}
+      >
         {confirm ? "Disconnect" : "Back to document"}
-      </button>
-      <button className="secondary" onClick={() => setConfirm(!confirm)}>
+      </Button>
+      <Button
+        variant="plain"
+        size="auto"
+        className="secondary"
+        onClick={() => setConfirm(!confirm)}
+      >
         {!confirm && <Logout size={17} />}
         {confirm ? "Cancel" : "Disconnect AI"}
-      </button>
+      </Button>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { DocumentText, SidebarLeft, TickCircle, Wallet } from "iconsax-reactjs";
@@ -18,9 +19,15 @@ export function WorkspaceHeader({
 }) {
   return (
     <div className="ws-head flex items-center gap-3.5 animate-[arrive_0.32s_var(--settle)] h-18 flex-none p-[0_26px_0_18px] [border-bottom:1px_solid_var(--line)] max-[761px]:h-15.5 max-[761px]:py-0 max-[761px]:px-3 max-[761px]:gap-1.5">
-      <button aria-label="Toggle sidebar" aria-expanded={side} onClick={toggle}>
+      <Button
+        variant="plain"
+        size="auto"
+        aria-label="Toggle sidebar"
+        aria-expanded={side}
+        onClick={toggle}
+      >
         <SidebarLeft />
-      </button>
+      </Button>
       <Link
         href="/"
         className="ws-logo flex items-center gap-2 text-[22px] max-[761px]:text-[0px] max-[761px]:gap-0"
@@ -34,7 +41,11 @@ export function WorkspaceHeader({
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-2 max-[761px]:gap-1">
         <ThemeToggle />
-        <button className="connect" onClick={showWallet}>
+        <Button
+          variant="contrast"
+          className="connect h-10.5 font-medium"
+          onClick={showWallet}
+        >
           {linked ? (
             <>
               <TickCircle variant="Bulk" size={20} color="#b7f4bd" />
@@ -46,7 +57,7 @@ export function WorkspaceHeader({
               Connect AI
             </>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   );

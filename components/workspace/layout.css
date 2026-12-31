@@ -9,17 +9,6 @@
 .ws-title svg {
   @apply text-[#80788a];
 }
-.ws .connect,
-.ws .new {
-  @apply bg-[#211e26] text-white rounded-[40px] h-10.5 py-0 px-5 ml-auto whitespace-nowrap;
-}
-.ws .connect:hover:not(:disabled) {
-  @apply bg-[#43394e];
-}
-.ws .new {
-  @apply bg-[#ffd152] text-[#201b15] m-0 h-11.5 font-semibold;
-}
-.ws .new:hover:not(:disabled),
 .ws form button:hover:not(:disabled) {
   @apply bg-[#ffc636];
 }

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useDocuments } from "@/lib/documents";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -24,7 +25,7 @@ export default function Settings() {
   const active = useDocuments((s) => s.active);
   const [title, , Panel] = sections[section];
   return (
-    <div className="preferences [--card:white] [--edge:#e8e6ec] [--muted:#696473] [--purple:#6740c6] [--tint:#f1ebff] bg-[#fafaf8] min-h-dvh text-[#201b2c] text-[15px] tracking-[-0.015em] dark:[--card:var(--surface)] dark:[--edge:var(--stroke)] dark:[--tint:var(--shade)] dark:[--purple:var(--lavender)] dark:[--muted:var(--subtle)] dark:text-[var(--ink)] dark:bg-[var(--night)]">
+    <div className="preferences [--edge:var(--border)] [--purple:var(--primary)] [--tint:var(--accent)] bg-[#fafaf8] min-h-dvh text-foreground text-[15px] tracking-[-0.015em] dark:bg-background">
       <title>Settings · DocLens AI</title>
       <div className="pref-head flex items-center gap-2.5 h-19 bg-[var(--card)] [border-bottom:1px_solid_var(--edge)] justify-between p-[0_5%] max-[581px]:h-[65px]">
         <Link
@@ -56,7 +57,9 @@ export default function Settings() {
             aria-label="Settings categories"
           >
             {sections.map(([label, Icon], i) => (
-              <button
+              <Button
+                variant="plain"
+                size="auto"
                 key={label}
                 aria-pressed={i === section}
                 onClick={() => {
@@ -65,7 +68,7 @@ export default function Settings() {
               >
                 <Icon size={21} variant={i === section ? "Bulk" : "Linear"} />
                 {label}
-              </button>
+              </Button>
             ))}
             <a
               href="https://github.com/naseemkhandev/doclens-ai"

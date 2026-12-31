@@ -77,3 +77,32 @@ test("a session reset releases uploads while keeping preferences", async ({
   await expect(page.locator(".recents button")).toHaveCount(1);
   await expect(page.locator(".zoom-value")).toHaveText("150%");
 });
+
+test("system appearance tracks device changes and survives reopening with reader preferences", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/settings");
+  const system = page.getByLabel("System", { exact: true });
+  await expect(system).toBeChecked();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveClass(/light/);
+  await page.getByLabel("Dark", { exact: true }).check();
+  await page.getByLabel("Default zoom").selectOption("150");
+  await page.getByRole("switch").click();
+  await page.reload();
+  await expect(page.getByLabel("Dark", { exact: true })).toBeChecked();
+  await system.check();
+  await expect(page.locator("html")).toHaveClass(/light/);
+  await page.close();
+
+  const reopened = await context.newPage();
+  await reopened.emulateMedia({ colorScheme: "dark" });
+  await reopened.goto("/settings");
+  await expect(reopened.getByLabel("System", { exact: true })).toBeChecked();
+  await expect(reopened.locator("html")).toHaveClass(/dark/);
+  await expect(reopened.getByLabel("Default zoom")).toHaveValue("150");
+  await expect(reopened.getByRole("switch")).not.toBeChecked();
+});

@@ -1,3 +1,4 @@
+import { Label } from "@/components/ui/label";
 import { TickCircle } from "iconsax-reactjs";
 
 export const providers = [
@@ -17,7 +18,7 @@ export function ProviderOptions({
     <fieldset>
       <legend className="sr-only">Preferred provider</legend>
       {providers.map(([id, label]) => (
-        <label key={id}>
+        <Label className="block leading-normal" key={id}>
           <input
             type="radio"
             name="provider"
@@ -27,7 +28,7 @@ export function ProviderOptions({
           />
           {label}
           {provider === id ? <TickCircle size={20} variant="Bold" /> : <span />}
-        </label>
+        </Label>
       ))}
     </fieldset>
   );

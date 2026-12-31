@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Wallet } from "iconsax-reactjs";
 import { useWalletDialog } from "@/hooks/use-connection";
 import { WalletDialog } from "@/components/wallet/wallet-dialog";
@@ -21,9 +22,14 @@ export function AccountSettings() {
               : "Connect to use AI features"}
           </p>
         </div>
-        <button className="action" onClick={wallet.show}>
+        <Button
+          variant="plain"
+          size="auto"
+          className="action"
+          onClick={wallet.show}
+        >
           {account ? "Manage" : "Connect AI"}
-        </button>
+        </Button>
       </div>
       <h3>What gets shared?</h3>
       <p>

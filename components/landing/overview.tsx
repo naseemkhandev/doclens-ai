@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
@@ -114,12 +115,14 @@ export function Features({ showSample }: { showSample: () => void }) {
           <MagicStar size={19} />A short growing season means many species
           flower in the same few weeks after snowmelt.
         </div>
-        <button
+        <Button
+          variant="plain"
+          size="auto"
           className="flex items-center gap-2.5 text-[#6436b4] dark:text-(--lavender) mt-4.5 ml-7 text-[14px] font-[550] [&_svg]:transition-transform hover:[&_svg]:-translate-y-0.75"
           onClick={showSample}
         >
           View sample · Page 1 <ArrowRight aria-hidden="true" size={16} />
-        </button>
+        </Button>
       </motion.div>
     </section>
   );

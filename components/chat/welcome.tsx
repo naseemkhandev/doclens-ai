@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Book1, MagicStar, QuoteUp, SearchNormal1 } from "iconsax-reactjs";
 
 export function ChatWelcome({
@@ -34,10 +35,16 @@ export function ChatWelcome({
         {prompts.map((q, i) => {
           const Icon = [Book1, QuoteUp, SearchNormal1][i];
           return (
-            <button disabled={disabled} key={q} onClick={() => ask(q)}>
+            <Button
+              variant="plain"
+              size="auto"
+              disabled={disabled}
+              key={q}
+              onClick={() => ask(q)}
+            >
               <Icon size={19} />
               {q}
-            </button>
+            </Button>
           );
         })}
       </div>

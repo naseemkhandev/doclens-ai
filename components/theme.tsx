@@ -8,7 +8,8 @@ export function Theme({ children }: { children: ReactNode }) {
     <ThemeProvider
       attribute="class"
       storageKey="doclens.theme"
-      defaultTheme="light"
+      defaultTheme="system"
+      enableSystem
       disableTransitionOnChange
     >
       {children}

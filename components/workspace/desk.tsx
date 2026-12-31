@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useDocuments, type Entry } from "@/lib/documents";
@@ -39,7 +40,12 @@ export function Desk({
       data-chat={chat}
     >
       <div className="switch">
-        <button aria-pressed={!chat} onClick={() => setChat(false)}>
+        <Button
+          variant="plain"
+          size="auto"
+          aria-pressed={!chat}
+          onClick={() => setChat(false)}
+        >
           {!chat && (
             <motion.span
               className="tab-fill"
@@ -48,8 +54,13 @@ export function Desk({
             />
           )}
           Document
-        </button>
-        <button aria-pressed={chat} onClick={() => setChat(true)}>
+        </Button>
+        <Button
+          variant="plain"
+          size="auto"
+          aria-pressed={chat}
+          onClick={() => setChat(true)}
+        >
           {chat && (
             <motion.span
               className="tab-fill"
@@ -58,10 +69,10 @@ export function Desk({
             />
           )}
           Chat
-        </button>
-        <button onClick={open} aria-label="New PDF">
+        </Button>
+        <Button variant="plain" size="auto" onClick={open} aria-label="New PDF">
           <Add />
-        </button>
+        </Button>
       </div>
       <PdfViewer
         file={file}

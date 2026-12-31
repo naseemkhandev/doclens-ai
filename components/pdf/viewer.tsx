@@ -1,3 +1,5 @@
+import { DocumentEmpty } from "@/components/pdf/document-empty";
+
 import { useState, useEffect } from "react";
 import { type Entry } from "@/lib/documents";
 import { usePreferences } from "@/lib/preferences";
@@ -87,12 +89,7 @@ export function PdfViewer({
             </div>
           }
           onLoadSuccess={setPdf}
-          error={
-            <div className="missing m-auto grid gap-3.5 text-center">
-              Unable to open this PDF.
-              <button onClick={open}>Choose another file</button>
-            </div>
-          }
+          error={<DocumentEmpty open={open} />}
         >
           {width > 0 && (
             <Page

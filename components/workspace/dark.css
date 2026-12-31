@@ -41,12 +41,9 @@
   ) {
   @apply text-[var(--subtle)];
 }
-.dark .ws .connect {
-  @apply bg-[#46336c] text-white;
-}
 .dark
   .ws
-  button:not(.new, .primary, .connect, .shade, .notice, form button):hover:not(:disabled),
+  button:where([data-variant="plain"]):not(.new, .primary, .connect, .shade, .notice, form button):hover:not(:disabled),
 .dark .ws .settings-link:hover {
   @apply bg-[var(--shade)] text-white;
 }

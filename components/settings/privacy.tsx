@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState, useRef } from "react";
 import { useDocuments } from "@/lib/documents";
 import { CloseCircle, DocumentText, Messages2, Trash } from "iconsax-reactjs";
@@ -29,13 +30,15 @@ export function PrivacySettings() {
             documents
           </p>
         </div>
-        <button
+        <Button
+          variant="plain"
+          size="auto"
           className="danger"
           disabled={!count}
           onClick={() => show("history")}
         >
           Clear chats
-        </button>
+        </Button>
       </div>
       <div className="pref-row flex items-center gap-4 [border-top:1px_solid_var(--edge)] py-6 px-0 max-[581px]:gap-2 max-[581px]:py-[19px] max-[581px]:px-0">
         <DocumentText />
@@ -46,9 +49,14 @@ export function PrivacySettings() {
             {entries.length === 2 ? "PDF" : "PDFs"} and the sample
           </p>
         </div>
-        <button className="danger" onClick={() => show("session")}>
+        <Button
+          variant="plain"
+          size="auto"
+          className="danger"
+          onClick={() => show("session")}
+        >
           Reset session
-        </button>
+        </Button>
       </div>
       <p>
         Clearing local data doesn’t disconnect your wallet or delete records
@@ -61,9 +69,14 @@ export function PrivacySettings() {
           onClose={() => setAction(null)}
           aria-label={reset ? "Reset session" : "Clear chats"}
         >
-          <button aria-label="Close" onClick={() => dialog.current?.close()}>
+          <Button
+            variant="plain"
+            size="auto"
+            aria-label="Close"
+            onClick={() => dialog.current?.close()}
+          >
             <CloseCircle />
-          </button>
+          </Button>
           {action && (
             <>
               <Trash color="#b93948" size={30} />
@@ -75,8 +88,16 @@ export function PrivacySettings() {
                 This can’t be undone.
               </p>
               <div className="confirm-row flex items-center gap-2.5 justify-end">
-                <button onClick={() => dialog.current?.close()}>Cancel</button>
-                <button
+                <Button
+                  variant="plain"
+                  size="auto"
+                  onClick={() => dialog.current?.close()}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="plain"
+                  size="auto"
                   onClick={() => {
                     clear(reset);
                     dialog.current?.close();
@@ -88,7 +109,7 @@ export function PrivacySettings() {
                   }}
                 >
                   {reset ? "Reset session" : "Clear chats"}
-                </button>
+                </Button>
               </div>
             </>
           )}

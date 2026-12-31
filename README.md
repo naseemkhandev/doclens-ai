@@ -59,7 +59,7 @@ Without a site key, the SDK may warn about missing configuration. Automated test
 
 Open **Settings** in the workspace sidebar or visit [local settings](http://localhost:3000/settings).
 
-- **Appearance** saves Light, Dark or System mode, the default PDF zoom and Enter-to-send on this device. When Enter-to-send is off, press Ctrl + Enter or Command + Enter to submit.
+- **Appearance** follows your system theme by default. Light and Dark override it until you select System again. Your browser remembers this choice, the default PDF zoom and Enter-to-send on this device. When Enter-to-send is off, press Ctrl + Enter or Command + Enter to submit.
 - **AI connection** lets you connect or manage the wallet.
 - **Data & privacy** can clear chats while keeping documents open, or reset the session and return to the sample. Both actions ask for confirmation and preserve preferences.
 

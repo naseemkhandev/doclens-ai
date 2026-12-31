@@ -23,3 +23,9 @@ Use named Iconsax components from `iconsax-reactjs` for UI icons, including in g
 ## Styling
 
 Use Tailwind CSS v4 utilities in React components for new UI and edits. Include responsive, dark mode, focus, and reduced-motion variants where relevant. Reuse shared components and theme tokens. Use Tailwind `@apply` for shared selectors such as rendered Markdown and third-party DOM. Reserve plain CSS for features Tailwind cannot express, such as custom keyframe definitions. Keep required library styles, including the React PDF text layer.
+
+## UI components
+
+Use the project's shadcn/ui components for application controls. Check `components/ui` first, then add missing primitives with `pnpm exec shadcn add` using the configured Base UI style. Adapt generated icons to Iconsax and extend shared variants for recurring styles. Keep native elements for browser-specific behavior such as PDF file inputs. Preserve keyboard access, visible focus, form submission, and light and dark themes.
+
+Every installed or updated shadcn component must inherit the DocLens light and dark tokens from `app/globals.css`. Match the existing pill actions, soft violet selections, card radii, typography and single keyboard focus treatment. Use the shared Button variants for gold actions, high-contrast header controls and secondary actions. Check hover, disabled and focus states in both themes and narrow layouts before shipping. Review generated changes so CLI updates preserve these conventions.

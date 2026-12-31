@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   ArrowRight2,
   ArrowUp,
@@ -57,7 +58,9 @@ export function UploadHero({
             PDF up to 20 MB
           </small>
         </div>
-        <button
+        <Button
+          variant="plain"
+          size="auto"
           className="group flex items-center rounded-full gap-[9px] justify-center font-[550] whitespace-nowrap bg-[#ffcf49] text-[#211e2b] py-[17px] px-6.5 ml-auto tracking-[-0.02em] max-[761px]:text-[14px] max-[761px]:gap-[5px] max-[761px]:p-3.5 max-[381px]:w-full hover:bg-[#ffc227]"
           onClick={open}
         >
@@ -66,7 +69,7 @@ export function UploadHero({
             className="transition-transform group-hover:-translate-y-0.75"
             size={19}
           />
-        </button>
+        </Button>
       </div>
       {error && (
         <p
@@ -76,7 +79,9 @@ export function UploadHero({
           {error}
         </p>
       )}
-      <button
+      <Button
+        variant="plain"
+        size="auto"
         className="sample group animate-intro [animation-delay:210ms] flex items-center rounded-full gap-[9px] justify-center bg-[#ffffffc9] dark:bg-(--surface) dark:hover:bg-(--raised) dark:border-(--stroke) text-[14px] font-medium py-[11px] px-[19px] backdrop-blur-[12px] [border:1px_solid_#fff9] max-[761px]:text-[13px] hover:bg-white hover:[transform:translateY(-2px)]"
         onClick={showSample}
       >
@@ -86,7 +91,7 @@ export function UploadHero({
           className="transition-transform group-hover:translate-x-0.75"
           size={16}
         />
-      </button>
+      </Button>
       {isDragActive && (
         <div className="drag text-[#211e2b] absolute inset-0 grid place-items-center bg-[#fcfaffef] [border:3px_dashed_#8361ba] rounded-[inherit] text-[30px] pointer-events-none animate-[arrive_0.55s_var(--settle)_backwards]">
           Release to open your PDF

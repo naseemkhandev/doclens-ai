@@ -40,15 +40,43 @@ test("theme follows navigation and keeps workspace panels aligned", async ({
       .toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 820 });
-  await expect.poll(() => page.evaluate(() => {
-    const header = document.querySelector(".ws-head")!.getBoundingClientRect();
-    const tabs = document.querySelector(".switch")!.getBoundingClientRect();
-    return tabs.top - header.bottom;
-  })).toBe(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const header = document
+          .querySelector(".ws-head")!
+          .getBoundingClientRect();
+        const tabs = document.querySelector(".switch")!.getBoundingClientRect();
+        return tabs.top - header.bottom;
+      }),
+    )
+    .toBe(0);
   await page.setViewportSize({ width: 1512, height: 868 });
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByLabel("Dark", { exact: true })).toBeChecked();
   await toggle("light");
   await page.reload();
   await expect(page.getByLabel("Light", { exact: true })).toBeChecked();
+});
+
+test("reloading a private PDF offers themed recovery actions", async ({
+  page,
+}) => {
+  await page.goto("/workspace");
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("public/alpine-meadows.pdf");
+  await expect(page).toHaveURL(/#upload$/);
+  await page.reload();
+  const card = page.locator('[data-slot="empty"]');
+  await expect(card.getByRole("heading")).toHaveText("Reopen your PDF");
+  const action = card.getByRole("button", { name: "Choose PDF" });
+  await expect(action).toHaveCSS("background-color", "rgb(255, 209, 82)");
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(card).toHaveCSS("background-color", "rgb(32, 30, 41)");
+  await expect(action).toHaveCSS("color", "rgb(33, 25, 41)");
+  await page.setViewportSize({ width: 390, height: 820 });
+  await card.getByRole("button", { name: "Open sample" }).click();
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
