@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { ProfileEditor } from "@/components/settings/profile-editor";
 import { Cloud, Logout } from "iconsax-reactjs";
 import { useRouter } from "next/navigation";
-import { AccountButton, LoadingStatus, useAccount } from "@/components/account";
+import { LoadingStatus, useAccount } from "@/components/account";
 import {
   PageBanner,
   WorkspacePageHeader,
@@ -18,6 +19,9 @@ import "@/components/settings/responsive.css";
 export default function Profile() {
   const { email, pending, error, signOut } = useAccount();
   const router = useRouter();
+  useEffect(() => {
+    if (!pending && !email) router.replace("/sign-in");
+  }, [email, pending, router]);
   const card =
     "min-w-0 rounded-[28px] border border-border bg-card p-5 text-card-foreground sm:p-7";
   return (
@@ -26,27 +30,8 @@ export default function Profile() {
       <WorkspacePageHeader profile />
       <main className="mx-auto mt-5 mb-16 w-[min(1080px,91%)] min-[851px]:mt-[38px]">
         <PageBanner title="Profile" subtitle="Your account and saved PDFs." />
-        {pending && !email ? (
-          <LoadingStatus label={pending} />
-        ) : !email ? (
-          <section
-            className={card + " grid justify-items-center gap-4 text-center"}
-          >
-            <Cloud
-              variant="Bulk"
-              size={36}
-              className="text-primary"
-              aria-hidden
-            />
-            <h2 className="text-xl font-semibold">You’re signed out</h2>
-            {error && <p role="alert">{error}</p>}
-            <p className="text-muted-foreground">
-              {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-                ? "Sign in to see your saved PDFs, or return to the workspace as a guest."
-                : "Sign-in is unavailable. You can still read and search PDFs in the workspace."}
-            </p>
-            <AccountButton />
-          </section>
+        {!email ? (
+          <LoadingStatus label={pending || "Opening sign-in…"} />
         ) : (
           <div className="grid items-start gap-5 min-[851px]:grid-cols-[320px_minmax(0,1fr)] min-[851px]:gap-8">
             <section aria-label="Google account" className={card}>

@@ -79,7 +79,12 @@ export async function POST(request: NextRequest) {
     if (input.action === "session") {
       const account = await currentAccount(request);
       return respond(
-        account ? accountView(account.email, account) : { email: null },
+        account
+          ? {
+              ...accountView(account.email, account),
+              expiresAt: new Date(account.expires_at).getTime(),
+            }
+          : { email: null },
       );
     }
     if (!client || !secret || !url) return fail(503);

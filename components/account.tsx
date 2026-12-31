@@ -9,12 +9,14 @@ import {
   type ReactNode,
 } from "react";
 
+import { cacheInitial, readInitial, profileKey } from "@/lib/profile-cache";
 import Link from "next/link";
 import { ArrowRight, Refresh, ProfileCircle } from "iconsax-reactjs";
 import { buttonVariants } from "@/components/ui/button";
 import { authorize, libraryRequest, SessionExpired } from "@/lib/library";
 
 type Profile = {
+  expiresAt?: number;
   email: string;
   googleName?: string;
   picture?: string | null;
@@ -23,6 +25,7 @@ type Profile = {
 };
 
 type Account = {
+  initial: string;
   profile: Profile | null;
   saveProfile: (displayName: string, showPhoto: boolean) => Promise<void>;
   email: string | null;
@@ -48,28 +51,74 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? "Checking account…" : "",
   );
   const [error, setError] = useState("");
+  const [initial, setInitial] = useState("");
+  const revision = useRef(0);
+  function applyProfile(next: Profile | null) {
+    setProfile(next);
+    cacheInitial(
+      next?.displayName || next?.googleName || next?.email || "",
+      next?.expiresAt,
+    );
+  }
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return;
     let active = true;
-    initialSession.current = libraryRequest({ action: "session" })
-      .then((data) => {
-        if (active) setProfile(data.email ? data : null);
-        return active ? data.email : null;
-      })
-      .catch(() => {
-        if (active)
-          setError("Couldn’t check your account. You can still work locally.");
-        return null;
-      })
-      .finally(() => {
-        if (active) setPending("");
-      });
+    function check() {
+      const version = ++revision.current;
+      setProfile(null);
+      setInitial(readInitial());
+      setPending("Checking account…");
+      initialSession.current = libraryRequest({ action: "session" })
+        .then((data) => {
+          if (!active || version !== revision.current) return null;
+          applyProfile(data.email ? data : null);
+          setError("");
+          return data.email;
+        })
+        .catch(() => {
+          if (active && version === revision.current)
+            setError(
+              "Couldn’t check your account. You can still work locally.",
+            );
+          return null;
+        })
+        .finally(() => {
+          if (active && version === revision.current) {
+            setInitial("");
+            setPending("");
+          }
+        });
+    }
+    function sync(event: StorageEvent) {
+      if (event.key === profileKey || event.key === null) check();
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) check();
+    }
+    check();
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", restore);
     return () => {
       active = false;
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", restore);
     };
   }, []);
+  useEffect(() => {
+    if (!profile?.expiresAt) return;
+    const timer = window.setTimeout(
+      () => {
+        revision.current++;
+        applyProfile(null);
+        setError("Your session ended. Sign in again to access saved PDFs.");
+      },
+      Math.max(0, profile.expiresAt - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [profile?.expiresAt]);
   async function change(signIn: boolean) {
     if (pending) return;
+    revision.current++;
     setPending(signIn ? "Waiting for Google…" : "Signing out…");
     setError("");
     try {
@@ -77,10 +126,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const code = await authorize();
         setPending("Signing in…");
         const account = await libraryRequest({ action: "connect", code });
-        setProfile(account);
+        applyProfile({ ...account, expiresAt: Date.now() + 7 * 86400000 });
       } else {
         await libraryRequest({ action: "logout" });
-        setProfile(null);
+        applyProfile(null);
       }
     } catch {
       setError(
@@ -95,9 +144,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   return (
     <AccountContext.Provider
       value={{
+        initial,
         email,
         profile,
         saveProfile: async (displayName, showPhoto) => {
+          const version = revision.current;
           try {
             const result = await libraryRequest({
               action: "profile",
@@ -105,12 +156,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
               displayName,
               showPhoto,
             });
-            setProfile((current) =>
-              current?.email === result.email ? result : current,
-            );
+            if (version === revision.current && result.email === email)
+              applyProfile({ ...result, expiresAt: profile?.expiresAt });
           } catch (error) {
             if (error instanceof SessionExpired) {
-              setProfile(null);
+              applyProfile(null);
               setError(
                 "Your session ended. Sign in again to edit your profile.",
               );
@@ -127,7 +177,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         signIn: () => change(true),
         signOut: () => change(false),
         expire: () => {
-          setProfile(null);
+          applyProfile(null);
           setError("Your session ended. Sign in again to access saved PDFs.");
         },
       }}

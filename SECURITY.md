@@ -27,6 +27,8 @@ While signed in, selecting a new PDF automatically sends an encrypted copy to Up
 - Neon holds the decryption key, original filename, size, save time, owner ID and storage reference. Anyone with sufficient database access can decrypt the files. Restrict database access and avoid sharing production secrets with untrusted preview builds.
 - The server checks ownership before releasing a key or processing an individual deletion. Keep UploadThing callback signature verification enabled. Resetting the local session leaves cloud records intact. Deleting a saved copy removes the storage object and database entry. Existing downloads and open local copies remain.
 
+The dashboard uses `doclens.profile.v1` in localStorage for an initial and expiry only. A cached initial can appear on a shared device during verification. The app clears it on logout or session expiry and checks the server when the entry changes in another tab. Cached data cannot authorize uploads, reveal the library or grant access to Profile.
+
 ### Shared storage reset
 
 Any authenticated upload request that exceeds the remaining shared free allowance can trigger permanent deletion of every user’s completed DocLens cloud copies. The request can trigger cleanup even if the new upload is abandoned. Keep original documents elsewhere. Environments sharing both the database and storage share this deletion scope.

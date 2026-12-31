@@ -20,7 +20,7 @@ export function WorkspaceHeader({
   linked: boolean;
   showWallet: () => void;
 }) {
-  const { profile } = useAccount();
+  const { profile, initial } = useAccount();
   return (
     <div className="ws-head flex items-center gap-3.5 animate-[arrive_0.32s_var(--settle)] h-18 flex-none p-[0_26px_0_18px] [border-bottom:1px_solid_var(--line)] max-[761px]:h-15.5 max-[761px]:py-0 max-[761px]:px-3 max-[761px]:gap-1.5">
       <Button
@@ -63,6 +63,15 @@ export function WorkspaceHeader({
             </>
           )}
         </Button>
+        {initial && !profile && (
+          <span
+            role="status"
+            aria-label="Checking account"
+            className="ml-1 grid size-9 shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-foreground motion-safe:animate-pulse sm:size-10"
+          >
+            {initial}
+          </span>
+        )}
         {profile && (
           <Link
             href="/profile"

@@ -66,7 +66,7 @@ Select your photo or initial in the dashboard header, or **Profile** in the Sett
 
 Select **Settings** in the profile header for appearance, reader controls, AI connection and privacy options. Your profile shows the email verified by Google, the number of saved PDFs and their combined original size. Select a filename to reopen it in the reader, or confirm deletion with the trash button.
 
-Use **Back to workspace** at the left of the Profile or Settings header to return to the current PDF. **Log out** on Profile clears the account view and leaves a sign-in link. Guests can return to the workspace without signing in.
+Use **Back to workspace** at the left of the Profile or Settings header to return to the current PDF. **Log out** on Profile returns you to sign-in. Guests visiting `/profile` go to `/sign-in`. The dashboard and local settings stay available to guests. Guests can return to the workspace without signing in.
 
 ### Configure the library
 
@@ -136,7 +136,7 @@ Open **Settings** in the workspace sidebar or visit [local settings](http://loca
 | Action | Data flow |
 | --- | --- |
 | Open a PDF | React PDF and PDF.js read the file in the browser. DocLens keeps open files and history in tab memory. |
-| Sign in to the library | Google verifies your account. DocLens stores a session token in an HTTP-only cookie. Neon stores its hash, your Google subject ID, email and expiry. Neon also stores your Google name and photo URL, display name and photo visibility setting. The dashboard and profile fetch your saved filenames and sizes. |
+| Sign in to the library | Google verifies your account. DocLens stores a session token in an HTTP-only cookie. Neon stores its hash, your Google subject ID, email and expiry. Neon also stores your Google name and photo URL, display name and photo visibility setting. The dashboard and profile fetch your saved filenames and sizes. The dashboard can display a cached initial while verifying your session. Only that initial and its expiry are stored in localStorage for account display. |
 | Choose a PDF while signed in or select **Save a copy** | Your browser encrypts the PDF and sends it to UploadThing. Neon stores the key, Google subject ID, filename, size, save time and storage reference. Database administrators with access to these records can decrypt saved files. |
 | Local search | The browser ranks text by matching question terms. No question or PDF text goes to an AI provider. |
 | Connect AI | The SDK checks wallet status and requests approval. Connecting alone does not send PDF text. |
